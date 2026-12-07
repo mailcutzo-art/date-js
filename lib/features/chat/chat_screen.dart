@@ -22,6 +22,7 @@ import '../../shared/widgets/verified_badge.dart';
 import 'composer.dart';
 import 'desires_sheets.dart';
 import 'safety_actions.dart';
+import 'view_once_viewer.dart';
 import '../../shared/brand/melt_drips.dart';
 
 /// One conversation: header with the ⋯ menu (View profile, Share desires, Unmatch, Report,
@@ -90,9 +91,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     _typing.update(typing: false);
     try {
       await send;
-    } on Object {
+    } on Object catch (error) {
       if (!mounted) return;
-      showOfflineToast(ref);
+      showOfflineToast(ref, error);
       if (text != null && _draft.text.isEmpty) _draft.text = text;
     }
   }
@@ -256,6 +257,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                   : MessageBubble(
                                       message: m,
                                       showTime: showTime,
+                                      onOpen: () => _openOnce(c, m),
                                     ),
                             ),
                           ],
@@ -272,14 +274,42 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               autofocus: widget.focusComposer,
               semanticLabel: 'Message ${c.other.name}',
               onSendText: (t) => _guard(_chats.sendText(c.id, t), text: t),
-              onSendPhoto: () =>
-                  _guard(_chats.sendImage(c.id, 300 + c.messages.length * 7)),
+              onAttach: () => _attach(c),
               onSendVoice: (s) => _guard(_chats.sendVoice(c.id, s)),
             ),
           ],
         ),
       ),
     );
+  }
+
+  /// Photo or video, view once unless the user turned it off. The demo has no camera roll:
+  /// the media is generated artwork.
+  Future<void> _attach(Conversation c) async {
+    final choice = await showAttachSheet(context);
+    if (choice == null || !mounted) return;
+    final seed = 300 + c.messages.length * 7;
+    await _guard(
+      choice.kind == MessageKind.video
+          ? _chats.sendVideo(c.id, seed, 8, viewOnce: choice.viewOnce)
+          : _chats.sendImage(c.id, seed, viewOnce: choice.viewOnce),
+    );
+  }
+
+  bool _opening = false;
+
+  /// Fetches a view-once photo or video (once) and shows it full screen.
+  Future<void> _openOnce(Conversation c, Message m) async {
+    if (_opening) return;
+    _opening = true;
+    try {
+      final media = await _chats.openMedia(c.id, m.id);
+      if (mounted) await showViewOnce(context, media);
+    } on Object catch (error) {
+      if (mounted) showOfflineToast(ref, error);
+    } finally {
+      _opening = false;
+    }
   }
 
   /// Opens what the match shared, if they shared anything with the user.
@@ -294,8 +324,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             ? const <String>{}
             : shared.visibleToThem(mine).intersection({...?shared.theirs}),
       );
-    } on Object {
-      if (mounted) showOfflineToast(ref);
+    } on Object catch (error) {
+      if (mounted) showOfflineToast(ref, error);
       return;
     }
     if (!mounted) return;

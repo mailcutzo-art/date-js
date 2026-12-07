@@ -29,10 +29,10 @@ class _DesiresSettingsScreenState extends ConsumerState<DesiresSettingsScreen> {
     setState(() => _saving = true);
     try {
       await ref.read(myDesiresProvider.notifier).save(next);
-    } on Object {
+    } on Object catch (error) {
       if (!mounted) return;
       setState(() => _saving = false);
-      showOfflineToast(ref);
+      showOfflineToast(ref, error);
       return;
     }
     if (!mounted) return;
@@ -59,10 +59,10 @@ class _DesiresSettingsScreenState extends ConsumerState<DesiresSettingsScreen> {
     setState(() => _deleting = true);
     try {
       await ref.read(myDesiresProvider.notifier).deleteAll();
-    } on Object {
+    } on Object catch (error) {
       if (!mounted) return;
       setState(() => _deleting = false);
-      showOfflineToast(ref);
+      showOfflineToast(ref, error);
       return;
     }
     if (!mounted) return;

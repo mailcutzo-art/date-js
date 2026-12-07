@@ -6,6 +6,7 @@ import 'package:date_js/data/api/token_store.dart';
 import 'package:date_js/data/mock/mock_profiles.dart';
 import 'package:date_js/domain/models/desires.dart';
 import 'package:date_js/domain/models/gender.dart';
+import 'package:date_js/domain/models/geo.dart';
 import 'package:date_js/domain/models/looking_for.dart';
 import 'package:date_js/domain/models/message.dart';
 import 'package:date_js/domain/models/preferences.dart';
@@ -41,6 +42,7 @@ void main() {
   tearDown(() => server.close());
 
   const phone = '+919876543210';
+  const bengaluru = GeoPoint(12.97, 77.59);
   const me = Profile(
     id: 'ignored',
     name: 'Sam',
@@ -57,6 +59,7 @@ void main() {
   /// Signs in and finishes setup; returns the user id.
   Future<String> onboard() async {
     final auth = await ApiAuthRepository(api).verifyOtp(phone, kDemoOtp);
+    await ApiProfileRepository(api).updateLocation(bengaluru);
     await ApiProfileRepository(api)
         .saveMe(me, const Preferences(), birthday: DateTime(1998, 5, 1));
     return auth!.userId;
@@ -82,7 +85,9 @@ void main() {
     expect(session.onboarded, isFalse);
     expect(await profiles.fetchMe(), isNull);
 
-    // Detail collection
+    // Detail collection: the location comes first (from GPS), and names the city.
+    final location = await profiles.updateLocation(bengaluru);
+    expect(location.city, 'Bengaluru');
     final account = await profiles.saveMe(
       me,
       const Preferences(),
@@ -243,6 +248,7 @@ void main() {
     () async {
       final auth = await ApiAuthRepository(api).verifyOtp(phone, kDemoOtp);
       final profiles = ApiProfileRepository(api);
+      await profiles.updateLocation(bengaluru);
       final account = await profiles.saveMe(
         me.copyWith(
           pronouns: 'he/him',
@@ -325,6 +331,7 @@ void main() {
       );
       final bAuth = await ApiAuthRepository(bApi)
           .verifyOtp('+919800000001', kDemoOtp);
+      await ApiProfileRepository(bApi).updateLocation(bengaluru);
       await ApiProfileRepository(bApi).saveMe(
         const Profile(
           id: 'ignored',

@@ -5,6 +5,7 @@ import 'dart:math';
 
 import '../../domain/models/conversation.dart';
 import '../../domain/models/desires.dart';
+import '../../domain/models/geo.dart';
 import '../../domain/models/message.dart';
 import '../../domain/models/preferences.dart';
 import '../../domain/models/profile.dart';
@@ -15,6 +16,7 @@ import '../../domain/repositories/chat_repository.dart';
 import '../../domain/repositories/desires_repository.dart';
 import '../../domain/repositories/discovery_repository.dart';
 import '../../domain/repositories/profile_repository.dart';
+import '../../domain/repositories/security_repository.dart';
 import 'api_client.dart';
 import 'api_json.dart';
 
@@ -106,6 +108,7 @@ class ApiProfileRepository implements ProfileRepository {
     final profile = profileToJson(me)
       ..remove('id')
       ..remove('age')
+      ..remove('city') // set by the server from the shared location
       ..remove('distanceKm');
     if (birthday != null) {
       profile['birthday'] = dateToJson(birthday).substring(0, 10);
@@ -124,8 +127,17 @@ class ApiProfileRepository implements ProfileRepository {
       me: profileFromJson(j['profile']! as Json),
       preferences: preferencesFromJson(j['preferences']! as Json),
       premium: j['premium'] == true,
+      location: locationStatusFromJson(j['location']),
     );
   }
+
+  @override
+  Future<LocationStatus> updateLocation(
+    GeoPoint point, {
+    bool mocked = false,
+  }) async => locationStatusFromJson(
+    await _api.put('/me/location', locationToJson(point, mocked: mocked)),
+  )!;
 
   @override
   Future<void> deleteAccount() async {
@@ -222,6 +234,17 @@ class ApiChatRepository implements ChatRepository {
   Future<void> markRead(String conversationId) =>
       _api.post('${_path(conversationId)}/read');
 
+  @override
+  Future<OpenedMedia> openMedia(
+    String conversationId,
+    String messageId,
+  ) async => openedMediaFromJson(
+    await _api.post(
+      '${_path(conversationId)}/messages/'
+      '${Uri.encodeComponent(messageId)}/open',
+    ) as Json,
+  );
+
   /// The socket [events] holds open, used to send client frames.
   WebSocket? _socket;
 
@@ -270,6 +293,7 @@ class ApiChatRepository implements ChatRepository {
           final ws = socket = await WebSocket.connect(
             _api.realtimeUri().toString(),
             headers: {
+              ...await _api.deviceHeaders(),
               HttpHeaders.authorizationHeader: 'Bearer ${session.accessToken}',
             },
           );
@@ -333,6 +357,11 @@ class ApiChatRepository implements ChatRepository {
         conversationFromJson(j['conversation']! as Json, myId: myId),
       ),
       'conversation.removed' => ConversationRemoved(id),
+      'message.opened' => MessageOpened(
+        id,
+        j['messageId']! as String,
+        DateTime.parse(j['openedAt']! as String).toLocal(),
+      ),
       _ => null, // events this app version does not know
     };
   }
@@ -381,5 +410,23 @@ class ApiDesiresRepository implements DesiresRepository {
           ? null
           : messageFromJson(message, myId: await _myId()),
     );
+  }
+}
+
+class ApiSecurityRepository implements SecurityRepository {
+  ApiSecurityRepository(this._api);
+
+  final ApiClient _api;
+
+  @override
+  Future<void> report(SecurityEventType type, {String? screen}) async {
+    try {
+      await _api.post('/security/events', {
+        'type': snake(type.name),
+        'screen': ?screen,
+      });
+    } on Object {
+      // Best effort: offline or refused, the user is never blocked by a report.
+    }
   }
 }

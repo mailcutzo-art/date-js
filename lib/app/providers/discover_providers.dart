@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/api/api_client.dart';
 import '../../domain/models/conversation.dart';
 import '../../domain/models/profile.dart';
 import '../../domain/models/swipe.dart';
@@ -119,6 +120,9 @@ class DiscoverController extends Notifier<DiscoverState> {
     }
   }
 
+  /// Why the last swipe failed (offline, or refused: `like_limit`, `rate_limited`).
+  Object? lastError;
+
   /// The user scrolled past [profileId] (nothing is sent).
   void markSeen(String profileId) => _seen.add(profileId);
 
@@ -139,12 +143,13 @@ class DiscoverController extends Notifier<DiscoverState> {
       outcome = await ref
           .read(discoveryRepositoryProvider)
           .swipe(profile, action, premium: ref.read(sessionProvider).premium);
-    } on Object {
+    } on Object catch (error) {
       if (ref.mounted) {
+        lastError = error;
         state = state.copyWith(
           deck: pass ? before : null,
           liked: {...state.liked}..remove(profile.id),
-          offline: true,
+          offline: error is! ApiException,
           notice: DiscoverNotice.swipeFailed,
         );
       }

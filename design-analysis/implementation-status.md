@@ -36,6 +36,10 @@ Branch `claude/laughing-gates-xvlmzx` (app flow from `app-flow-prompt.md`). Flut
 | Chats tab + chat (text, photo, voice note UI, typing sent and received, day separators, read ticks, openers, unread counts; live over WebSocket in API mode) | Working |
 | Desires: private by default, settings under Privacy (visibility, picker of up to 10, delete all), share chosen groups in a chat, see what a match shared and what you have in common | Working on demo data and on the API |
 | Safety: report (reasons), block, unmatch | Working |
+| Security (see `docs/security.md`): screenshots and screen recording blocked (Android `FLAG_SECURE`; iOS secure layer, capture cover and reporting); emulator / root / jailbreak / debugger / hook detection with a blocked screen in release builds; device id and integrity headers on every request; anti-abuse guardrails shared by server and demo (accounts and sign-ins per device, OTP limits and lockout, message flood and copy-paste spam, swipe and like limits, report-based restriction) with friendly refusal toasts | Dart side tested; native code needs a device check |
+| View-once photos and videos: on by default, opened once full screen, "Opened" for both sides, never re-sent by the server | Working on demo data and on the API |
+| Location: GPS only (no typed city), once a day, fake-GPS and impossible jumps refused; Privacy shows the next allowed update | Working; GPS needs a device |
+| Scam tips under received messages about money, links or moving to another app | Working |
 | Profile tab, edit profile, settings, privacy, notifications | Working |
 | Premium paywall (plans, benefits, locks across the app) | UI + demo unlock only |
 | Melting brand motif: melted header bands on every page, melting Premium poster and card, melting welcome panel and match celebration (`shared/brand/melt_drips.dart`) | Working |
@@ -51,7 +55,9 @@ Branch `claude/laughing-gates-xvlmzx` (app flow from `app-flow-prompt.md`). Flut
 | Session expiry while open | calls fail with a toast until the user signs out (`api_client.dart` shortcut) | sign out on a refused refresh |
 | Photo picking | "Add photo" adds a generated sample (`photo_source_sheet.dart`) | `image_picker` |
 | Real photos | `PhotoArt` generated from a seed | swap `ProfilePhoto.seed` for a URL |
-| GPS location | "Use my location" fills a sample city (`location_step.dart`) | `geolocator` + geocoding |
+| Reverse geocoding | Nearest of a short list of known cities (`kKnownCities`, `geo.dart`) | server-side geocoding |
+| Device attestation | On-device heuristics only (`DeviceIntegrity.kt`, `AppDelegate.swift`) | Play Integrity / App Attest, verified server-side |
+| Real media for view once | generated artwork; video is a timed stand-in player | upload + signed one-time URLs, `video_player` |
 | Selfie verification | Animation only, then marks verified (`verify_step.dart`) | verification SDK |
 | Voice recording | Timer UI, sends a note of that length | `record` |
 | Billing | "Unlock for demo" (`premium_screen.dart`) | `in_app_purchase` |
@@ -63,6 +69,8 @@ Branch `claude/laughing-gates-xvlmzx` (app flow from `app-flow-prompt.md`). Flut
 feed gestures, menu, filters and match (`main_flow_test.dart`), chat typing, separators and
 desire sharing (`chat_desires_test.dart`), sign-in to first message (`journey_test.dart`), API
 round trips including `/me/desires` visibility between two users (`api_flow_test.dart`), every
+guardrail and view-once end to end (`guardrails_test.dart`, `api_security_test.dart`,
+`security_test.dart`), every
 screen at four sizes and large text (`responsive_test.dart`) and light/dark goldens.
 
 All demo data is in `lib/data/mock/`. `kAppName` (`lib/core/config/app_info.dart`) is a working name.

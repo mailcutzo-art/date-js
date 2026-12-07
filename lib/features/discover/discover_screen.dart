@@ -243,7 +243,12 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     ref.listen(discoverProvider.select((s) => s.notice), (_, next) async {
       if (next == DiscoverNotice.none) return;
       ref.read(discoverProvider.notifier).clearNotice();
-      if (next == DiscoverNotice.swipeFailed) return showOfflineToast(ref);
+      if (next == DiscoverNotice.swipeFailed) {
+        return showOfflineToast(
+          ref,
+          ref.read(discoverProvider.notifier).lastError,
+        );
+      }
       await _outOfSuperLikes();
     });
     // A reload (pull to refresh, new filters) starts the feed over.

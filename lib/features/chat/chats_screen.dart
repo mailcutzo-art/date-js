@@ -133,7 +133,10 @@ class _ConversationTile extends ConsumerWidget {
     final prefix = last.fromMe ? 'You: ' : '';
     return switch (last.kind) {
       MessageKind.text => '$prefix${last.text}',
+      MessageKind.image when last.viewOnce => '${prefix}View-once photo',
       MessageKind.image => '${prefix}Sent a photo',
+      MessageKind.video when last.viewOnce => '${prefix}View-once video',
+      MessageKind.video => '${prefix}Sent a video',
       MessageKind.voice => '${prefix}Voice message',
       MessageKind.desiresShared =>
         last.fromMe

@@ -46,8 +46,8 @@ class SettingsScreen extends ConsumerWidget {
     ref.read(onboardingProvider.notifier).reset();
     try {
       await ref.read(sessionProvider.notifier).deleteAccount();
-    } on Object {
-      if (context.mounted) showOfflineToast(ref);
+    } on Object catch (error) {
+      if (context.mounted) showOfflineToast(ref, error);
     }
   }
 

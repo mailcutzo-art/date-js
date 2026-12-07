@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/models/desires.dart';
+import '../../domain/models/geo.dart';
 import '../../domain/models/preferences.dart';
 import '../../domain/models/profile.dart';
 import '../../domain/repositories/auth_repository.dart';
@@ -17,6 +18,7 @@ class SessionState {
     this.phone = '',
     this.me,
     this.premium = false,
+    this.location,
   });
 
   final AuthStage stage;
@@ -24,17 +26,22 @@ class SessionState {
   final Profile? me;
   final bool premium;
 
+  /// The last location shared and when the next update is allowed (once a day).
+  final LocationStatus? location;
+
   SessionState copyWith({
     AuthStage? stage,
     String? phone,
     Profile? me,
     bool? premium,
+    LocationStatus? location,
   }) {
     return SessionState(
       stage: stage ?? this.stage,
       phone: phone ?? this.phone,
       me: me ?? this.me,
       premium: premium ?? this.premium,
+      location: location ?? this.location,
     );
   }
 }
@@ -86,7 +93,22 @@ class SessionController extends Notifier<SessionState> {
       stage: AuthStage.signedIn,
       me: account.me,
       premium: account.premium,
+      location: account.location,
     );
+  }
+
+  /// Reads the GPS and shares it. The server names the city and allows one update a day; it
+  /// refuses fake-GPS readings. Throws `LocationUnavailable` or the API refusal.
+  Future<LocationStatus> shareLocation() async {
+    final reading = await ref.read(locationServiceProvider).current();
+    final status = await ref
+        .read(profileRepositoryProvider)
+        .updateLocation(reading.point, mocked: reading.mocked);
+    state = state.copyWith(
+      location: status,
+      me: state.me?.copyWith(city: status.city),
+    );
+    return status;
   }
 
   /// Saves setup: [desires] first (when the user added some), then the profile, which

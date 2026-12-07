@@ -3,8 +3,14 @@
 // "like you" match at once, verified ones like back a moment later, and every bot reads,
 // types and answers messages (and shares its desires back once the user shares theirs).
 // Real users who finished setup also see each other, and two mutual likes make a match.
+// Every request runs through the same guardrails as the demo app (`Guardrails`): device
+// checks, OTP and sign-in limits, spam and swipe limits, daily location updates and
+// report-based restriction. View-once media is handed out once, through its `open` route.
 //
 //   dart run tool/fake_api_server.dart [port]     (default 8080; OTP is 123456)
+//
+// The command line server lets emulators in (for development); tests and FakeApiServer.start
+// refuse them, like production.
 //
 // Pure Dart (dart:io), no Flutter: tests start it in-process with FakeApiServer.start().
 import 'dart:async';
@@ -15,13 +21,16 @@ import 'dart:math';
 import 'package:date_js/data/api/api_json.dart';
 import 'package:date_js/data/mock/mock_profiles.dart';
 import 'package:date_js/domain/models/desires.dart';
+import 'package:date_js/domain/models/geo.dart';
 import 'package:date_js/domain/models/preferences.dart';
+import 'package:date_js/domain/security/guardrails.dart';
 
 Future<void> main(List<String> args) async {
   final port = args.isEmpty ? 8080 : int.parse(args.first);
   final server = await FakeApiServer.start(
     port: port,
     address: InternetAddress.anyIPv4,
+    allowEmulators: true,
   );
   stdout.writeln(
     'Melt fake API on http://localhost:${server.port}/v1 (OTP $kOtp)\n'
@@ -61,6 +70,9 @@ class _User {
   final liked = <String>{};
   final blocked = <String>{};
   int superLikes = 0;
+
+  /// Named after the last shared location; null until the user shares one.
+  String? city;
 }
 
 /// A match between two members: a user and a bot, or two users.
@@ -81,18 +93,36 @@ class _Conversation {
 }
 
 class FakeApiServer {
-  FakeApiServer._(this._server, this.botDelay);
+  FakeApiServer._(
+    this._server,
+    this.botDelay,
+    this.guard,
+    this._clock, {
+    required this.allowEmulators,
+  });
 
+  /// [clock] drives every limit (tests move it forward); [allowEmulators] is for local
+  /// development only.
   static Future<FakeApiServer> start({
     int port = 0,
     Object? address,
     Duration botDelay = const Duration(milliseconds: 1200),
+    GuardrailLimits limits = const GuardrailLimits(),
+    DateTime Function()? clock,
+    bool allowEmulators = false,
   }) async {
     final server = await HttpServer.bind(
       address ?? InternetAddress.loopbackIPv4,
       port,
     );
-    final api = FakeApiServer._(server, botDelay);
+    final now = clock ?? DateTime.now;
+    final api = FakeApiServer._(
+      server,
+      botDelay,
+      Guardrails(limits: limits, clock: now),
+      now,
+      allowEmulators: allowEmulators,
+    );
     server.listen(api._handle);
     return api;
   }
@@ -101,6 +131,14 @@ class FakeApiServer {
 
   /// How long bots take to read, then to answer.
   final Duration botDelay;
+
+  /// The anti-abuse rules and their counters.
+  final Guardrails guard;
+  final DateTime Function() _clock;
+  final bool allowEmulators;
+
+  /// Screenshot and recording reports (`POST /security/events`), oldest first.
+  final List<({String userId, String type})> securityEvents = [];
 
   int get port => _server.port;
 
@@ -147,6 +185,12 @@ class FakeApiServer {
         throw const _Error(404, 'not_found', 'Unknown route');
       }
       final path = segments.skip(1).toList();
+      final deviceId = req.headers.value('x-device-id');
+      guard.checkDevice(
+        deviceId,
+        DeviceFlag.decode(req.headers.value('x-device-integrity')),
+        allowEmulators: allowEmulators,
+      );
       if (path.join('/') == 'realtime') {
         final user = _auth(req);
         final ws = await WebSocketTransformer.upgrade(req);
@@ -160,21 +204,16 @@ class FakeApiServer {
       final text = await utf8.decoder.bind(req).join();
       final body = text.isEmpty ? const <String, Object?>{} : jsonDecode(text);
       if (body is! Json) throw const _Error(400, 'bad_request', 'JSON object');
-      final (status, json) = await _route(req, path, body);
+      final (status, json) = await _route(req, path, body, deviceId!);
       res.statusCode = status;
       if (json != null) {
         res.headers.contentType = ContentType.json;
         res.write(jsonEncode(json));
       }
     } on _Error catch (e) {
-      res
-        ..statusCode = e.status
-        ..headers.contentType = ContentType.json
-        ..write(
-          jsonEncode({
-            'error': {'code': e.code, 'message': e.message},
-          }),
-        );
+      _error(res, e.status, e.code, e.message);
+    } on GuardrailViolation catch (e) {
+      _error(res, e.status, e.code, e.message, retryAt: e.retryAt);
     } on FormatException catch (e) {
       res
         ..statusCode = 400
@@ -185,6 +224,27 @@ class FakeApiServer {
         );
     }
     await res.close();
+  }
+
+  void _error(
+    HttpResponse res,
+    int status,
+    String code,
+    String message, {
+    DateTime? retryAt,
+  }) {
+    res
+      ..statusCode = status
+      ..headers.contentType = ContentType.json
+      ..write(
+        jsonEncode({
+          'error': {
+            'code': code,
+            'message': message,
+            if (retryAt != null) 'retryAt': dateToJson(retryAt),
+          },
+        }),
+      );
   }
 
   _User _auth(HttpRequest req) {
@@ -238,9 +298,12 @@ class FakeApiServer {
     HttpRequest req,
     List<String> path,
     Json body,
+    String deviceId,
   ) async {
     final route = '${req.method} ${path.first}';
-    if (route == 'POST auth') return _authRoute(path.skip(1).join('/'), body);
+    if (route == 'POST auth') {
+      return _authRoute(path.skip(1).join('/'), body, deviceId);
+    }
     final user = _auth(req);
     switch ((route, path.length)) {
       case ('GET me', 1):
@@ -259,6 +322,8 @@ class FakeApiServer {
         return (200, user.desires);
       case ('PUT me', 2) when path[1] == 'desires':
         return (200, _saveDesires(user, body));
+      case ('PUT me', 2) when path[1] == 'location':
+        return (200, _updateLocation(user, body));
       case ('DELETE me', 2) when path[1] == 'desires':
         user.desires = desiresToJson(const Desires());
         for (final c in _mine(user)) {
@@ -322,18 +387,33 @@ class FakeApiServer {
         final limit = min(int.tryParse(q['limit'] ?? '') ?? 50, 100);
         return (
           200,
-          {'messages': c.messages.sublist(max(0, end - limit), end)},
+          {
+            'messages': [
+              for (final m in c.messages.sublist(max(0, end - limit), end))
+                _public(m),
+            ],
+          },
         );
       case ('POST conversations', 3) when path[2] == 'messages':
         return (201, _send(user, _conversation(user, path[1]), body));
+      case ('POST conversations', 5)
+          when path[2] == 'messages' && path[4] == 'open':
+        return (200, _open(user, _conversation(user, path[1]), path[3]));
       case ('POST conversations', 3) when path[2] == 'read':
         final c = _conversation(user, path[1]);
         _read(c, reader: user.id);
         return (204, null);
       case ('PUT conversations', 3) when path[2] == 'desires':
         return (200, _share(user, _conversation(user, path[1]), body));
+      case ('POST security', 2) when path[1] == 'events':
+        final type = body['type'];
+        if (type != 'screenshot' && type != 'screen_recording') {
+          throw const _Error(400, 'bad_request', 'Unknown event type');
+        }
+        securityEvents.add((userId: user.id, type: type! as String));
+        return (204, null);
       case ('POST reports', 1):
-        _string(body, 'profileId');
+        final reported = _string(body, 'profileId');
         const reasons = {
           'fake_profile',
           'inappropriate',
@@ -345,6 +425,7 @@ class FakeApiServer {
         if (!reasons.contains(body['reason'])) {
           throw const _Error(400, 'bad_request', 'Unknown reason');
         }
+        guard.report(user.id, reported);
         return (204, null);
       case ('POST blocks', 1):
         final id = _string(body, 'profileId');
@@ -357,20 +438,41 @@ class FakeApiServer {
     throw const _Error(404, 'not_found', 'Unknown route');
   }
 
-  (int, Object?) _authRoute(String route, Json body) {
+  /// E.164: a plus, a country code and the number, 8 to 15 digits in all.
+  static final _phone = RegExp(r'^\+[1-9]\d{7,14}$');
+
+  String _phoneOf(Json body) {
+    final phone = _string(body, 'phone');
+    if (!_phone.hasMatch(phone)) {
+      throw const _Error(422, 'invalid_phone', 'Use the +country format');
+    }
+    return phone;
+  }
+
+  /// A new session for [user] on [deviceId], if the device ledger allows it.
+  Json _signIn(_User user, String deviceId) {
+    guard.signIn(deviceId, user.id);
+    return _session(user);
+  }
+
+  (int, Object?) _authRoute(String route, Json body, String deviceId) {
     switch (route) {
       case 'otp/request':
-        _string(body, 'phone');
+        guard.otpRequest(_phoneOf(body), deviceId);
         return (204, null);
       case 'otp/verify':
-        final phone = _string(body, 'phone');
-        if (body['code'] != kOtp) {
+        final phone = _phoneOf(body);
+        guard.otpAttempt(phone);
+        final correct = body['code'] == kOtp;
+        guard.otpResult(phone, correct: correct);
+        if (!correct) {
           throw const _Error(401, 'invalid_code', 'Wrong or expired code');
         }
-        return (200, _session(_login(phone)));
+        return (200, _signIn(_login(phone), deviceId));
       case 'google':
         // Any ID token stands for a distinct Google account here.
-        return (200, _session(_login('google:${_string(body, 'idToken')}')));
+        final user = _login('google:${_string(body, 'idToken')}');
+        return (200, _signIn(user, deviceId));
       case 'refresh':
         final userId = _refresh.remove(body['refreshToken']);
         final user = _users[userId];
@@ -395,7 +497,39 @@ class FakeApiServer {
       'preferences': user.preferences,
       'premium': false,
       'phone': user.login.startsWith('google:') ? '' : user.login,
+      'location': _locationJson(user),
     };
+  }
+
+  Json? _locationJson(_User user) {
+    final fix = guard.lastLocation(user.id);
+    final city = user.city;
+    if (fix == null || city == null) return null;
+    return locationStatusToJson(
+      LocationStatus(
+        city: city,
+        updatedAt: fix.at,
+        nextUpdateAt: guard.nextLocationUpdate(user.id)!,
+      ),
+    );
+  }
+
+  /// One GPS fix a day; never a mocked one or one too far from the last. Only the nearest
+  /// city is kept on the profile, and coordinates are rounded to about 1 km.
+  Json _updateLocation(_User user, Json body) {
+    final lat = body['latitude'];
+    final lon = body['longitude'];
+    if (lat is! num || lon is! num) {
+      throw const _Error(400, 'bad_request', 'latitude and longitude');
+    }
+    final fix = guard.location(
+      user.id,
+      GeoPoint(lat.toDouble(), lon.toDouble()),
+      mocked: body['mocked'] == true,
+    );
+    user.city = nearestCity(fix.point);
+    user.profile?['city'] = user.city;
+    return _locationJson(user)!;
   }
 
   Json _saveMe(_User user, Json body) {
@@ -415,6 +549,10 @@ class FakeApiServer {
       age--;
     }
     if (age < 18) throw const _Error(422, 'validation_failed', 'Must be 18+');
+    final city = user.city;
+    if (city == null) {
+      throw const _Error(422, 'location_required', 'Share your location first');
+    }
     if ((input['photos'] as List?) == null ||
         (input['photos']! as List).length < 2) {
       throw const _Error(422, 'validation_failed', 'At least 2 photos');
@@ -425,8 +563,14 @@ class FakeApiServer {
     if ((input['bio'] as String? ?? '').length > 300) {
       throw const _Error(422, 'validation_failed', 'Bio is 300 characters max');
     }
-    final profile = {...input, 'id': user.id, 'age': age, 'distanceKm': 0}
-      ..remove('birthday');
+    // The city is never typed in: it comes from the shared location.
+    final profile = {
+      ...input,
+      'id': user.id,
+      'age': age,
+      'city': city,
+      'distanceKm': 0,
+    }..remove('birthday');
     profileFromJson(profile); // validates the shape (name, gender, ...)
     preferencesFromJson(prefs);
     user
@@ -474,6 +618,7 @@ class FakeApiServer {
       for (final b in candidates)
         if (!user.swiped.contains(b.id) &&
             !user.blocked.contains(b.id) &&
+            !guard.isRestricted(b.id) &&
             !matched.contains(b.id) &&
             (q['interestedIn'] == null || p.interestedIn.contains(b.gender)) &&
             b.age >= p.minAge &&
@@ -496,13 +641,12 @@ class FakeApiServer {
     if (!const {'pass', 'like', 'super_like'}.contains(action)) {
       throw const _Error(400, 'bad_request', 'Unknown action');
     }
-    if (action == 'super_like') {
-      // Premium is a client-side demo toggle, so the server treats everyone as free.
-      if (user.superLikes >= 1) {
-        throw const _Error(429, 'super_like_limit', 'One Super Like a day');
-      }
-      user.superLikes++;
+    // Premium is a client-side demo toggle, so the server treats everyone as free.
+    if (action == 'super_like' && user.superLikes >= 1) {
+      throw const _Error(429, 'super_like_limit', 'One Super Like a day');
     }
+    guard.swipe(user.id, like: action != 'pass');
+    if (action == 'super_like') user.superLikes++;
     user.swiped.add(id);
     if (action == 'pass') return {'matched': false};
     user.liked.add(id);
@@ -579,8 +723,16 @@ class FakeApiServer {
     'other': _profileJson(c.other(viewer)),
     'matchedAt': dateToJson(c.matchedAt),
     'unread': c.unread[viewer] ?? 0,
-    'messages': c.messages.sublist(max(0, c.messages.length - 50)),
+    'messages': [
+      for (final m in c.messages.sublist(max(0, c.messages.length - 50)))
+        _public(m),
+    ],
   };
+
+  /// A message as clients see it: view-once media never carries its seed (only `open`
+  /// hands it out, once).
+  Json _public(Json m) =>
+      m['viewOnce'] == true ? ({...m}..remove('imageSeed')) : m;
 
   Json _message(_Conversation c, String sender, Json fields) {
     final message = {
@@ -598,7 +750,7 @@ class FakeApiServer {
       _push(other, {
         'type': 'message.created',
         'conversationId': c.id,
-        'message': message,
+        'message': _public(message),
       });
     }
     return message;
@@ -607,25 +759,82 @@ class FakeApiServer {
   Json _send(_User user, _Conversation c, Json body) {
     final clientId = _string(body, 'clientId');
     final existing = c.messages.where((m) => m['clientId'] == clientId);
-    if (existing.isNotEmpty) return existing.first;
+    if (existing.isNotEmpty) return _public(existing.first);
     final kind = _string(body, 'kind');
-    if (!const {'text', 'image', 'voice'}.contains(kind)) {
+    if (!const {'text', 'image', 'voice', 'video'}.contains(kind)) {
       throw const _Error(400, 'bad_request', 'Unknown kind');
     }
     final text = body['text'] as String? ?? '';
     if (kind == 'text' && text.trim().isEmpty) {
       throw const _Error(422, 'validation_failed', 'Empty message');
     }
+    if (text.length > 2000) {
+      throw const _Error(422, 'validation_failed', '2000 characters max');
+    }
+    final media = kind == 'image' || kind == 'video';
+    if (media && body['imageSeed'] is! num) {
+      throw const _Error(422, 'validation_failed', 'imageSeed is required');
+    }
+    final seconds = body['videoSeconds'];
+    if (kind == 'video' && (seconds is! num || seconds <= 0 || seconds > 60)) {
+      throw const _Error(422, 'validation_failed', 'Videos are 1 to 60 s');
+    }
+    guard.message(user.id, c.id, text);
     final message = _message(c, user.id, {
       'clientId': clientId,
       'kind': kind,
       'text': text,
       'imageSeed': body['imageSeed'],
       'voiceSeconds': body['voiceSeconds'],
+      if (kind == 'video') 'videoSeconds': seconds,
+      // View once unless the sender turned it off.
+      if (media) 'viewOnce': body['viewOnce'] != false,
     });
     final other = c.other(user.id);
     if (_isBot(other)) unawaited(_botAnswer(c, user.id, other));
-    return message;
+    return _public(message);
+  }
+
+  /// Hands a view-once photo or video to its receiver, once, then forgets the media.
+  Json _open(_User user, _Conversation c, String messageId) {
+    final m = c.messages.firstWhere(
+      (m) => m['id'] == messageId,
+      orElse: () => throw const _Error(404, 'message_not_found', 'No message'),
+    );
+    if (m['viewOnce'] != true) {
+      throw const _Error(400, 'bad_request', 'Not a view-once message');
+    }
+    if (m['senderId'] == user.id) {
+      throw const _Error(403, 'not_recipient', 'Only the receiver opens it');
+    }
+    if (m['openedAt'] != null) {
+      throw const _Error(410, 'already_opened', 'Already opened');
+    }
+    final media = {
+      'kind': m['kind'],
+      'seed': m['imageSeed'],
+      'videoSeconds': ?m['videoSeconds'],
+      'openedAt': _opened(c, m),
+    };
+    return media;
+  }
+
+  /// Marks [m] opened, drops its media for good and tells the sender. Returns the time.
+  String _opened(_Conversation c, Json m) {
+    final at = dateToJson(_clock());
+    m
+      ..['openedAt'] = at
+      ..remove('imageSeed');
+    final sender = m['senderId']! as String;
+    if (!_isBot(sender)) {
+      _push(sender, {
+        'type': 'message.opened',
+        'conversationId': c.id,
+        'messageId': m['id'],
+        'openedAt': at,
+      });
+    }
+    return at;
   }
 
   /// The bot reads, types, answers.
@@ -637,6 +846,14 @@ class FakeApiServer {
       if (m['senderId'] == userId) m['status'] = 'read';
     }
     _push(userId, {'type': 'conversation.read', 'conversationId': c.id});
+    // Bots open view-once media as soon as they read it.
+    for (final m in [...c.messages]) {
+      if (m['senderId'] == userId &&
+          m['viewOnce'] == true &&
+          m['openedAt'] == null) {
+        _opened(c, m);
+      }
+    }
     _push(userId, {'type': 'typing', 'conversationId': c.id, 'typing': true});
     await Future<void>.delayed(botDelay);
     if (gone()) return;

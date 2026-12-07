@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/providers/session_providers.dart';
 import '../../app/router/app_routes.dart';
+import '../../app/shell/refusals.dart';
 import '../../app/shell/root_shell.dart';
 import '../../design_system/design_system.dart';
 import '../../shared/brand/melt_drips.dart';
@@ -43,15 +44,19 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           .read(sessionProvider.notifier)
           .requestOtp('+91${_controller.text}');
       if (mounted) await context.push(AppRoutes.otp);
-    } on Object {
+    } on Object catch (error) {
       if (mounted) {
-        ref
-            .read(toastControllerProvider)
-            .show(
-              'Could not send the code',
-              description: 'Check your connection and try again.',
-              variant: ToastVariant.destructive,
-            );
+        if (refusalMessage(error) != null) {
+          showOfflineToast(ref, error);
+        } else {
+          ref
+              .read(toastControllerProvider)
+              .show(
+                'Could not send the code',
+                description: 'Check your connection and try again.',
+                variant: ToastVariant.destructive,
+              );
+        }
       }
     } finally {
       if (mounted) setState(() => _sending = false);

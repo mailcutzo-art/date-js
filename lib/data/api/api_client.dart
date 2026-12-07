@@ -2,30 +2,52 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import '../../domain/security/guardrails.dart';
+import 'device_identity.dart';
 import 'token_store.dart';
 
 /// A non-2xx answer from the Melt API (`{"error": {"code", "message"}}`).
 class ApiException implements Exception {
-  const ApiException(this.status, this.code, this.message);
+  const ApiException(this.status, this.code, this.message, {this.retryAt});
 
   final int status;
   final String code;
   final String message;
 
+  /// When a refused action (`429`, `location_cooldown`) can be tried again.
+  final DateTime? retryAt;
+
   @override
   String toString() => 'ApiException($status $code: $message)';
 }
 
-/// JSON over HTTP to the Melt API (`api/openapi.yaml`). Adds the bearer token, and on
-/// `401 token_expired` refreshes once and retries.
+/// JSON over HTTP to the Melt API (`api/openapi.yaml`). Adds the bearer token and the device
+/// headers (`X-Device-Id`, `X-Device-Integrity`), and on `401 token_expired` refreshes once
+/// and retries.
 class ApiClient {
-  ApiClient({required this.baseUrl, required this.tokens, HttpClient? http})
-    : _http = http ?? HttpClient();
+  ApiClient({
+    required this.baseUrl,
+    required this.tokens,
+    DeviceIdStore? device,
+    this.integrity,
+    HttpClient? http,
+  }) : device = device ?? MemoryDeviceIdStore(),
+       _http = http ?? HttpClient();
 
   /// e.g. `http://10.0.2.2:8080/v1`.
   final Uri baseUrl;
   final TokenStore tokens;
+  final DeviceIdStore device;
+
+  /// What the app found out about the device (emulator, rooted, ...); none when null.
+  final Future<Set<DeviceFlag>> Function()? integrity;
   final HttpClient _http;
+
+  /// The headers that identify this install and what the app found out about the device.
+  Future<Map<String, String>> deviceHeaders() async => {
+    'X-Device-Id': await device.read(),
+    'X-Device-Integrity': DeviceFlag.encode(await integrity?.call() ?? {}),
+  };
 
   AuthTokens? _session;
   bool _loaded = false;
@@ -111,6 +133,9 @@ class ApiClient {
     final current = await session();
     final request = await _http.openUrl(method, _uri(path, query));
     request.headers.set(HttpHeaders.acceptHeader, 'application/json');
+    for (final MapEntry(:key, :value) in (await deviceHeaders()).entries) {
+      request.headers.set(key, value);
+    }
     if (current != null) {
       request.headers.set(
         HttpHeaders.authorizationHeader,
@@ -131,6 +156,9 @@ class ApiClient {
       response.statusCode,
       error is Map ? '${error['code']}' : 'http_${response.statusCode}',
       error is Map ? '${error['message']}' : text,
+      retryAt: error is Map && error['retryAt'] is String
+          ? DateTime.tryParse(error['retryAt'] as String)?.toLocal()
+          : null,
     );
     if (exception.code == 'token_expired' && retry && await refresh()) {
       return _call(method, path, body: body, query: query, retry: false);

@@ -81,9 +81,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
             desires: draft.toDesires(),
           );
       ref.read(onboardingProvider.notifier).reset();
-    } on Object {
+    } on Object catch (error) {
       // The draft is kept, so tapping again retries.
-      if (mounted) showOfflineToast(ref);
+      if (mounted) showOfflineToast(ref, error);
     } finally {
       if (mounted) setState(() => _saving = false);
     }

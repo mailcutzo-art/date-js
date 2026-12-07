@@ -39,8 +39,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
       ref
           .read(toastControllerProvider)
           .show('Google sign-in is not set up yet. Use your phone number.');
-    } on Object {
-      if (mounted) showOfflineToast(ref);
+    } on Object catch (error) {
+      if (mounted) showOfflineToast(ref, error);
     }
   }
 

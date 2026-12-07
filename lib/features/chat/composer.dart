@@ -9,7 +9,7 @@ import '../../design_system/design_system.dart';
 class Composer extends StatefulWidget {
   const Composer({
     required this.onSendText,
-    required this.onSendPhoto,
+    required this.onAttach,
     required this.onSendVoice,
     this.controller,
     this.autofocus = false,
@@ -22,7 +22,9 @@ class Composer extends StatefulWidget {
   final String semanticLabel;
 
   final ValueChanged<String> onSendText;
-  final VoidCallback onSendPhoto;
+
+  /// Opens the attach sheet (photo or video, view once by default).
+  final VoidCallback onAttach;
   final ValueChanged<int> onSendVoice;
 
   /// Lets the chat prefill the field (suggested openers).
@@ -104,9 +106,9 @@ class _ComposerState extends State<Composer> {
       children: [
         CircleIconButton(
           icon: MeltIcons.image,
-          semanticLabel: 'Send a photo',
+          semanticLabel: 'Send a photo or video',
           tone: CircleButtonTone.soft,
-          onPressed: widget.onSendPhoto,
+          onPressed: widget.onAttach,
         ),
         const SizedBox(width: 8),
         Expanded(

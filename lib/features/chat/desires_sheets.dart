@@ -21,8 +21,8 @@ Future<void> showShareDesiresSheet(
   final Desires mine;
   try {
     mine = await ref.read(myDesiresProvider.future);
-  } on Object {
-    if (context.mounted) showOfflineToast(ref);
+  } on Object catch (error) {
+    if (context.mounted) showOfflineToast(ref, error);
     return;
   }
   if (!context.mounted) return;
@@ -75,10 +75,10 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
       await ref
           .read(myDesiresProvider.notifier)
           .shareWith(widget.conversation.id, _groups);
-    } on Object {
+    } on Object catch (error) {
       if (!mounted) return;
       setState(() => _saving = false);
-      showOfflineToast(ref);
+      showOfflineToast(ref, error);
       return;
     }
     if (!mounted) return;

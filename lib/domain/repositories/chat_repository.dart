@@ -36,6 +36,14 @@ class ConversationRemoved extends ChatEvent {
   final String conversationId;
 }
 
+/// The receiver opened a view-once photo or video the user sent.
+class MessageOpened extends ChatEvent {
+  const MessageOpened(this.conversationId, this.messageId, this.openedAt);
+  final String conversationId;
+  final String messageId;
+  final DateTime openedAt;
+}
+
 /// The live connection came back after a drop: events may have been missed, so reload.
 class Reconnected extends ChatEvent {
   const Reconnected();
@@ -51,6 +59,10 @@ abstract interface class ChatRepository {
   Future<Message> send(String conversationId, Message message);
 
   Future<void> markRead(String conversationId);
+
+  /// Hands out a received view-once photo or video, once. A second call fails with
+  /// `already_opened`; the sender hears about it as [MessageOpened].
+  Future<OpenedMedia> openMedia(String conversationId, String messageId);
 
   /// Tells the other person the user started or stopped typing (the realtime `typing` frame).
   /// Best effort: dropped while offline. Callers throttle it (see `TypingThrottle`).

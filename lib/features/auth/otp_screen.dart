@@ -65,10 +65,10 @@ class _OtpScreenState extends ConsumerState<OtpScreen>
     final bool ok;
     try {
       ok = await ref.read(sessionProvider.notifier).verifyOtp(code);
-    } on Object {
+    } on Object catch (error) {
       if (!mounted) return;
       setState(() => _verifying = false);
-      showOfflineToast(ref);
+      showOfflineToast(ref, error);
       return;
     }
     if (!mounted) return;
@@ -86,8 +86,8 @@ class _OtpScreenState extends ConsumerState<OtpScreen>
       await ref
           .read(sessionProvider.notifier)
           .requestOtp(ref.read(sessionProvider).phone);
-    } on Object {
-      if (mounted) showOfflineToast(ref);
+    } on Object catch (error) {
+      if (mounted) showOfflineToast(ref, error);
       return;
     }
     if (!mounted) return;

@@ -1,6 +1,7 @@
 import '../../domain/models/conversation.dart';
 import '../../domain/models/desires.dart';
 import '../../domain/models/gender.dart';
+import '../../domain/models/geo.dart';
 import '../../domain/models/looking_for.dart';
 import '../../domain/models/message.dart';
 import '../../domain/models/preferences.dart';
@@ -138,11 +139,15 @@ SharedDesires sharedDesiresFromJson(Json? j) => j == null
 /// A `MessageInput`: the local id travels as `clientId`.
 Json messageToInput(Message m) => {
   'clientId': m.id,
-  'kind': m.kind.name,
+  'kind': snake(m.kind.name),
   if (m.kind == MessageKind.text) 'text': m.text,
   'imageSeed': ?m.imageSeed,
   'voiceSeconds': ?m.voiceSeconds,
+  'videoSeconds': ?m.videoSeconds,
+  if (m.kind.isMedia) 'viewOnce': m.viewOnce,
 };
+
+DateTime? _dateOrNull(Object? s) => s == null ? null : _date(s);
 
 Message messageFromJson(Json j, {required String myId}) => Message(
   id: j['id']! as String,
@@ -152,8 +157,49 @@ Message messageFromJson(Json j, {required String myId}) => Message(
   text: j['text'] as String? ?? '',
   imageSeed: (j['imageSeed'] as num?)?.toInt(),
   voiceSeconds: (j['voiceSeconds'] as num?)?.toInt(),
+  videoSeconds: (j['videoSeconds'] as num?)?.toInt(),
+  viewOnce: j['viewOnce'] == true,
+  openedAt: _dateOrNull(j['openedAt']),
   status: j['status'] == 'read' ? MessageStatus.read : MessageStatus.sent,
 );
+
+/// `OpenedMedia`: the one answer of `POST .../messages/{id}/open`.
+OpenedMedia openedMediaFromJson(Json j) => OpenedMedia(
+  kind: _enum(MessageKind.values, j['kind']),
+  seed: (j['seed']! as num).toInt(),
+  openedAt: _date(j['openedAt']),
+  videoSeconds: (j['videoSeconds'] as num?)?.toInt(),
+);
+
+Json openedMediaToJson(OpenedMedia m) => {
+  'kind': snake(m.kind.name),
+  'seed': m.seed,
+  'openedAt': dateToJson(m.openedAt),
+  'videoSeconds': ?m.videoSeconds,
+};
+
+/// `LocationUpdate`: a GPS fix. Coordinates go up once a day and never come back down.
+Json locationToJson(GeoPoint point, {bool mocked = false, double? accuracyM}) =>
+    {
+      'latitude': point.latitude,
+      'longitude': point.longitude,
+      'accuracyM': ?accuracyM,
+      'mocked': mocked,
+    };
+
+Json locationStatusToJson(LocationStatus s) => {
+  'city': s.city,
+  'updatedAt': dateToJson(s.updatedAt),
+  'nextUpdateAt': dateToJson(s.nextUpdateAt),
+};
+
+LocationStatus? locationStatusFromJson(Object? j) => j is Json
+    ? LocationStatus(
+        city: j['city']! as String,
+        updatedAt: _date(j['updatedAt']),
+        nextUpdateAt: _date(j['nextUpdateAt']),
+      )
+    : null;
 
 Conversation conversationFromJson(Json j, {required String myId}) =>
     Conversation(

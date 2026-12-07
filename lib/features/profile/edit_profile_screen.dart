@@ -116,8 +116,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               heightCm: _height.text.trim().isEmpty ? null : _heightCm,
             ),
           );
-    } on Object {
-      if (mounted) showOfflineToast(ref);
+    } on Object catch (error) {
+      if (mounted) showOfflineToast(ref, error);
       return;
     }
     if (!mounted) return;
