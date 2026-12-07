@@ -5,11 +5,11 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../foundation/tap_target.dart';
-import '../tokens/synk_motion.dart';
-import '../tokens/synk_radius.dart';
-import '../tokens/synk_theme.dart';
-import '../tokens/synk_typography.dart';
-import 'synk_text.dart';
+import '../tokens/melt_motion.dart';
+import '../tokens/melt_radius.dart';
+import '../tokens/melt_theme.dart';
+import '../tokens/melt_typography.dart';
+import 'melt_text.dart';
 
 /// A legend entry and the colour of one stacked segment.
 @immutable
@@ -196,7 +196,7 @@ class _BarChartCardState extends State<BarChartCard>
   );
   late final CurvedAnimation _progress = CurvedAnimation(
     parent: _controller,
-    curve: SynkMotion.easeOutCubic,
+    curve: MeltMotion.easeOutCubic,
   );
   late int _selected = widget.selectedIndex;
   bool _started = false;
@@ -279,7 +279,7 @@ class _BarChartCardState extends State<BarChartCard>
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.card,
-        borderRadius: SynkRadius.xlAll,
+        borderRadius: MeltRadius.xlAll,
         border: Border.all(color: colors.border, width: hairline),
       ),
       child: Padding(
@@ -291,9 +291,9 @@ class _BarChartCardState extends State<BarChartCard>
             Row(
               children: [
                 Expanded(
-                  child: SynkText(
+                  child: MeltText(
                     widget.title,
-                    variant: SynkTextVariant.cardTitle,
+                    variant: MeltTextVariant.cardTitle,
                     maxLines: 1,
                   ),
                 ),
@@ -410,9 +410,9 @@ class _BarChartCardState extends State<BarChartCard>
               children: [
                 for (var i = 0; i < count; i++)
                   Expanded(
-                    child: SynkText(
+                    child: MeltText(
                       widget.data[i].xLabel,
-                      variant: SynkTextVariant.caption,
+                      variant: MeltTextVariant.caption,
                       color: i == selected
                           ? colors.foreground
                           : colors.mutedForeground,
@@ -592,9 +592,9 @@ class _TooltipBadge extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        child: SynkText(
+        child: MeltText(
           text,
-          variant: SynkTextVariant.badge,
+          variant: MeltTextVariant.badge,
           color: colors.tooltipForeground,
           maxLines: 1,
           style: const TextStyle(
@@ -639,9 +639,9 @@ class _YAxis extends StatelessWidget {
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerRight,
-              child: SynkText(
+              child: MeltText(
                 format(max * i / ticks),
-                variant: SynkTextVariant.caption,
+                variant: MeltTextVariant.caption,
                 maxLines: 1,
                 style: const TextStyle(
                   fontSize: 10,
@@ -667,7 +667,7 @@ class _LegendChip extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.muted,
-        borderRadius: SynkRadius.fullAll,
+        borderRadius: MeltRadius.fullAll,
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -684,9 +684,9 @@ class _LegendChip extends StatelessWidget {
             ),
             const SizedBox(width: 6),
             Flexible(
-              child: SynkText(
+              child: MeltText(
                 series.label,
-                variant: SynkTextVariant.caption,
+                variant: MeltTextVariant.caption,
                 color: colors.foreground,
                 maxLines: 1,
                 style: const TextStyle(
@@ -721,9 +721,9 @@ class _DashedPanel extends StatelessWidget {
         child: Center(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: SynkText(
+            child: MeltText(
               text,
-              variant: SynkTextVariant.caption,
+              variant: MeltTextVariant.caption,
               color: textColor,
               textAlign: TextAlign.center,
               style: const TextStyle(
@@ -820,7 +820,7 @@ class _BarSkeleton extends StatelessWidget {
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           color: colors.muted,
-                          borderRadius: SynkRadius.fullAll,
+                          borderRadius: MeltRadius.fullAll,
                         ),
                         child: const SizedBox.expand(),
                       ),

@@ -2,9 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../tokens/synk_theme.dart';
-import '../tokens/synk_typography.dart';
-import 'synk_text.dart';
+import '../tokens/melt_theme.dart';
+import '../tokens/melt_typography.dart';
+import 'melt_text.dart';
 
 /// The reference's dashed circular counter: a small label ("Used") over a bold value ("1066")
 /// inside a dashed ring. The text shrinks to fit rather than overflow, so large system text
@@ -49,9 +49,9 @@ class RingCounter extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    SynkText(
+                    MeltText(
                       label,
-                      variant: SynkTextVariant.caption,
+                      variant: MeltTextVariant.caption,
                       maxLines: 1,
                       style: TextStyle(
                         fontSize: math.max(9, size * 0.17),
@@ -59,9 +59,9 @@ class RingCounter extends StatelessWidget {
                         letterSpacing: 0,
                       ),
                     ),
-                    SynkText(
+                    MeltText(
                       value,
-                      variant: SynkTextVariant.statUnit,
+                      variant: MeltTextVariant.statUnit,
                       color: colors.foreground,
                       maxLines: 1,
                       style: TextStyle(

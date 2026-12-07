@@ -66,6 +66,9 @@ Widget testApp({
       discoveryRepositoryProvider.overrideWithValue(
         MockDiscoveryRepository(latency: Duration.zero),
       ),
+      profileRepositoryProvider.overrideWithValue(
+        MockProfileRepository(latency: Duration.zero),
+      ),
       clockProvider.overrideWithValue(() => kTestNow),
       chatRepositoryProvider.overrideWithValue(
         MockChatRepository(latency: Duration.zero, clock: () => kTestNow),

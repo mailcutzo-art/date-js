@@ -6,13 +6,13 @@ import 'package:date_js/design_system/components/confetti.dart';
 import 'package:date_js/design_system/components/dot_grid_background.dart';
 import 'package:date_js/design_system/components/dot_logo.dart';
 import 'package:date_js/design_system/components/ring_counter.dart';
-import 'package:date_js/design_system/tokens/synk_colors.dart';
-import 'package:date_js/design_system/tokens/synk_palette.dart';
-import 'package:date_js/design_system/tokens/synk_theme.dart';
+import 'package:date_js/design_system/tokens/melt_colors.dart';
+import 'package:date_js/design_system/tokens/melt_palette.dart';
+import 'package:date_js/design_system/tokens/melt_theme.dart';
 
-import '../support/synk_test_harness.dart';
+import '../support/melt_test_harness.dart';
 
-/// Re-enables animations inside [synkApp] (the harness disables them for deterministic goldens).
+/// Re-enables animations inside [meltApp] (the harness disables them for deterministic goldens).
 Widget _animated(Widget child) => Builder(
   builder: (context) => MediaQuery(
     data: MediaQuery.of(context).copyWith(disableAnimations: false),
@@ -21,9 +21,9 @@ Widget _animated(Widget child) => Builder(
 );
 
 /// Mounts the widget built from [state] once and lets the test change [state] without rebuilding
-/// the app (re-pumping `synkApp` restarts the theme cross-fade, which muddies ticker counts).
+/// the app (re-pumping `meltApp` restarts the theme cross-fade, which muddies ticker counts).
 Widget _driven<T>(ValueNotifier<T> state, Widget Function(T value) builder) =>
-    synkApp(
+    meltApp(
       _animated(
         ValueListenableBuilder<T>(
           valueListenable: state,
@@ -143,13 +143,13 @@ void main() {
   });
 
   group('DotLogo widget', () {
-    testWidgets('sizes itself from the screen width and is labelled "Synkly"', (
+    testWidgets('sizes itself from the screen width and is labelled "Melt"', (
       tester,
     ) async {
       final handle = tester.ensureSemantics();
       useGoldenViewport(tester, size: const Size(400, 800));
       await tester.pumpWidget(
-        synkApp(const Center(child: DotLogo(animate: false))),
+        meltApp(const Center(child: DotLogo(text: 'SYNKLY', animate: false))),
       );
       const d = 280 / 92.4;
       final g = DotLogoGeometry(text: 'SYNKLY', dot: d);
@@ -161,15 +161,21 @@ void main() {
         tester.getSize(find.byType(DotLogo)).height,
         closeTo(g.height, 1e-6),
       );
-      expect(find.bySemanticsLabel('Synkly'), findsOneWidget);
+      expect(find.bySemanticsLabel('Melt'), findsOneWidget);
       handle.dispose();
     });
 
     testWidgets('maxWidthFraction replaces the 0.7 share', (tester) async {
       useGoldenViewport(tester, size: const Size(400, 800));
       await tester.pumpWidget(
-        synkApp(
-          const Center(child: DotLogo(animate: false, maxWidthFraction: 0.5)),
+        meltApp(
+          const Center(
+            child: DotLogo(
+              text: 'SYNKLY',
+              animate: false,
+              maxWidthFraction: 0.5,
+            ),
+          ),
         ),
       );
       // 0.5 * 400 / 92.4 = 2.16 -> clamped to 2.5.
@@ -217,7 +223,7 @@ void main() {
 
     testWidgets('reduced motion wins over animate: true', (tester) async {
       // The harness disables animations by default.
-      await tester.pumpWidget(synkApp(const Center(child: DotLogo())));
+      await tester.pumpWidget(meltApp(const Center(child: DotLogo())));
       expect(tester.binding.transientCallbackCount, 0);
     });
 
@@ -283,19 +289,19 @@ void main() {
         expect(p.spin, inInclusiveRange(-1.5, 1.5));
         expect(p.size, inInclusiveRange(5, 11));
         expect(p.phase, inInclusiveRange(0, 360));
-        expect(SynkPalette.confetti, contains(p.color));
+        expect(MeltPalette.confetti, contains(p.color));
       }
     });
 
-    test(
-      'about a quarter of the pieces are discs and all six colours appear',
-      () {
-        final pieces = ConfettiPiece.burst(2000, seed: 11);
-        final round = pieces.where((p) => p.round).length / pieces.length;
-        expect(round, inInclusiveRange(0.21, 0.29));
-        expect(pieces.map((p) => p.color).toSet(), hasLength(6));
-      },
-    );
+    test('about a quarter of the pieces are discs and every confetti colour appears', () {
+      final pieces = ConfettiPiece.burst(2000, seed: 11);
+      final round = pieces.where((p) => p.round).length / pieces.length;
+      expect(round, inInclusiveRange(0.21, 0.29));
+      expect(
+        pieces.map((p) => p.color).toSet(),
+        hasLength(MeltPalette.confetti.length),
+      );
+    });
 
     test(
       'position: launch from (w/2, 0.62h), speed*h per second, gravity 1.7h',
@@ -450,7 +456,7 @@ void main() {
     ) async {
       var ended = 0;
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _animated(
             Stack(
               children: [
@@ -492,7 +498,7 @@ void main() {
     ) async {
       var ended = 0;
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           Stack(
             children: [
               Positioned.fill(
@@ -510,7 +516,7 @@ void main() {
     testWidgets('never intercepts touches', (tester) async {
       var taps = 0;
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _animated(
             Stack(
               children: [
@@ -580,7 +586,7 @@ void main() {
     ) async {
       for (final brightness in Brightness.values) {
         await tester.pumpWidget(
-          synkApp(const DotGridBackground(), brightness: brightness),
+          meltApp(const DotGridBackground(), brightness: brightness),
         );
         final paint = tester.widget<CustomPaint>(
           find.descendant(
@@ -590,8 +596,8 @@ void main() {
         );
         final painter = paint.painter! as DotGridPainter;
         final colors = brightness == Brightness.dark
-            ? SynkColors.dark
-            : SynkColors.light;
+            ? MeltColors.dark
+            : MeltColors.light;
         expect(
           painter.color,
           colors.foreground.withValues(alpha: 0.06),
@@ -605,7 +611,7 @@ void main() {
     testWidgets('explicit colour, spacing and radius are used', (tester) async {
       const colour = Color(0x33FF0000);
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           const DotGridBackground(spacing: 20, dotRadius: 1.5, color: colour),
         ),
       );
@@ -628,14 +634,14 @@ void main() {
       tester,
     ) async {
       useGoldenViewport(tester, size: const Size(400, 600));
-      await tester.pumpWidget(synkApp(const DotGridBackground()));
+      await tester.pumpWidget(meltApp(const DotGridBackground()));
       expect(
         tester.getSize(find.byType(DotGridBackground)),
         const Size(400, 600),
       );
 
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           const Align(
             alignment: Alignment.topLeft,
             child: DotGridBackground(child: SizedBox(width: 120, height: 80)),
@@ -683,7 +689,7 @@ void main() {
       (tester) async {
         final handle = tester.ensureSemantics();
         await tester.pumpWidget(
-          synkApp(
+          meltApp(
             const Center(
               child: RingCounter(label: 'Used', value: '1066', size: 64),
             ),
@@ -706,7 +712,7 @@ void main() {
       'text stays inside the ring at 1.3x text scale with long values',
       (tester) async {
         await tester.pumpWidget(
-          synkApp(
+          meltApp(
             const Center(
               child: RingCounter(label: 'Used', value: '1,234,567', size: 56),
             ),
@@ -729,7 +735,7 @@ void main() {
     testWidgets('uses the supplied ring colour', (tester) async {
       const colour = Color(0xFF6366F1);
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           const Center(
             child: RingCounter(label: 'Used', value: '5', color: colour),
           ),
@@ -801,7 +807,7 @@ void main() {
         GoldenCell('dot logo, progress 0.75', logoFrame(0.75)),
         GoldenCell(
           'dot logo, white on brand pink',
-          logoFrame(null, onColor: Colors.white, bg: SynkPalette.brandPink),
+          logoFrame(null, onColor: Colors.white, bg: MeltPalette.brandPink),
         ),
       ];
       await expectStateSheetGolden(

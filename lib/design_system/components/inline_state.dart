@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../icons/synk_icon.dart';
-import '../tokens/synk_theme.dart';
-import '../tokens/synk_typography.dart';
-import 'synk_button.dart';
-import 'synk_text.dart';
+import '../icons/melt_icon.dart';
+import '../tokens/melt_theme.dart';
+import '../tokens/melt_typography.dart';
+import 'melt_button.dart';
+import 'melt_text.dart';
 
 /// Inline empty / error state used inside screens: a centred column with a muted 28dp icon,
 /// a medium [title], an optional muted [body] and an optional full-width action button.
@@ -26,7 +26,7 @@ class InlineState extends StatelessWidget {
     this.announce = false,
   });
 
-  final SynkIcons icon;
+  final MeltIcons icon;
   final String title;
   final String? body;
   final String? actionLabel;
@@ -60,7 +60,7 @@ class InlineState extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     ExcludeSemantics(
-                      child: SynkIcon(
+                      child: MeltIcon(
                         icon,
                         size: compact ? 24 : 28,
                         color: colors.mutedForeground,
@@ -68,17 +68,17 @@ class InlineState extends StatelessWidget {
                       ),
                     ),
                     SizedBox(height: compact ? 8 : 10),
-                    SynkText(
+                    MeltText(
                       title,
-                      variant: SynkTextVariant.small,
+                      variant: MeltTextVariant.small,
                       style: const TextStyle(fontWeight: FontWeight.w500),
                       textAlign: TextAlign.center,
                     ),
                     if (body != null) ...[
                       const SizedBox(height: 4),
-                      SynkText(
+                      MeltText(
                         body!,
-                        variant: SynkTextVariant.muted,
+                        variant: MeltTextVariant.muted,
                         style: const TextStyle(fontSize: 12, height: 20 / 12),
                         color: colors.mutedForeground,
                         textAlign: TextAlign.center,
@@ -90,12 +90,12 @@ class InlineState extends StatelessWidget {
             ),
             if (hasAction) ...[
               SizedBox(height: compact ? 12 : 16),
-              SynkButton(
+              MeltButton(
                 label: actionLabel,
-                size: SynkButtonSize.sm,
+                size: MeltButtonSize.sm,
                 variant: outlineAction
-                    ? SynkButtonVariant.outline
-                    : SynkButtonVariant.primary,
+                    ? MeltButtonVariant.outline
+                    : MeltButtonVariant.primary,
                 expand: true,
                 onPressed: onAction,
               ),
@@ -113,7 +113,7 @@ class EmptyState extends StatelessWidget {
     super.key,
     required this.title,
     this.body,
-    this.icon = SynkIcons.users,
+    this.icon = MeltIcons.users,
     this.actionLabel,
     this.onAction,
     this.compact = false,
@@ -121,7 +121,7 @@ class EmptyState extends StatelessWidget {
 
   final String title;
   final String? body;
-  final SynkIcons icon;
+  final MeltIcons icon;
   final String? actionLabel;
   final VoidCallback? onAction;
   final bool compact;
@@ -144,7 +144,7 @@ class ErrorState extends StatelessWidget {
     super.key,
     this.title = 'Something went wrong',
     this.body,
-    this.icon = SynkIcons.alert,
+    this.icon = MeltIcons.alert,
     this.onRetry,
     this.retryLabel = 'Try again',
     this.actionLabel,
@@ -154,7 +154,7 @@ class ErrorState extends StatelessWidget {
 
   final String title;
   final String? body;
-  final SynkIcons icon;
+  final MeltIcons icon;
   final VoidCallback? onRetry;
   final String retryLabel;
   final String? actionLabel;

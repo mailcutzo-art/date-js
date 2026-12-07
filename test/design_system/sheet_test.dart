@@ -3,17 +3,17 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:date_js/design_system/components/confirm_sheet.dart';
-import 'package:date_js/design_system/components/synk_bottom_sheet.dart';
-import 'package:date_js/design_system/components/synk_button.dart'
-    show SynkButtonSpinner;
-import 'package:date_js/design_system/components/synk_dialog.dart';
-import 'package:date_js/design_system/components/synk_text.dart';
-import 'package:date_js/design_system/tokens/synk_colors.dart';
-import 'package:date_js/design_system/tokens/synk_palette.dart';
-import 'package:date_js/design_system/tokens/synk_theme.dart';
-import 'package:date_js/design_system/tokens/synk_typography.dart';
+import 'package:date_js/design_system/components/melt_bottom_sheet.dart';
+import 'package:date_js/design_system/components/melt_button.dart'
+    show MeltButtonSpinner;
+import 'package:date_js/design_system/components/melt_dialog.dart';
+import 'package:date_js/design_system/components/melt_text.dart';
+import 'package:date_js/design_system/tokens/melt_colors.dart';
+import 'package:date_js/design_system/tokens/melt_palette.dart';
+import 'package:date_js/design_system/tokens/melt_theme.dart';
+import 'package:date_js/design_system/tokens/melt_typography.dart';
 
-import '../support/synk_test_harness.dart';
+import '../support/melt_test_harness.dart';
 
 const Size _screen = Size(400, 800);
 
@@ -33,7 +33,7 @@ Future<void> _pumpHost(
 }) async {
   _useViewport(tester);
   await tester.pumpWidget(
-    synkApp(
+    meltApp(
       Builder(
         builder: (context) {
           _host = context;
@@ -64,14 +64,14 @@ _Result<T> _track<T>(Future<T?> future) {
   return result;
 }
 
-final Finder _frame = find.byType(SynkBottomSheetFrame);
+final Finder _frame = find.byType(MeltBottomSheetFrame);
 
 /// The busy button's spinner: the turning arc, or the still one when motion is reduced (these
 /// tests run with the platform's "remove animations" on, like every golden).
 final Finder _busySpinner = find.byWidgetPredicate(
-  (w) => w is CircularProgressIndicator || w is SynkButtonSpinner,
+  (w) => w is CircularProgressIndicator || w is MeltButtonSpinner,
 );
-final Finder _scrim = find.byKey(const ValueKey<String>('synk_sheet_scrim'));
+final Finder _scrim = find.byKey(const ValueKey<String>('melt_sheet_scrim'));
 
 double _top(WidgetTester tester) => tester.getTopLeft(_frame).dy;
 
@@ -81,7 +81,7 @@ Future<void> _pressBack(WidgetTester tester) async {
 }
 
 Widget _body([String text = 'Sheet body']) =>
-    SizedBox(height: 120, child: Center(child: SynkText(text)));
+    SizedBox(height: 120, child: Center(child: MeltText(text)));
 
 Future<_Result<String>> _openSheet(
   WidgetTester tester, {
@@ -94,7 +94,7 @@ Future<_Result<String>> _openSheet(
   bool scrollable = true,
 }) async {
   final result = _track(
-    showSynkBottomSheet<String>(
+    showMeltBottomSheet<String>(
       _host,
       builder: builder ?? (_) => _body(),
       isDismissible: isDismissible,
@@ -115,18 +115,18 @@ Widget _tall([int rows = 40]) => Column(
   mainAxisSize: MainAxisSize.min,
   children: [
     for (var i = 0; i < rows; i++)
-      SizedBox(height: 40, child: Center(child: SynkText('Row $i'))),
+      SizedBox(height: 40, child: Center(child: MeltText('Row $i'))),
   ],
 );
 
 void main() {
-  group('SynkBottomSheet route', () {
+  group('MeltBottomSheet route', () {
     testWidgets(
       'opens from off-screen with a spring and settles flush with the '
       'bottom while the scrim fades in',
       (tester) async {
         await _pumpHost(tester);
-        unawaited(showSynkBottomSheet<void>(_host, builder: (_) => _body()));
+        unawaited(showMeltBottomSheet<void>(_host, builder: (_) => _body()));
         await tester.pump();
         // First frame: still fully off-screen, no scrim yet.
         expect(_top(tester), greaterThanOrEqualTo(_screen.height - 0.5));
@@ -138,11 +138,11 @@ void main() {
         expect(mid, lessThan(_screen.height - 20));
         expect(mid, greaterThan(_screen.height - 200));
         expect(scrim().a, greaterThan(0.02));
-        expect(scrim().a, lessThan(SynkPalette.backdrop.a));
+        expect(scrim().a, lessThan(MeltPalette.backdrop.a));
 
         await tester.pump(const Duration(seconds: 2));
         expect(tester.getBottomLeft(_frame).dy, closeTo(_screen.height, 0.01));
-        expect(scrim().a, closeTo(SynkPalette.backdrop.a, 0.001));
+        expect(scrim().a, closeTo(MeltPalette.backdrop.a, 0.001));
         expect(find.text('Sheet body'), findsOneWidget);
       },
     );
@@ -384,14 +384,14 @@ void main() {
       await _pumpHost(tester);
       await _openSheet(tester);
       double alpha() => tester.widgetList<ColoredBox>(_scrim).first.color.a;
-      expect(alpha(), closeTo(SynkPalette.backdrop.a, 0.001));
+      expect(alpha(), closeTo(MeltPalette.backdrop.a, 0.001));
       final gesture = await tester.startGesture(
         tester.getCenter(_frame) - const Offset(0, 20),
       );
       await gesture.moveBy(const Offset(0, 20));
       await gesture.moveBy(const Offset(0, 100));
       await tester.pump();
-      expect(alpha(), lessThan(SynkPalette.backdrop.a * 0.8));
+      expect(alpha(), lessThan(MeltPalette.backdrop.a * 0.8));
       expect(alpha(), greaterThan(0));
       await gesture.cancel();
       await _settle(tester);
@@ -484,7 +484,7 @@ void main() {
       final outside = FocusNode();
       addTearDown(outside.dispose);
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           Builder(
             builder: (context) {
               _host = context;
@@ -513,7 +513,7 @@ void main() {
     }) async {
       _useViewport(tester);
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           Align(alignment: Alignment.bottomCenter, child: frame),
           brightness: brightness,
         ),
@@ -523,7 +523,7 @@ void main() {
     testWidgets('is at least 120dp tall', (tester) async {
       await pumpFrame(
         tester,
-        const SynkBottomSheetFrame(child: SizedBox(height: 10)),
+        const MeltBottomSheetFrame(child: SizedBox(height: 10)),
       );
       expect(tester.getSize(_frame).height, 120);
       expect(tester.getSize(_frame).width, 400);
@@ -531,7 +531,7 @@ void main() {
 
     testWidgets('is at most 92% (or the given fraction) of the height and '
         'scrolls taller content', (tester) async {
-      await pumpFrame(tester, SynkBottomSheetFrame(child: _tall()));
+      await pumpFrame(tester, MeltBottomSheetFrame(child: _tall()));
       expect(tester.getSize(_frame).height, closeTo(0.92 * 800, 0.01));
       final scrollable = find.descendant(
         of: _frame,
@@ -545,7 +545,7 @@ void main() {
 
       await pumpFrame(
         tester,
-        SynkBottomSheetFrame(maxHeightFraction: 0.5, child: _tall()),
+        MeltBottomSheetFrame(maxHeightFraction: 0.5, child: _tall()),
       );
       expect(tester.getSize(_frame).height, closeTo(400, 0.01));
     });
@@ -555,7 +555,7 @@ void main() {
     ) async {
       await pumpFrame(
         tester,
-        SynkBottomSheetFrame(
+        MeltBottomSheetFrame(
           scrollable: false,
           child: Column(
             children: [
@@ -589,7 +589,7 @@ void main() {
               as EdgeInsets;
       await pumpFrame(
         tester,
-        const SynkBottomSheetFrame(child: SizedBox(height: 40)),
+        const MeltBottomSheetFrame(child: SizedBox(height: 40)),
       );
       expect(padding(), const EdgeInsets.fromLTRB(20, 2, 20, 12));
 
@@ -610,7 +610,7 @@ void main() {
       );
       await pumpFrame(
         tester,
-        const SynkBottomSheetFrame(child: SizedBox(height: 40)),
+        const MeltBottomSheetFrame(child: SizedBox(height: 40)),
       );
       expect(handle, findsOneWidget);
       final area = find.ancestor(
@@ -627,12 +627,12 @@ void main() {
       expect(box.borderRadius, BorderRadius.circular(2.5));
       expect(
         box.color,
-        SynkColors.light.mutedForeground.withValues(alpha: 0.35),
+        MeltColors.light.mutedForeground.withValues(alpha: 0.35),
       );
 
       await pumpFrame(
         tester,
-        const SynkBottomSheetFrame(
+        const MeltBottomSheetFrame(
           showHandle: false,
           child: SizedBox(height: 40),
         ),
@@ -643,7 +643,7 @@ void main() {
     testWidgets('handle is more opaque in dark mode', (tester) async {
       await pumpFrame(
         tester,
-        const SynkBottomSheetFrame(child: SizedBox(height: 40)),
+        const MeltBottomSheetFrame(child: SizedBox(height: 40)),
         brightness: Brightness.dark,
       );
       final handle = find.byWidgetPredicate(
@@ -661,7 +661,7 @@ void main() {
               as BoxDecoration;
       expect(
         box.color,
-        SynkColors.dark.mutedForeground.withValues(alpha: 0.45),
+        MeltColors.dark.mutedForeground.withValues(alpha: 0.45),
       );
     });
 
@@ -677,16 +677,16 @@ void main() {
           .color;
       await pumpFrame(
         tester,
-        const SynkBottomSheetFrame(child: SizedBox(height: 40)),
+        const MeltBottomSheetFrame(child: SizedBox(height: 40)),
         brightness: Brightness.dark,
       );
-      expect(background(), SynkColors.dark.card);
+      expect(background(), MeltColors.dark.card);
       await pumpFrame(
         tester,
-        const SynkBottomSheetFrame(solid: false, child: SizedBox(height: 40)),
+        const MeltBottomSheetFrame(solid: false, child: SizedBox(height: 40)),
         brightness: Brightness.dark,
       );
-      expect(background(), SynkColors.dark.drawer);
+      expect(background(), MeltColors.dark.drawer);
     });
 
     testWidgets('header, title, description and footer follow the spec', (
@@ -694,7 +694,7 @@ void main() {
     ) async {
       await pumpFrame(
         tester,
-        const SynkBottomSheetFrame(
+        const MeltBottomSheetFrame(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -716,7 +716,7 @@ void main() {
       expect(title.style!.fontSize, 18);
       expect(title.style!.fontWeight, FontWeight.w600);
       final description = tester.widget<Text>(find.text('Muted text'));
-      expect(description.style!.color, SynkColors.light.mutedForeground);
+      expect(description.style!.color, MeltColors.light.mutedForeground);
       // 6dp between title and description.
       expect(
         tester.getTopLeft(find.text('Muted text')).dy -
@@ -843,7 +843,7 @@ void main() {
       await _pumpHost(tester);
       final sheet = await _openSheet(tester);
       final dialog = _track(
-        showSynkDialog<String>(
+        showMeltDialog<String>(
           _host,
           builder: (_) => const DialogTitle('On top'),
         ),
@@ -870,7 +870,7 @@ void main() {
       final handle = tester.ensureSemantics();
       await _pumpHost(tester);
       unawaited(
-        showSynkBottomSheet<void>(
+        showMeltBottomSheet<void>(
           _host,
           semanticLabel: 'Group options',
           builder: (_) => _body(),
@@ -1050,7 +1050,7 @@ void main() {
             .ancestor(of: find.text('Leave'), matching: find.byType(Material))
             .first,
       );
-      expect(material.color, SynkColors.light.primary);
+      expect(material.color, MeltColors.light.primary);
     });
 
     testWidgets('destructive confirm uses the destructive colour', (
@@ -1063,7 +1063,7 @@ void main() {
             .ancestor(of: find.text('Leave'), matching: find.byType(Material))
             .first,
       );
-      expect(material.color, SynkColors.light.destructive);
+      expect(material.color, MeltColors.light.destructive);
     });
 
     testWidgets(
@@ -1088,7 +1088,7 @@ void main() {
       bool handle = true,
     }) => SizedBox(
       width: width,
-      child: SynkBottomSheetFrame(
+      child: MeltBottomSheetFrame(
         solid: solid,
         showHandle: handle,
         child: child,
@@ -1118,7 +1118,7 @@ void main() {
               color: context.colors.solidInputBackground,
               borderRadius: BorderRadius.circular(8),
             ),
-            child: const SynkText('Friday, 14 March'),
+            child: const MeltText('Friday, 14 March'),
           ),
         ),
         SheetFooter(
@@ -1162,7 +1162,7 @@ void main() {
             SizedBox(
               width: 380,
               height: 360,
-              child: SynkBottomSheetFrame(
+              child: MeltBottomSheetFrame(
                 maxHeightFraction: 0.8,
                 child: _tall(14),
               ),
@@ -1266,7 +1266,7 @@ Future<void> _goldenAfter(
   for (final brightness in [Brightness.light, Brightness.dark]) {
     useGoldenViewport(tester, size: size);
     await tester.pumpWidget(
-      synkApp(
+      meltApp(
         StateSheet(cells: cells, cellWidth: cellWidth),
         brightness: brightness,
         // The turning arc, not the still one of reduced motion.
@@ -1281,10 +1281,10 @@ Future<void> _goldenAfter(
   }
 }
 
-/// Stand-in for `SynkButton` in golden cells (the design-system button is built elsewhere).
+/// Stand-in for `MeltButton` in golden cells (the design-system button is built elsewhere).
 Widget _goldenButton(String label, {bool outline = false}) => Builder(
   builder: (context) {
-    const colors = SynkColors.light;
+    const colors = MeltColors.light;
     return Container(
       height: 44,
       alignment: Alignment.center,
@@ -1293,9 +1293,9 @@ Widget _goldenButton(String label, {bool outline = false}) => Builder(
         border: outline ? Border.all(color: const Color(0x33000000)) : null,
         borderRadius: BorderRadius.circular(22),
       ),
-      child: SynkText(
+      child: MeltText(
         label,
-        variant: SynkTextVariant.buttonDefault,
+        variant: MeltTextVariant.buttonDefault,
         color: outline ? null : colors.primaryForeground,
       ),
     );

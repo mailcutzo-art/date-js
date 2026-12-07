@@ -61,21 +61,34 @@ class _OtpScreenState extends ConsumerState<OtpScreen>
       _verifying = true;
       _error = false;
     });
-    final ok = await ref.read(sessionProvider.notifier).verifyOtp(code);
+    final bool ok;
+    try {
+      ok = await ref.read(sessionProvider.notifier).verifyOtp(code);
+    } on Object {
+      if (!mounted) return;
+      setState(() => _verifying = false);
+      showOfflineToast(ref);
+      return;
+    }
     if (!mounted) return;
     setState(() => _verifying = false);
     if (!ok) {
       setState(() => _error = true);
-      SynkHapticsScope.of(context).play(SynkHaptic.warning);
+      MeltHapticsScope.of(context).play(MeltHaptic.warning);
       unawaited(_shake.forward(from: 0));
     }
     // On success the session moves to onboarding and the router takes over.
   }
 
   Future<void> _resend() async {
-    await ref
-        .read(sessionProvider.notifier)
-        .requestOtp(ref.read(sessionProvider).phone);
+    try {
+      await ref
+          .read(sessionProvider.notifier)
+          .requestOtp(ref.read(sessionProvider).phone);
+    } on Object {
+      if (mounted) showOfflineToast(ref);
+      return;
+    }
     if (!mounted) return;
     _startCountdown();
     ref.read(toastControllerProvider).show('Code sent');
@@ -97,14 +110,14 @@ class _OtpScreenState extends ConsumerState<OtpScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SynkText(
+                    const MeltText(
                       'Enter the code',
-                      variant: SynkTextVariant.h1,
+                      variant: MeltTextVariant.h1,
                     ),
                     const SizedBox(height: 8),
-                    SynkText(
+                    MeltText(
                       'We sent a 6-digit code to $phone.',
-                      variant: SynkTextVariant.muted,
+                      variant: MeltTextVariant.muted,
                     ),
                     const SizedBox(height: 28),
                     AnimatedBuilder(
@@ -129,33 +142,33 @@ class _OtpScreenState extends ConsumerState<OtpScreen>
                     ),
                     const SizedBox(height: 12),
                     if (_error)
-                      SynkText(
+                      MeltText(
                         'That code is not right. Try again.',
-                        variant: SynkTextVariant.small,
+                        variant: MeltTextVariant.small,
                         color: colors.destructive,
                       ),
                     if (_verifying)
                       const Padding(
                         padding: EdgeInsets.only(top: 16),
-                        child: SynkSpinner(),
+                        child: MeltSpinner(),
                       ),
                     const SizedBox(height: 24),
                     Center(
                       child: _left > 0
-                          ? SynkText(
+                          ? MeltText(
                               'Resend code in ${_left}s',
-                              variant: SynkTextVariant.muted,
+                              variant: MeltTextVariant.muted,
                             )
-                          : SynkButton(
+                          : MeltButton(
                               label: 'Resend code',
-                              variant: SynkButtonVariant.ghost,
+                              variant: MeltButtonVariant.ghost,
                               onPressed: _resend,
                             ),
                     ),
                     const SizedBox(height: 32),
-                    const SynkBadge(
+                    const MeltBadge(
                       text: 'Demo build: use code $kDemoOtp',
-                      variant: SynkBadgeVariant.amber,
+                      variant: MeltBadgeVariant.amber,
                     ),
                   ],
                 ),

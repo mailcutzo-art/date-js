@@ -115,9 +115,9 @@ void main() {
       await pumpSignedIn(tester);
       await tapLabel(tester, 'Filters');
       // Show only men.
-      await tester.tap(find.widgetWithText(SynkChip, 'Woman'));
+      await tester.tap(find.widgetWithText(MeltChip, 'Woman'));
       await tester.pump();
-      await tester.tap(find.widgetWithText(SynkChip, 'Non-binary'));
+      await tester.tap(find.widgetWithText(MeltChip, 'Non-binary'));
       await tester.pump();
       await tester.tap(find.text('Apply'));
       await tester.pumpAndSettle();
@@ -154,7 +154,7 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       await tester.pumpAndSettle();
-      expect(find.text('date-js'), findsOneWidget);
+      expect(find.text('Melt'), findsOneWidget);
     });
 
     testWidgets('swiping a card left passes and right likes', (tester) async {
@@ -313,8 +313,8 @@ void main() {
       await tester.tap(find.text('Edit profile').last);
       await tester.pumpAndSettle();
 
-      SynkButton save() =>
-          tester.widget<SynkButton>(find.widgetWithText(SynkButton, 'Save'));
+      MeltButton save() =>
+          tester.widget<MeltButton>(find.widgetWithText(MeltButton, 'Save'));
       expect(save().onPressed, isNull);
       await tester.enterText(
         find.widgetWithText(TextField, 'Test bio'),
@@ -322,7 +322,7 @@ void main() {
       );
       await tester.pump();
       expect(save().onPressed, isNotNull);
-      await tester.tap(find.widgetWithText(SynkButton, 'Save'));
+      await tester.tap(find.widgetWithText(MeltButton, 'Save'));
       await tester.pumpAndSettle();
       expect(container.read(sessionProvider).me!.bio, 'New bio');
       await tester.pump(const Duration(seconds: 4));

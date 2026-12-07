@@ -2,14 +2,15 @@ import 'dart:ui' show SemanticsRole;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:date_js/design_system/components/synk_button.dart';
-import 'package:date_js/design_system/components/synk_chip.dart';
-import 'package:date_js/design_system/components/synk_pill_tabs.dart';
-import 'package:date_js/design_system/components/synk_segmented_tabs.dart';
-import 'package:date_js/design_system/icons/synk_icon.dart';
-import 'package:date_js/design_system/tokens/synk_colors.dart';
+import 'package:date_js/design_system/components/melt_button.dart';
+import 'package:date_js/design_system/components/melt_chip.dart';
+import 'package:date_js/design_system/components/melt_pill_tabs.dart';
+import 'package:date_js/design_system/components/melt_segmented_tabs.dart';
+import 'package:date_js/design_system/icons/melt_icon.dart';
+import 'package:date_js/design_system/shapes/melt_shapes.dart';
+import 'package:date_js/design_system/tokens/melt_colors.dart';
 
-import '../support/synk_test_harness.dart';
+import '../support/melt_test_harness.dart';
 
 enum _Kind { friends, partner, family }
 
@@ -22,7 +23,7 @@ Future<void> _pump(
 }) async {
   useGoldenViewport(tester, size: size);
   await tester.pumpWidget(
-    synkApp(
+    meltApp(
       Align(alignment: Alignment.topLeft, child: child),
       brightness: brightness,
       textScale: textScale,
@@ -30,26 +31,26 @@ Future<void> _pump(
   );
 }
 
-const _two = <SynkTabOption<_Kind>>[
-  SynkTabOption(value: _Kind.friends, label: 'Friends', icon: SynkIcons.users),
-  SynkTabOption(value: _Kind.partner, label: 'Partner', icon: SynkIcons.heart),
+const _two = <MeltTabOption<_Kind>>[
+  MeltTabOption(value: _Kind.friends, label: 'Friends', icon: MeltIcons.users),
+  MeltTabOption(value: _Kind.partner, label: 'Partner', icon: MeltIcons.heart),
 ];
 
-const _three = <SynkTabOption<_Kind>>[
-  SynkTabOption(value: _Kind.friends, label: 'Friends'),
-  SynkTabOption(value: _Kind.partner, label: 'Partner'),
-  SynkTabOption(value: _Kind.family, label: 'Family'),
+const _three = <MeltTabOption<_Kind>>[
+  MeltTabOption(value: _Kind.friends, label: 'Friends'),
+  MeltTabOption(value: _Kind.partner, label: 'Partner'),
+  MeltTabOption(value: _Kind.family, label: 'Family'),
 ];
 
 Widget _segmented({
-  List<SynkTabOption<_Kind>> options = _two,
+  List<MeltTabOption<_Kind>> options = _two,
   _Kind selected = _Kind.friends,
   ValueChanged<_Kind>? onChanged,
   bool enabled = true,
   double width = 320,
 }) => SizedBox(
   width: width,
-  child: SynkSegmentedTabs<_Kind>(
+  child: MeltSegmentedTabs<_Kind>(
     options: options,
     selected: selected,
     onChanged: onChanged ?? (_) {},
@@ -57,21 +58,21 @@ Widget _segmented({
   ),
 );
 
-const _pills = <SynkPillOption<String>>[
-  SynkPillOption(value: 'org', label: 'Organization'),
-  SynkPillOption(value: 'teams', label: 'Teams'),
-  SynkPillOption(value: 'users', label: 'Users'),
+const _pills = <MeltPillOption<String>>[
+  MeltPillOption(value: 'org', label: 'Organization'),
+  MeltPillOption(value: 'teams', label: 'Teams'),
+  MeltPillOption(value: 'users', label: 'Users'),
 ];
 
-List<SynkPillOption<int>> _manyPills(int n) => [
+List<MeltPillOption<int>> _manyPills(int n) => [
   for (var i = 0; i < n; i++)
-    SynkPillOption(value: i, label: 'Group number $i', count: i * 10),
+    MeltPillOption(value: i, label: 'Group number $i', count: i * 10),
 ];
 
 void main() {
-  const light = SynkColors.light;
+  const light = MeltColors.light;
 
-  group('SynkSegmentedTabs', () {
+  group('MeltSegmentedTabs', () {
     testWidgets('tapping another option reports it', (tester) async {
       final picked = <_Kind>[];
       await _pump(tester, _segmented(onChanged: picked.add));
@@ -94,7 +95,7 @@ void main() {
       final opacity = tester.widget<Opacity>(
         find
             .descendant(
-              of: find.byType(SynkSegmentedTabs<_Kind>),
+              of: find.byType(MeltSegmentedTabs<_Kind>),
               matching: find.byType(Opacity),
             )
             .first,
@@ -119,7 +120,7 @@ void main() {
       final decorated = tester.widget<DecoratedBox>(
         find
             .descendant(
-              of: find.byType(SynkSegmentedTabs<_Kind>),
+              of: find.byType(MeltSegmentedTabs<_Kind>),
               matching: find.byType(DecoratedBox),
             )
             .first,
@@ -154,7 +155,7 @@ void main() {
 
     testWidgets('selected icon is primary, unselected muted', (tester) async {
       await _pump(tester, _segmented());
-      final icons = tester.widgetList<SynkIcon>(find.byType(SynkIcon)).toList();
+      final icons = tester.widgetList<MeltIcon>(find.byType(MeltIcon)).toList();
       expect(icons[0].color, light.primaryText);
       expect(icons[1].color, light.mutedForeground);
     });
@@ -226,15 +227,15 @@ void main() {
         _segmented(
           width: 300,
           options: const [
-            SynkTabOption(
+            MeltTabOption(
               value: _Kind.friends,
               label: 'Friends and family',
-              icon: SynkIcons.users,
+              icon: MeltIcons.users,
             ),
-            SynkTabOption(
+            MeltTabOption(
               value: _Kind.partner,
               label: 'Partner',
-              icon: SynkIcons.heart,
+              icon: MeltIcons.heart,
             ),
           ],
         ),
@@ -251,13 +252,13 @@ void main() {
                   .first
                   .decoration!
               as BoxDecoration;
-      expect(pill.color, SynkColors.dark.muted);
+      expect(pill.color, MeltColors.dark.muted);
     });
   });
 
-  group('SynkPillTabs', () {
+  group('MeltPillTabs', () {
     Widget pills({
-      List<SynkPillOption<String>> options = _pills,
+      List<MeltPillOption<String>> options = _pills,
       String selected = 'org',
       ValueChanged<String>? onChanged,
       bool scrollable = true,
@@ -265,7 +266,7 @@ void main() {
       double width = 360,
     }) => SizedBox(
       width: width,
-      child: SynkPillTabs<String>(
+      child: MeltPillTabs<String>(
         options: options,
         selected: selected,
         onChanged: onChanged ?? (_) {},
@@ -304,7 +305,7 @@ void main() {
     testWidgets('selected pill is ink, others are muted', (tester) async {
       await _pump(tester, pills());
       expect(pillFill(tester, 'Organization'), light.ink);
-      expect(pillFill(tester, 'Teams'), synkSoftFill(light));
+      expect(pillFill(tester, 'Teams'), meltSoftFill(light));
       TextStyle styleOf(String label) => tester
           .widget<AnimatedDefaultTextStyle>(
             find
@@ -344,8 +345,8 @@ void main() {
         tester,
         pills(
           options: const [
-            SynkPillOption(value: 'all', label: 'All', count: 1273),
-            SynkPillOption(value: 'new', label: 'New', count: 4),
+            MeltPillOption(value: 'all', label: 'All', count: 1273),
+            MeltPillOption(value: 'new', label: 'New', count: 4),
           ],
           selected: 'all',
         ),
@@ -375,16 +376,16 @@ void main() {
         tester,
         pills(
           options: const [
-            SynkPillOption(value: 'a', label: 'Mine', icon: SynkIcons.user),
+            MeltPillOption(value: 'a', label: 'Mine', icon: MeltIcons.user),
           ],
           selected: 'a',
         ),
       );
-      final icon = tester.widget<SynkIcon>(find.byType(SynkIcon));
-      expect(icon.icon, SynkIcons.user);
+      final icon = tester.widget<MeltIcon>(find.byType(MeltIcon));
+      expect(icon.icon, MeltIcons.user);
       expect(icon.color, light.inkForeground);
       expect(
-        tester.getTopRight(find.byType(SynkIcon)).dx,
+        tester.getTopRight(find.byType(MeltIcon)).dx,
         lessThan(tester.getTopLeft(find.text('Mine')).dx),
       );
     });
@@ -409,10 +410,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 90));
       final mid = pillFill(tester, 'Teams');
       expect(mid, isNot(light.ink));
-      expect(mid, isNot(synkSoftFill(light)));
+      expect(mid, isNot(meltSoftFill(light)));
       await tester.pump(const Duration(milliseconds: 120));
       expect(pillFill(tester, 'Teams'), light.ink);
-      expect(pillFill(tester, 'Organization'), synkSoftFill(light));
+      expect(pillFill(tester, 'Organization'), meltSoftFill(light));
     });
 
     testWidgets('scrolls horizontally when the pills overflow', (tester) async {
@@ -524,8 +525,8 @@ void main() {
         tester,
         pills(
           options: const [
-            SynkPillOption(value: 'all', label: 'All', count: 1273),
-            SynkPillOption(value: 'new', label: 'New'),
+            MeltPillOption(value: 'all', label: 'All', count: 1273),
+            MeltPillOption(value: 'new', label: 'New'),
           ],
           selected: 'all',
         ),
@@ -558,14 +559,14 @@ void main() {
             pills(width: 300),
             pills(
               options: const [
-                SynkPillOption(
+                MeltPillOption(
                   value: 'all',
                   label: 'All',
                   count: 1273,
-                  icon: SynkIcons.users,
+                  icon: MeltIcons.users,
                 ),
-                SynkPillOption(value: 'teams', label: 'Teams', count: 12),
-                SynkPillOption(value: 'users', label: 'Users', count: 1261),
+                MeltPillOption(value: 'teams', label: 'Teams', count: 12),
+                MeltPillOption(value: 'users', label: 'Users', count: 1261),
               ],
               selected: 'all',
               scrollable: false,
@@ -581,7 +582,7 @@ void main() {
     testWidgets('works in RTL', (tester) async {
       useGoldenViewport(tester);
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           Directionality(
             textDirection: TextDirection.rtl,
             child: Align(
@@ -608,10 +609,10 @@ void main() {
     });
   });
 
-  group('SynkChip', () {
+  group('MeltChip', () {
     testWidgets('tap fires and pressed dims to 80%', (tester) async {
       var taps = 0;
-      await _pump(tester, SynkChip(label: "I'm in", onTap: () => taps++));
+      await _pump(tester, MeltChip(label: "I'm in", onTap: () => taps++));
       final gesture = await tester.startGesture(
         tester.getCenter(find.text("I'm in")),
       );
@@ -630,56 +631,59 @@ void main() {
           (tester
                       .widget<AnimatedContainer>(find.byType(AnimatedContainer))
                       .decoration!
-                  as BoxDecoration)
+                  as ShapeDecoration)
               .color!;
       TextStyle style() => tester.widget<Text>(find.text('Going')).style!;
 
-      await _pump(tester, SynkChip(label: 'Going', onTap: () {}));
+      await _pump(tester, MeltChip(label: 'Going', onTap: () {}));
       expect(fill(), light.muted);
       expect(style().color, light.foreground);
 
       await _pump(
         tester,
-        SynkChip(label: 'Going', selected: true, onTap: () {}),
+        MeltChip(label: 'Going', selected: true, onTap: () {}),
       );
       await tester.pumpAndSettle();
       expect(fill(), light.primary);
       expect(style().color, light.primaryForeground);
+      // Selection is not colour-only: a check mark leads the label.
+      expect(find.byType(MeltIcon), findsOneWidget);
     });
 
-    testWidgets('pill geometry: radius full, h14 v7, 12/600', (tester) async {
-      await _pump(tester, SynkChip(label: 'Going', onTap: () {}));
+    testWidgets('organic pill geometry: h14 v8, 12/600', (tester) async {
+      await _pump(tester, MeltChip(label: 'Going', onTap: () {}));
       final container = tester.widget<AnimatedContainer>(
         find.byType(AnimatedContainer),
       );
       expect(
         container.padding,
-        const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+        const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       );
       expect(
-        (container.decoration! as BoxDecoration).borderRadius,
-        BorderRadius.circular(9999),
+        ((container.decoration! as ShapeDecoration).shape as MeltShapeBorder)
+            .shape,
+        MeltShape.organicPill,
       );
       final style = tester.widget<Text>(find.text('Going')).style!;
       expect(style.fontSize, 12);
       expect(style.fontWeight, FontWeight.w600);
-      expect(tester.getSize(find.byType(SynkChip)).height, 30);
+      expect(tester.getSize(find.byType(MeltChip)).height, 34);
     });
 
     testWidgets('icon and count render', (tester) async {
       await _pump(
         tester,
-        SynkChip(
+        MeltChip(
           label: 'Going',
-          icon: SynkIcons.check,
+          icon: MeltIcons.check,
           count: 12,
           selected: true,
           onTap: () {},
         ),
       );
-      expect(find.byType(SynkIcon), findsOneWidget);
+      expect(find.byType(MeltIcon), findsOneWidget);
       expect(
-        tester.widget<SynkIcon>(find.byType(SynkIcon)).color,
+        tester.widget<MeltIcon>(find.byType(MeltIcon)).color,
         light.primaryForeground,
       );
       expect(find.text('12'), findsOneWidget);
@@ -693,7 +697,7 @@ void main() {
       final handle = tester.ensureSemantics();
       await _pump(
         tester,
-        SynkChip(label: 'Going', count: 3, selected: true, onTap: () {}),
+        MeltChip(label: 'Going', count: 3, selected: true, onTap: () {}),
       );
       expect(
         tester.getSemantics(find.bySemanticsLabel('Going, 3')),
@@ -712,7 +716,7 @@ void main() {
 
     testWidgets('without onTap the chip is a read-only label', (tester) async {
       final handle = tester.ensureSemantics();
-      await _pump(tester, const SynkChip(label: 'Enabled', selected: true));
+      await _pump(tester, const MeltChip(label: 'Enabled', selected: true));
       await tester.tap(find.text('Enabled'));
       final node = tester.getSemantics(find.bySemanticsLabel('Enabled'));
       expect(
@@ -735,9 +739,9 @@ void main() {
         tester,
         SizedBox(
           width: 120,
-          child: SynkChip(
+          child: MeltChip(
             label: 'A very long chip label',
-            icon: SynkIcons.users,
+            icon: MeltIcons.users,
             count: 10,
             onTap: () {},
           ),
@@ -750,25 +754,25 @@ void main() {
     testWidgets('dark theme uses dark tokens', (tester) async {
       await _pump(
         tester,
-        SynkChip(label: 'Going', selected: true, onTap: () {}),
+        MeltChip(label: 'Going', selected: true, onTap: () {}),
         brightness: Brightness.dark,
       );
       final fill =
           (tester
                       .widget<AnimatedContainer>(find.byType(AnimatedContainer))
                       .decoration!
-                  as BoxDecoration)
+                  as ShapeDecoration)
               .color;
-      expect(fill, SynkColors.dark.primary);
+      expect(fill, MeltColors.dark.primary);
     });
   });
 
   group('golden state sheets', () {
     Widget segmentedCell({
-      List<SynkTabOption<_Kind>> options = _two,
+      List<MeltTabOption<_Kind>> options = _two,
       _Kind selected = _Kind.friends,
       bool enabled = true,
-    }) => SynkSegmentedTabs<_Kind>(
+    }) => MeltSegmentedTabs<_Kind>(
       options: options,
       selected: selected,
       onChanged: (_) {},
@@ -793,17 +797,17 @@ void main() {
         'long labels (ellipsis)',
         segmentedCell(
           options: const [
-            SynkTabOption(
+            MeltTabOption(
               value: _Kind.friends,
               label: 'Friends and extended family',
-              icon: SynkIcons.users,
+              icon: MeltIcons.users,
             ),
-            SynkTabOption(
+            MeltTabOption(
               value: _Kind.partner,
               label: 'Partner',
-              icon: SynkIcons.heart,
+              icon: MeltIcons.heart,
             ),
-            SynkTabOption(value: _Kind.family, label: 'Family'),
+            MeltTabOption(value: _Kind.family, label: 'Family'),
           ],
         ),
       ),
@@ -812,7 +816,7 @@ void main() {
     List<GoldenCell> pillCells() => [
       GoldenCell(
         'Organization / Teams / Users',
-        SynkPillTabs<String>(
+        MeltPillTabs<String>(
           options: _pills,
           selected: 'org',
           onChanged: (_) {},
@@ -820,7 +824,7 @@ void main() {
       ),
       GoldenCell(
         'second selected',
-        SynkPillTabs<String>(
+        MeltPillTabs<String>(
           options: _pills,
           selected: 'teams',
           onChanged: (_) {},
@@ -828,11 +832,11 @@ void main() {
       ),
       GoldenCell(
         'with counts',
-        SynkPillTabs<String>(
+        MeltPillTabs<String>(
           options: const [
-            SynkPillOption(value: 'all', label: 'All', count: 1273),
-            SynkPillOption(value: 'teams', label: 'Teams', count: 12),
-            SynkPillOption(value: 'users', label: 'Users', count: 1261),
+            MeltPillOption(value: 'all', label: 'All', count: 1273),
+            MeltPillOption(value: 'teams', label: 'Teams', count: 12),
+            MeltPillOption(value: 'users', label: 'Users', count: 1261),
           ],
           selected: 'all',
           onChanged: (_) {},
@@ -840,16 +844,16 @@ void main() {
       ),
       GoldenCell(
         'with icons',
-        SynkPillTabs<String>(
+        MeltPillTabs<String>(
           options: const [
-            SynkPillOption(value: 'a', label: 'Groups', icon: SynkIcons.users),
-            SynkPillOption(
+            MeltPillOption(value: 'a', label: 'Groups', icon: MeltIcons.users),
+            MeltPillOption(
               value: 'b',
               label: 'Invites',
-              icon: SynkIcons.mail,
+              icon: MeltIcons.mail,
               count: 2,
             ),
-            SynkPillOption(value: 'c', label: 'Starred', icon: SynkIcons.heart),
+            MeltPillOption(value: 'c', label: 'Starred', icon: MeltIcons.heart),
           ],
           selected: 'b',
           onChanged: (_) {},
@@ -857,13 +861,13 @@ void main() {
       ),
       GoldenCell(
         'overflow: scrolls, fade on the trailing edge',
-        SynkPillTabs<String>(
+        MeltPillTabs<String>(
           options: const [
-            SynkPillOption(value: 'a', label: 'Everyone', count: 1273),
-            SynkPillOption(value: 'b', label: 'Organizations', count: 8),
-            SynkPillOption(value: 'c', label: 'Teams', count: 41),
-            SynkPillOption(value: 'd', label: 'Users', count: 1224),
-            SynkPillOption(value: 'e', label: 'Guests', count: 3),
+            MeltPillOption(value: 'a', label: 'Everyone', count: 1273),
+            MeltPillOption(value: 'b', label: 'Organizations', count: 8),
+            MeltPillOption(value: 'c', label: 'Teams', count: 41),
+            MeltPillOption(value: 'd', label: 'Users', count: 1224),
+            MeltPillOption(value: 'e', label: 'Guests', count: 3),
           ],
           selected: 'a',
           onChanged: (_) {},
@@ -872,13 +876,13 @@ void main() {
       ),
       GoldenCell(
         'overflow: selected pill revealed',
-        SynkPillTabs<String>(
+        MeltPillTabs<String>(
           options: const [
-            SynkPillOption(value: 'a', label: 'Everyone', count: 1273),
-            SynkPillOption(value: 'b', label: 'Organizations', count: 8),
-            SynkPillOption(value: 'c', label: 'Teams', count: 41),
-            SynkPillOption(value: 'd', label: 'Users', count: 1224),
-            SynkPillOption(value: 'e', label: 'Guests', count: 3),
+            MeltPillOption(value: 'a', label: 'Everyone', count: 1273),
+            MeltPillOption(value: 'b', label: 'Organizations', count: 8),
+            MeltPillOption(value: 'c', label: 'Teams', count: 41),
+            MeltPillOption(value: 'd', label: 'Users', count: 1224),
+            MeltPillOption(value: 'e', label: 'Guests', count: 3),
           ],
           selected: 'd',
           onChanged: (_) {},
@@ -889,11 +893,11 @@ void main() {
         'scrollable: false (wraps)',
         SizedBox(
           width: 300,
-          child: SynkPillTabs<String>(
+          child: MeltPillTabs<String>(
             options: const [
-              SynkPillOption(value: 'a', label: 'Everyone', count: 1273),
-              SynkPillOption(value: 'b', label: 'Organizations', count: 8),
-              SynkPillOption(value: 'c', label: 'Teams', count: 41),
+              MeltPillOption(value: 'a', label: 'Everyone', count: 1273),
+              MeltPillOption(value: 'b', label: 'Organizations', count: 8),
+              MeltPillOption(value: 'c', label: 'Teams', count: 41),
             ],
             selected: 'c',
             scrollable: false,
@@ -909,8 +913,8 @@ void main() {
         Wrap(
           spacing: 8,
           children: [
-            SynkChip(label: "I'm in", onTap: () {}),
-            SynkChip(label: "Can't make it", selected: true, onTap: () {}),
+            MeltChip(label: "I'm in", onTap: () {}),
+            MeltChip(label: "Can't make it", selected: true, onTap: () {}),
           ],
         ),
       ),
@@ -920,15 +924,15 @@ void main() {
           spacing: 8,
           runSpacing: 8,
           children: [
-            SynkChip(
+            MeltChip(
               label: 'Going',
-              icon: SynkIcons.check,
+              icon: MeltIcons.check,
               selected: true,
               onTap: () {},
             ),
-            SynkChip(label: 'Going', icon: SynkIcons.check, onTap: () {}),
-            SynkChip(label: 'Friends', count: 12, onTap: () {}),
-            SynkChip(label: 'Friends', count: 12, selected: true, onTap: () {}),
+            MeltChip(label: 'Going', icon: MeltIcons.check, onTap: () {}),
+            MeltChip(label: 'Friends', count: 12, onTap: () {}),
+            MeltChip(label: 'Friends', count: 12, selected: true, onTap: () {}),
           ],
         ),
       ),
@@ -937,8 +941,8 @@ void main() {
         Wrap(
           spacing: 8,
           children: [
-            SynkChip(label: 'Enabled', selected: true),
-            SynkChip(label: 'Off'),
+            MeltChip(label: 'Enabled', selected: true),
+            MeltChip(label: 'Off'),
           ],
         ),
       ),
@@ -946,9 +950,9 @@ void main() {
         'ellipsis at 110dp',
         SizedBox(
           width: 110,
-          child: SynkChip(
+          child: MeltChip(
             label: 'A very long chip label',
-            icon: SynkIcons.users,
+            icon: MeltIcons.users,
             onTap: () {},
           ),
         ),
@@ -993,11 +997,11 @@ void main() {
           GoldenCell('segmented', segmentedCell()),
           GoldenCell(
             'pills (scroll)',
-            SynkPillTabs<String>(
+            MeltPillTabs<String>(
               options: const [
-                SynkPillOption(value: 'all', label: 'All', count: 1273),
-                SynkPillOption(value: 'teams', label: 'Teams', count: 12),
-                SynkPillOption(value: 'users', label: 'Users', count: 1261),
+                MeltPillOption(value: 'all', label: 'All', count: 1273),
+                MeltPillOption(value: 'teams', label: 'Teams', count: 12),
+                MeltPillOption(value: 'users', label: 'Users', count: 1261),
               ],
               selected: 'all',
               onChanged: (_) {},
@@ -1007,16 +1011,16 @@ void main() {
             'pills (wrap)',
             SizedBox(
               width: 300,
-              child: SynkPillTabs<String>(
+              child: MeltPillTabs<String>(
                 options: const [
-                  SynkPillOption(
+                  MeltPillOption(
                     value: 'all',
                     label: 'All',
                     count: 1273,
-                    icon: SynkIcons.users,
+                    icon: MeltIcons.users,
                   ),
-                  SynkPillOption(value: 'teams', label: 'Teams', count: 12),
-                  SynkPillOption(value: 'users', label: 'Users', count: 1261),
+                  MeltPillOption(value: 'teams', label: 'Teams', count: 12),
+                  MeltPillOption(value: 'users', label: 'Users', count: 1261),
                 ],
                 selected: 'teams',
                 scrollable: false,
@@ -1030,12 +1034,12 @@ void main() {
               spacing: 8,
               runSpacing: 8,
               children: [
-                SynkChip(label: "I'm in", selected: true, onTap: () {}),
-                SynkChip(label: "Can't make it", onTap: () {}),
-                SynkChip(
+                MeltChip(label: "I'm in", selected: true, onTap: () {}),
+                MeltChip(label: "Can't make it", onTap: () {}),
+                MeltChip(
                   label: 'Friends',
                   count: 12,
-                  icon: SynkIcons.users,
+                  icon: MeltIcons.users,
                   onTap: () {},
                 ),
               ],
@@ -1050,8 +1054,8 @@ void main() {
   });
 }
 
-SynkPillOption<String> _toString(SynkPillOption<int> o) =>
-    SynkPillOption<String>(
+MeltPillOption<String> _toString(MeltPillOption<int> o) =>
+    MeltPillOption<String>(
       value: '${o.value}',
       label: o.label,
       count: o.count,

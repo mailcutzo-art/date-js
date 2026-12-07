@@ -4,16 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:date_js/design_system/components/bar_chart_card.dart';
-import 'package:date_js/design_system/components/synk_text.dart';
+import 'package:date_js/design_system/components/melt_text.dart';
 import 'package:date_js/design_system/components/watch_trend_chart.dart';
-import 'package:date_js/design_system/icons/synk_icon.dart';
-import 'package:date_js/design_system/tokens/synk_colors.dart';
-import 'package:date_js/design_system/tokens/synk_theme.dart';
-import 'package:date_js/design_system/tokens/synk_typography.dart';
+import 'package:date_js/design_system/icons/melt_icon.dart';
+import 'package:date_js/design_system/tokens/melt_colors.dart';
+import 'package:date_js/design_system/tokens/melt_theme.dart';
+import 'package:date_js/design_system/tokens/melt_typography.dart';
 
-import '../support/synk_test_harness.dart';
+import '../support/melt_test_harness.dart';
 
-/// Re-enables animations inside [synkApp] (the harness disables them for deterministic goldens).
+/// Re-enables animations inside [meltApp] (the harness disables them for deterministic goldens).
 Widget _animated(Widget child) => Builder(
   builder: (context) => MediaQuery(
     data: MediaQuery.of(context).copyWith(disableAnimations: false),
@@ -31,7 +31,7 @@ Widget _driven<T>(
     valueListenable: state,
     builder: (context, value, _) => builder(value),
   );
-  return synkApp(animations ? _animated(tree) : tree);
+  return meltApp(animations ? _animated(tree) : tree);
 }
 
 /// The profile "Last 7 days" setting: the chart on a card.
@@ -62,7 +62,7 @@ const _reference = <BarChartDatum>[
   BarChartDatum(xLabel: '30 Jun', bottom: 0.22, top: 0.28),
 ];
 
-List<BarChartSeries> _series(SynkColors c) => [
+List<BarChartSeries> _series(MeltColors c) => [
   BarChartSeries(label: 'Watching', color: c.blueGrey),
   BarChartSeries(label: 'Chatting', color: c.chartPink),
 ];
@@ -80,9 +80,9 @@ Widget _yearChip() => Builder(
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SynkText('2024', variant: SynkTextVariant.small),
+            const MeltText('2024', variant: MeltTextVariant.small),
             const SizedBox(width: 4),
-            SynkIcon(SynkIcons.down, size: 14, color: colors.mutedForeground),
+            MeltIcon(MeltIcons.down, size: 14, color: colors.mutedForeground),
           ],
         ),
       ),
@@ -261,7 +261,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           const WatchTrendChart(labels: _week),
           brightness: Brightness.dark,
         ),
@@ -276,7 +276,7 @@ void main() {
           .widgetList<DecoratedBox>(find.byType(DecoratedBox))
           .map((b) => b.decoration)
           .whereType<BoxDecoration>()
-          .where((d) => d.color == SynkColors.dark.muted);
+          .where((d) => d.color == MeltColors.dark.muted);
       expect(bars, hasLength(7));
       for (final bar in bars) {
         // Top radius 4, flat bottom.
@@ -297,7 +297,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           const WatchTrendChart(values: [0, 0, 0, 0, 0, 0, 0], labels: _week),
         ),
       );
@@ -313,7 +313,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           const WatchTrendChart(
             values: [-3, double.nan],
             emptyText: 'Nothing yet',
@@ -326,9 +326,9 @@ void main() {
     testWidgets('failed without data shows a destructive "Could not load"', (
       tester,
     ) async {
-      await tester.pumpWidget(synkApp(const WatchTrendChart(failed: true)));
+      await tester.pumpWidget(meltApp(const WatchTrendChart(failed: true)));
       final text = tester.widget<Text>(find.text('Could not load'));
-      expect(text.style!.color, SynkColors.light.destructive);
+      expect(text.style!.color, MeltColors.light.destructive);
       expect(
         find.byType(FractionallySizedBox),
         findsNothing,
@@ -340,7 +340,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           const WatchTrendChart(values: _typical, labels: _week, failed: true),
         ),
       );
@@ -354,7 +354,7 @@ void main() {
       (tester) async {
         useGoldenViewport(tester, size: const Size(400, 800));
         await tester.pumpWidget(
-          synkApp(
+          meltApp(
             const Align(
               alignment: Alignment.topLeft,
               child: WatchTrendChart(values: _typical, labels: _week),
@@ -385,7 +385,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           WatchTrendChart(
             values: const [2, 4, 10],
             axisLabel: (v) => '${v.toStringAsFixed(0)} pts',
@@ -402,7 +402,7 @@ void main() {
     ) async {
       const accent = Color(0xFF6366F1);
       await tester.pumpWidget(
-        synkApp(const WatchTrendChart(values: _typical, accent: accent)),
+        meltApp(const WatchTrendChart(values: _typical, accent: accent)),
       );
       WatchTrendPainter painter() =>
           tester
@@ -415,9 +415,9 @@ void main() {
                   .painter!
               as WatchTrendPainter;
       expect(painter().accent, accent);
-      expect(painter().gridColor, SynkColors.light.border);
-      await tester.pumpWidget(synkApp(const WatchTrendChart(values: _typical)));
-      expect(painter().accent, SynkColors.light.primary);
+      expect(painter().gridColor, MeltColors.light.border);
+      await tester.pumpWidget(meltApp(const WatchTrendChart(values: _typical)));
+      expect(painter().accent, MeltColors.light.primary);
     });
 
     testWidgets('renders flat, single-point and spiky data without errors', (
@@ -429,7 +429,7 @@ void main() {
         const [0, 0, 9000, 0, 0, 0, 0],
         const [0, 1, 0, 1, 0, 1, 0],
       ]) {
-        await tester.pumpWidget(synkApp(WatchTrendChart(values: values)));
+        await tester.pumpWidget(meltApp(WatchTrendChart(values: values)));
         expect(tester.takeException(), isNull, reason: '$values');
       }
     });
@@ -439,7 +439,7 @@ void main() {
     ) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
-        synkApp(const WatchTrendChart(values: _typical, labels: _week)),
+        meltApp(const WatchTrendChart(values: _typical, labels: _week)),
       );
       expect(
         find.bySemanticsLabel(
@@ -447,9 +447,9 @@ void main() {
         ),
         findsOneWidget,
       );
-      await tester.pumpWidget(synkApp(const WatchTrendChart()));
+      await tester.pumpWidget(meltApp(const WatchTrendChart()));
       expect(find.bySemanticsLabel('Loading'), findsOneWidget);
-      await tester.pumpWidget(synkApp(const WatchTrendChart(values: [0, 0])));
+      await tester.pumpWidget(meltApp(const WatchTrendChart(values: [0, 0])));
       expect(
         find.bySemanticsLabel('No watch time in the last 7 days'),
         findsOneWidget,
@@ -501,7 +501,7 @@ void main() {
       useGoldenViewport(tester, size: const Size(240, 200));
       final key = GlobalKey();
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           Align(
             alignment: Alignment.topLeft,
             child: RepaintBoundary(
@@ -708,7 +708,7 @@ void main() {
       'shows title, trailing, y ticks 0.1..1.0, x labels and legend',
       (tester) async {
         await tester.pumpWidget(
-          synkApp(
+          meltApp(
             SingleChildScrollView(
               child: _barCard(trailing: _yearChip(), selected: 2),
             ),
@@ -738,7 +738,7 @@ void main() {
             .toList();
         expect(
           dots,
-          containsAll([SynkColors.light.blueGrey, SynkColors.light.chartPink]),
+          containsAll([MeltColors.light.blueGrey, MeltColors.light.chartPink]),
         );
       },
     );
@@ -747,12 +747,12 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           SingleChildScrollView(
             child: BarChartCard(
               title: 'Hours',
               data: const [BarChartDatum(xLabel: 'Mon', bottom: 20, top: 30)],
-              series: _series(SynkColors.light),
+              series: _series(MeltColors.light),
               max: 100,
               yTicks: 5,
             ),
@@ -763,12 +763,12 @@ void main() {
         expect(find.text(label), findsOneWidget);
       }
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           SingleChildScrollView(
             child: BarChartCard(
               title: 'Hours',
               data: const [BarChartDatum(xLabel: 'Mon', bottom: 20, top: 30)],
-              series: _series(SynkColors.light),
+              series: _series(MeltColors.light),
               max: 100,
               yTicks: 2,
               yLabel: (v) => '${v.toInt()}%',
@@ -810,16 +810,16 @@ void main() {
     ) async {
       useGoldenViewport(tester, size: const Size(400, 800));
       await tester.pumpWidget(
-        synkApp(SingleChildScrollView(child: _barCard(selected: 1))),
+        meltApp(SingleChildScrollView(child: _barCard(selected: 1))),
       );
       final badge = tester.widget<DecoratedBox>(
         find.byKey(const ValueKey('bar-chart-tooltip')),
       );
       final decoration = badge.decoration as BoxDecoration;
-      expect(decoration.color, SynkColors.light.tooltip);
+      expect(decoration.color, MeltColors.light.tooltip);
       expect(decoration.borderRadius, isNotNull);
       final text = tester.widget<Text>(find.text('72%'));
-      expect(text.style!.color, SynkColors.light.tooltipForeground);
+      expect(text.style!.color, MeltColors.light.tooltipForeground);
 
       // Centred over the second of four equal slots.
       final tap = tester.getCenter(
@@ -886,7 +886,7 @@ void main() {
 
     testWidgets('a custom tooltipText replaces the percentage', (tester) async {
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           SingleChildScrollView(
             child: _barCard(
               selected: 2,
@@ -904,7 +904,7 @@ void main() {
     ) async {
       final taps = <int>[];
       await tester.pumpWidget(
-        synkApp(SingleChildScrollView(child: _barCard(onSelected: taps.add))),
+        meltApp(SingleChildScrollView(child: _barCard(onSelected: taps.add))),
       );
       expect(find.byKey(const ValueKey('bar-chart-tooltip')), findsNothing);
       await tester.tap(find.byKey(const ValueKey('bar-chart-bar-3')));
@@ -944,7 +944,7 @@ void main() {
     ) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
-        synkApp(SingleChildScrollView(child: _barCard(selected: 2))),
+        meltApp(SingleChildScrollView(child: _barCard(selected: 2))),
       );
       final node = tester.getSemantics(find.bySemanticsLabel('29 Jun, 87%'));
       expect(node.flagsCollection.isButton, isTrue);
@@ -958,7 +958,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        synkApp(SingleChildScrollView(child: _barCard(data: const []))),
+        meltApp(SingleChildScrollView(child: _barCard(data: const []))),
       );
       expect(find.text('No data yet'), findsOneWidget);
       expect(find.text('0.1'), findsNothing);
@@ -973,15 +973,15 @@ void main() {
     ) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
-        synkApp(SingleChildScrollView(child: _barCard(loading: true))),
+        meltApp(SingleChildScrollView(child: _barCard(loading: true))),
       );
       expect(find.bySemanticsLabel('Loading chart'), findsOneWidget);
       expect(find.byKey(const ValueKey('bar-chart-plot')), findsNothing);
       await tester.pumpWidget(
-        synkApp(SingleChildScrollView(child: _barCard(failed: true))),
+        meltApp(SingleChildScrollView(child: _barCard(failed: true))),
       );
       final text = tester.widget<Text>(find.text('Could not load'));
-      expect(text.style!.color, SynkColors.light.destructive);
+      expect(text.style!.color, MeltColors.light.destructive);
       handle.dispose();
     });
 
@@ -989,7 +989,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           SingleChildScrollView(child: _barCard()),
           brightness: Brightness.dark,
         ),
@@ -1005,14 +1005,14 @@ void main() {
                   .first
                   .decoration
               as BoxDecoration;
-      expect(panel.color, SynkColors.dark.card);
+      expect(panel.color, MeltColors.dark.card);
       expect(panel.borderRadius, isNotNull);
       expect(panel.border, isNotNull);
     });
 
     testWidgets('bars grow from zero on first build', (tester) async {
       await tester.pumpWidget(
-        synkApp(_animated(SingleChildScrollView(child: _barCard(selected: 2)))),
+        meltApp(_animated(SingleChildScrollView(child: _barCard(selected: 2)))),
       );
       BarChartPainter painter() =>
           tester
@@ -1087,7 +1087,7 @@ void main() {
 
     testWidgets('reduced motion shows the final bars at once', (tester) async {
       await tester.pumpWidget(
-        synkApp(SingleChildScrollView(child: _barCard(selected: 2))),
+        meltApp(SingleChildScrollView(child: _barCard(selected: 2))),
       );
       final painter =
           tester
@@ -1123,7 +1123,7 @@ void main() {
       (tester) async {
         useGoldenViewport(tester, size: const Size(360, 900));
         await tester.pumpWidget(
-          synkApp(
+          meltApp(
             SingleChildScrollView(
               child: _barCard(
                 title: 'Weekly statistics for everyone in the group',

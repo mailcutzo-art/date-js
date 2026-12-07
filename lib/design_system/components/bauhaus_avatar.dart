@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../tokens/synk_palette.dart';
+import '../tokens/melt_palette.dart';
 
 /// One of the four layers of a Bauhaus avatar, in the 80 x 80 design space.
 @immutable
@@ -52,7 +52,7 @@ class BauhausAvatar extends StatelessWidget {
   const BauhausAvatar({
     required this.name,
     this.size = 40,
-    this.colors = SynkPalette.groupAvatarPalette,
+    this.colors = MeltPalette.groupAvatarPalette,
     this.semanticLabel,
     super.key,
   });
@@ -126,7 +126,7 @@ class BauhausAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = colors.isEmpty ? SynkPalette.groupAvatarPalette : colors;
+    final palette = colors.isEmpty ? MeltPalette.groupAvatarPalette : colors;
     final painted = SizedBox.square(
       dimension: size,
       child: CustomPaint(

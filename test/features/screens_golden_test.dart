@@ -79,7 +79,7 @@ void main() {
               ),
             );
             await tester.pumpAndSettle();
-            await tester.tap(find.widgetWithText(SynkButton, 'Continue'));
+            await tester.tap(find.widgetWithText(MeltButton, 'Continue'));
             await tester.pumpAndSettle();
           },
         );

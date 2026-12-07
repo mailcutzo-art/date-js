@@ -28,7 +28,7 @@ class HeartSticker extends StatelessWidget {
     this.size = 28,
     this.angle = -0.2,
     this.fill = Colors.white,
-    this.outline = SynkPalette.nightInk,
+    this.outline = MeltPalette.nightInk,
     super.key,
   });
 
@@ -93,7 +93,7 @@ class CrownDoodle extends StatelessWidget {
   const CrownDoodle({
     this.size = 56,
     this.angle = 0.12,
-    this.fill = SynkPalette.nightInk,
+    this.fill = MeltPalette.nightInk,
     this.outline = Colors.white,
     super.key,
   });
@@ -170,7 +170,7 @@ class _CrownPainter extends CustomPainter {
 class Starburst extends StatelessWidget {
   const Starburst({
     this.size = 160,
-    this.color = SynkPalette.cream,
+    this.color = MeltPalette.cream,
     this.points = 16,
     this.seed = 3,
     this.child,
@@ -263,12 +263,12 @@ class _SwallowPainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = math.max(1.2, size.width * 0.025)
           ..strokeJoin = StrokeJoin.round
-          ..color = SynkPalette.nightInk,
+          ..color = MeltPalette.nightInk,
       )
       ..drawCircle(
         Offset(12 * sx, 32 * sy),
         math.max(1.0, size.width * 0.022),
-        Paint()..color = SynkPalette.nightInk,
+        Paint()..color = MeltPalette.nightInk,
       );
   }
 

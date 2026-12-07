@@ -14,7 +14,7 @@ Future<Preferences?> showFiltersSheet(
   required bool premium,
   required VoidCallback onPremiumTap,
 }) {
-  return showSynkBottomSheet<Preferences>(
+  return showMeltBottomSheet<Preferences>(
     context,
     builder: (context) => _FiltersBody(
       initial: current,
@@ -57,7 +57,7 @@ class _FiltersBodyState extends State<_FiltersBody> {
           runSpacing: 8,
           children: [
             for (final g in Gender.values)
-              SynkChip(
+              MeltChip(
                 label: g.label,
                 selected: _p.interestedIn.contains(g),
                 onTap: () => setState(() {
@@ -97,21 +97,21 @@ class _FiltersBodyState extends State<_FiltersBody> {
         Row(
           children: [
             const Expanded(
-              child: SynkText(
+              child: MeltText(
                 'Verified profiles only',
-                variant: SynkTextVariant.p,
+                variant: MeltTextVariant.p,
               ),
             ),
             if (!widget.premium)
               const Padding(
                 padding: EdgeInsets.only(right: 8),
-                child: SynkBadge(
+                child: MeltBadge(
                   text: 'Premium',
-                  variant: SynkBadgeVariant.amber,
+                  variant: MeltBadgeVariant.amber,
                   small: true,
                 ),
               ),
-            SynkSwitch(
+            MeltSwitch(
               value: _p.verifiedOnly,
               semanticLabel: 'Verified profiles only',
               onChanged: (v) {
@@ -128,9 +128,9 @@ class _FiltersBodyState extends State<_FiltersBody> {
         Row(
           children: [
             Expanded(
-              child: SynkButton(
+              child: MeltButton(
                 label: 'Reset',
-                variant: SynkButtonVariant.outline,
+                variant: MeltButtonVariant.outline,
                 expand: true,
                 onPressed: () => setState(() => _p = const Preferences()),
               ),
@@ -138,7 +138,7 @@ class _FiltersBodyState extends State<_FiltersBody> {
             const SizedBox(width: 12),
             Expanded(
               flex: 2,
-              child: SynkButton(
+              child: MeltButton(
                 label: 'Apply',
                 expand: true,
                 onPressed: () => Navigator.of(context).pop(_p),

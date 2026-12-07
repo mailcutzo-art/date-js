@@ -39,15 +39,15 @@ class SetupStepScaffold extends StatelessWidget {
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(
-                  maxWidth: SynkSpace.columnMax,
+                  maxWidth: MeltSpace.columnMax,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SynkText(title, variant: SynkTextVariant.h1),
+                    MeltText(title, variant: MeltTextVariant.h1),
                     if (subtitle != null) ...[
                       const SizedBox(height: 8),
-                      SynkText(subtitle!, variant: SynkTextVariant.muted),
+                      MeltText(subtitle!, variant: MeltTextVariant.muted),
                     ],
                     const SizedBox(height: 28),
                     child,
@@ -61,22 +61,22 @@ class SetupStepScaffold extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: SynkSpace.columnMax),
+              constraints: const BoxConstraints(maxWidth: MeltSpace.columnMax),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  SynkButton(
+                  MeltButton(
                     label: ctaLabel,
-                    size: SynkButtonSize.lg,
+                    size: MeltButtonSize.lg,
                     expand: true,
                     loading: loading,
                     onPressed: ctaEnabled ? onCta : null,
                   ),
                   if (secondaryLabel != null) ...[
                     const SizedBox(height: 4),
-                    SynkButton(
+                    MeltButton(
                       label: secondaryLabel,
-                      variant: SynkButtonVariant.ghost,
+                      variant: MeltButtonVariant.ghost,
                       expand: true,
                       onPressed: onSecondary,
                     ),

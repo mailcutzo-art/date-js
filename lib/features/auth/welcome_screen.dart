@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/providers/session_providers.dart';
+import '../../app/shell/root_shell.dart';
 import '../../app/router/app_routes.dart';
 import '../../design_system/design_system.dart';
 import '../../shared/brand/brand.dart';
@@ -31,10 +32,22 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     super.dispose();
   }
 
+  Future<void> _google() async {
+    try {
+      await ref.read(sessionProvider.notifier).continueWithGoogle();
+    } on UnsupportedError {
+      ref
+          .read(toastControllerProvider)
+          .show('Google sign-in is not set up yet. Use your phone number.');
+    } on Object {
+      if (mounted) showOfflineToast(ref);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: SynkPalette.nightInk,
+      backgroundColor: MeltPalette.nightInk,
       body: Column(
         children: [
           Expanded(
@@ -59,7 +72,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
             offset: const Offset(0, -_wave * 2),
             // The panel is always black, so it always uses the dark tokens (cream button).
             child: Theme(
-              data: SynkThemeData.dark,
+              data: MeltThemeData.dark,
               child: InkPanel(
                 amplitude: _wave,
                 child: SafeArea(
@@ -69,13 +82,11 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                     child: Center(
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(
-                          maxWidth: SynkSpace.columnMax,
+                          maxWidth: MeltSpace.columnMax,
                         ),
                         child: _Actions(
                           onPhone: () => context.push(AppRoutes.signIn),
-                          onGoogle: () => ref
-                              .read(sessionProvider.notifier)
-                              .continueWithGoogle(),
+                          onGoogle: _google,
                         ),
                       ),
                     ),
@@ -102,33 +113,33 @@ class _Actions extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SynkText(
+        const MeltText(
           'Dating that starts with a real hello.',
-          variant: SynkTextVariant.h2,
+          variant: MeltTextVariant.h2,
           color: Colors.white,
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 18),
-        SynkButton(
+        MeltButton(
           label: 'Continue with phone',
-          size: SynkButtonSize.lg,
+          size: MeltButtonSize.lg,
           expand: true,
           onPressed: onPhone,
         ),
         const SizedBox(height: 10),
-        SynkButton(
+        MeltButton(
           label: 'Continue with Google',
-          variant: SynkButtonVariant.outline,
-          size: SynkButtonSize.lg,
+          variant: MeltButtonVariant.outline,
+          size: MeltButtonSize.lg,
           expand: true,
           contentColor: Colors.white,
           onPressed: onGoogle,
         ),
         const SizedBox(height: 12),
-        const SynkText(
+        const MeltText(
           'By continuing you agree to our Terms and Privacy Policy. '
           'You must be 18 or older.',
-          variant: SynkTextVariant.listDescription,
+          variant: MeltTextVariant.listDescription,
           textAlign: TextAlign.center,
         ),
       ],
@@ -153,8 +164,8 @@ class _Dots extends StatelessWidget {
           children: [
             for (var i = 0; i < count; i++)
               AnimatedContainer(
-                duration: SynkMotion.progress,
-                curve: SynkMotion.fastOutSlowIn,
+                duration: MeltMotion.progress,
+                curve: MeltMotion.fastOutSlowIn,
                 margin: const EdgeInsets.symmetric(horizontal: 3),
                 width: i == index ? 22 : 8,
                 height: 8,
@@ -162,8 +173,8 @@ class _Dots extends StatelessWidget {
                   color: i == index
                       ? Colors.white
                       : Colors.white.withValues(alpha: 0.55),
-                  borderRadius: SynkRadius.fullAll,
-                  border: Border.all(color: SynkPalette.nightInk, width: 1.2),
+                  borderRadius: MeltRadius.fullAll,
+                  border: Border.all(color: MeltPalette.nightInk, width: 1.2),
                 ),
               ),
           ],

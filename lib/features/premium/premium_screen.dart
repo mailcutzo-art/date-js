@@ -93,7 +93,7 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen>
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
                 child: CircleIconButton(
-                  icon: SynkIcons.close,
+                  icon: MeltIcons.close,
                   semanticLabel: 'Close',
                   tone: CircleButtonTone.soft,
                   diameter: 40,
@@ -107,25 +107,25 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen>
                 children: [
                   _Hero(glow: _glow),
                   const SizedBox(height: 20),
-                  SynkText(
+                  MeltText(
                     premium ? 'Premium is active' : 'Go Premium',
-                    variant: SynkTextVariant.h1,
+                    variant: MeltTextVariant.h1,
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 6),
-                  const SynkText(
+                  const MeltText(
                     'Meet people faster, with more control.',
-                    variant: SynkTextVariant.muted,
+                    variant: MeltTextVariant.muted,
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 16),
-                  const _Benefit(SynkIcons.heart, 'See everyone who likes you'),
-                  const _Benefit(SynkIcons.gem, '5 Super Likes every day'),
+                  const _Benefit(MeltIcons.heart, 'See everyone who likes you'),
+                  const _Benefit(MeltIcons.gem, '5 Super Likes every day'),
                   const _Benefit(
-                    SynkIcons.checkCircle,
+                    MeltIcons.checkCircle,
                     'Filter to verified profiles only',
                   ),
-                  const _Benefit(SynkIcons.eyeOff, 'Incognito mode'),
+                  const _Benefit(MeltIcons.eyeOff, 'Incognito mode'),
                   if (!premium) ...[
                     const SizedBox(height: 24),
                     for (var i = 0; i < _plans.length; i++) ...[
@@ -146,10 +146,10 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen>
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (premium)
-                    SynkButton(
+                    MeltButton(
                       label: 'Switch back to free (demo)',
-                      variant: SynkButtonVariant.outline,
-                      size: SynkButtonSize.lg,
+                      variant: MeltButtonVariant.outline,
+                      size: MeltButtonSize.lg,
                       expand: true,
                       onPressed: () {
                         ref
@@ -159,16 +159,16 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen>
                       },
                     )
                   else ...[
-                    SynkButton(
+                    MeltButton(
                       label: 'Continue with ${_plans[_selected].title}',
-                      size: SynkButtonSize.lg,
+                      size: MeltButtonSize.lg,
                       expand: true,
                       onPressed: _continue,
                     ),
                     const SizedBox(height: 4),
-                    SynkButton(
+                    MeltButton(
                       label: 'Restore purchases',
-                      variant: SynkButtonVariant.ghost,
+                      variant: MeltButtonVariant.ghost,
                       expand: true,
                       onPressed: () => ref
                           .read(toastControllerProvider)
@@ -179,9 +179,9 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen>
                     ),
                   ],
                   const SizedBox(height: 4),
-                  const SynkText(
+                  const MeltText(
                     '$kAppName Premium renews automatically until cancelled in Google Play.',
-                    variant: SynkTextVariant.listDescription,
+                    variant: MeltTextVariant.listDescription,
                     textAlign: TextAlign.center,
                   ),
                 ],
@@ -204,7 +204,7 @@ class _Hero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
-      borderRadius: SynkRadius.xxlAll,
+      borderRadius: MeltRadius.xxlAll,
       child: SizedBox(
         height: 236,
         child: Stack(
@@ -249,7 +249,7 @@ class _Hero extends StatelessWidget {
 class _Benefit extends StatelessWidget {
   const _Benefit(this.icon, this.text);
 
-  final SynkIcons icon;
+  final MeltIcons icon;
   final String text;
 
   @override
@@ -262,15 +262,15 @@ class _Benefit extends StatelessWidget {
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              color: SynkPalette.nightInk,
+              color: MeltPalette.nightInk,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: SynkPalette.cream, width: 1.5),
+              border: Border.all(color: MeltPalette.cream, width: 1.5),
             ),
             alignment: Alignment.center,
-            child: SynkIcon(icon, size: 18, color: SynkPalette.cream),
+            child: MeltIcon(icon, size: 18, color: MeltPalette.cream),
           ),
           const SizedBox(width: 14),
-          Expanded(child: SynkText(text, variant: SynkTextVariant.p)),
+          Expanded(child: MeltText(text, variant: MeltTextVariant.p)),
         ],
       ),
     );
@@ -294,18 +294,18 @@ class _PlanCard extends StatelessWidget {
     return Semantics(
       selected: selected,
       inMutuallyExclusiveGroup: true,
-      child: SynkPressable(
+      child: MeltPressable(
         onTap: onTap,
         semanticLabel:
             '${plan.title}, ${plan.price}'
             '${plan.tag == null ? '' : ', ${plan.tag}'}',
         selected: selected,
         child: AnimatedContainer(
-          duration: SynkMotion.progress,
+          duration: MeltMotion.progress,
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
           decoration: BoxDecoration(
             color: selected ? colors.creamSurface : colors.card,
-            borderRadius: SynkRadius.lgAll,
+            borderRadius: MeltRadius.lgAll,
             border: Border.all(
               color: selected ? colors.foreground : colors.border,
               width: selected ? 2.5 : 1,
@@ -319,18 +319,18 @@ class _PlanCard extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        SynkText(plan.title, variant: SynkTextVariant.large),
+                        MeltText(plan.title, variant: MeltTextVariant.large),
                         if (plan.tag != null) ...[
                           const SizedBox(width: 8),
-                          SynkBadge(text: plan.tag!, small: true),
+                          MeltBadge(text: plan.tag!, small: true),
                         ],
                       ],
                     ),
-                    SynkText(plan.perMonth, variant: SynkTextVariant.muted),
+                    MeltText(plan.perMonth, variant: MeltTextVariant.muted),
                   ],
                 ),
               ),
-              SynkText(plan.price, variant: SynkTextVariant.large),
+              MeltText(plan.price, variant: MeltTextVariant.large),
             ],
           ),
         ),

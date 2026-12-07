@@ -3,13 +3,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:date_js/design_system/components/inline_state.dart';
 import 'package:date_js/design_system/components/offline_banner.dart';
 import 'package:date_js/design_system/components/subpage_header.dart';
-import 'package:date_js/design_system/components/synk_button.dart';
-import 'package:date_js/design_system/components/synk_badge.dart';
-import 'package:date_js/design_system/components/synk_spinner.dart';
-import 'package:date_js/design_system/icons/synk_icon.dart';
-import 'package:date_js/design_system/tokens/synk_colors.dart';
+import 'package:date_js/design_system/components/melt_button.dart';
+import 'package:date_js/design_system/components/melt_badge.dart';
+import 'package:date_js/design_system/components/melt_spinner.dart';
+import 'package:date_js/design_system/icons/melt_icon.dart';
+import 'package:date_js/design_system/shapes/melt_shapes.dart';
+import 'package:date_js/design_system/tokens/melt_colors.dart';
 
-import '../support/synk_test_harness.dart';
+import '../support/melt_test_harness.dart';
 
 Widget _top(Widget child) => Align(alignment: Alignment.topLeft, child: child);
 
@@ -23,7 +24,7 @@ InlineState _state({
   VoidCallback? onAction,
   bool compact = false,
   bool outlineAction = false,
-  SynkIcons icon = SynkIcons.users,
+  MeltIcons icon = MeltIcons.users,
 }) => InlineState(
   icon: icon,
   title: title,
@@ -48,7 +49,7 @@ Future<void> _expectSheetGoldenAfter(
   for (final brightness in Brightness.values) {
     useGoldenViewport(tester, size: size);
     await tester.pumpWidget(
-      synkApp(
+      meltApp(
         StateSheet(cells: cells, cellWidth: cellWidth),
         brightness: brightness,
         textScale: textScale,
@@ -69,12 +70,12 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        synkApp(_wide(_state(actionLabel: 'New group', onAction: () {}))),
+        meltApp(_wide(_state(actionLabel: 'New group', onAction: () {}))),
       );
-      final icon = tester.getRect(find.byType(SynkIcon));
+      final icon = tester.getRect(find.byType(MeltIcon));
       final title = tester.getRect(find.text('No groups yet'));
       final body = tester.getRect(find.textContaining('Create a group'));
-      final button = tester.getRect(find.byType(SynkButton));
+      final button = tester.getRect(find.byType(MeltButton));
       expect(icon.size, const Size(28, 28));
       expect(icon.top, 40, reason: 'vertical padding 40');
       expect(icon.center.dx, 194, reason: 'centred');
@@ -96,12 +97,12 @@ void main() {
     ) async {
       for (final brightness in Brightness.values) {
         final colors = brightness == Brightness.dark
-            ? SynkColors.dark
-            : SynkColors.light;
+            ? MeltColors.dark
+            : MeltColors.light;
         await tester.pumpWidget(
-          synkApp(_wide(_state()), brightness: brightness),
+          meltApp(_wide(_state()), brightness: brightness),
         );
-        final icon = tester.widget<SynkIcon>(find.byType(SynkIcon));
+        final icon = tester.widget<MeltIcon>(find.byType(MeltIcon));
         expect(icon.size, 28);
         expect(icon.strokeWidth, 1.5);
         expect(icon.color, colors.mutedForeground);
@@ -122,7 +123,7 @@ void main() {
     });
 
     testWidgets('body and action are optional', (tester) async {
-      await tester.pumpWidget(synkApp(_wide(_state(body: null))));
+      await tester.pumpWidget(meltApp(_wide(_state(body: null))));
       expect(find.textContaining('Create a group'), findsNothing);
       expect(find.byType(GestureDetector), findsNothing);
       expect(
@@ -132,9 +133,9 @@ void main() {
     });
 
     testWidgets('the action needs both a label and a callback', (tester) async {
-      await tester.pumpWidget(synkApp(_wide(_state(actionLabel: 'Retry'))));
+      await tester.pumpWidget(meltApp(_wide(_state(actionLabel: 'Retry'))));
       expect(find.text('Retry'), findsNothing);
-      await tester.pumpWidget(synkApp(_wide(_state(onAction: () {}))));
+      await tester.pumpWidget(meltApp(_wide(_state(onAction: () {}))));
       expect(find.byType(GestureDetector), findsNothing);
     });
 
@@ -144,7 +145,7 @@ void main() {
       final handle = tester.ensureSemantics();
       var taps = 0;
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _wide(_state(actionLabel: 'New group', onAction: () => taps++)),
         ),
       );
@@ -159,42 +160,39 @@ void main() {
     });
 
     testWidgets(
-      'the action is a pill SynkButton: primary, or outline for errors',
+      'the action is a pill MeltButton: primary, or outline for errors',
       (tester) async {
         await tester.pumpWidget(
-          synkApp(_wide(_state(actionLabel: 'Go', onAction: () {}))),
+          meltApp(_wide(_state(actionLabel: 'Go', onAction: () {}))),
         );
-        var button = tester.widget<SynkButton>(find.byType(SynkButton));
-        expect(button.variant, SynkButtonVariant.primary);
-        expect(button.size, SynkButtonSize.sm);
+        var button = tester.widget<MeltButton>(find.byType(MeltButton));
+        expect(button.variant, MeltButtonVariant.primary);
+        expect(button.size, MeltButtonSize.sm);
         expect(button.expand, isTrue);
-        expect(
-          SynkButton.shapeFor(button.variant, false),
-          isA<StadiumBorder>(),
-        );
+        expect(MeltButton.shapeFor(false), MeltShape.meltedCapsule);
 
         await tester.pumpWidget(
-          synkApp(
+          meltApp(
             _wide(
               _state(actionLabel: 'Go', onAction: () {}, outlineAction: true),
             ),
           ),
         );
-        button = tester.widget<SynkButton>(find.byType(SynkButton));
-        expect(button.variant, SynkButtonVariant.outline);
+        button = tester.widget<MeltButton>(find.byType(MeltButton));
+        expect(button.variant, MeltButtonVariant.outline);
       },
     );
 
     testWidgets('compact tightens padding and icon', (tester) async {
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _wide(_state(compact: true, actionLabel: 'Go', onAction: () {})),
         ),
       );
-      final icon = tester.getRect(find.byType(SynkIcon));
+      final icon = tester.getRect(find.byType(MeltIcon));
       expect(icon.size, const Size(24, 24));
       expect(icon.top, 20);
-      final button = tester.getRect(find.byType(SynkButton));
+      final button = tester.getRect(find.byType(MeltButton));
       expect(button.left, 16);
       final compactHeight = tester.getSize(find.byType(InlineState)).height;
       expect(compactHeight, lessThan(await _fullHeight(tester)));
@@ -205,7 +203,7 @@ void main() {
     ) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _wide(_state(title: 'No groups yet', body: 'Wait for an invite.')),
         ),
       );
@@ -220,7 +218,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _wide(
             _state(
               title: 'We could not load your memories right now',
@@ -238,7 +236,7 @@ void main() {
 
     testWidgets('EmptyState defaults to the users icon', (tester) async {
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _wide(
             const EmptyState(
               title: 'No memories yet',
@@ -248,8 +246,8 @@ void main() {
         ),
       );
       expect(
-        tester.widget<SynkIcon>(find.byType(SynkIcon)).icon,
-        SynkIcons.users,
+        tester.widget<MeltIcon>(find.byType(MeltIcon)).icon,
+        MeltIcons.users,
       );
       expect(find.text('No memories yet'), findsOneWidget);
       expect(find.byType(GestureDetector), findsNothing);
@@ -258,11 +256,11 @@ void main() {
     testWidgets('EmptyState forwards icon and action', (tester) async {
       var taps = 0;
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _wide(
             EmptyState(
               title: 'No memories yet',
-              icon: SynkIcons.film,
+              icon: MeltIcons.film,
               actionLabel: 'Pick a movie',
               onAction: () => taps++,
             ),
@@ -270,8 +268,8 @@ void main() {
         ),
       );
       expect(
-        tester.widget<SynkIcon>(find.byType(SynkIcon)).icon,
-        SynkIcons.film,
+        tester.widget<MeltIcon>(find.byType(MeltIcon)).icon,
+        MeltIcons.film,
       );
       await tester.tap(find.text('Pick a movie'));
       expect(taps, 1);
@@ -282,7 +280,7 @@ void main() {
     ) async {
       var retries = 0;
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _wide(
             ErrorState(
               title: 'Couldn’t load your memories',
@@ -293,15 +291,15 @@ void main() {
         ),
       );
       expect(
-        tester.widget<SynkIcon>(find.byType(SynkIcon)).icon,
-        SynkIcons.alert,
+        tester.widget<MeltIcon>(find.byType(MeltIcon)).icon,
+        MeltIcons.alert,
       );
       expect(find.text('Try again'), findsOneWidget);
       await tester.tap(find.text('Try again'));
       expect(retries, 1);
       expect(
-        tester.widget<SynkButton>(find.byType(SynkButton)).variant,
-        SynkButtonVariant.outline,
+        tester.widget<MeltButton>(find.byType(MeltButton)).variant,
+        MeltButtonVariant.outline,
         reason: 'the retry is the quieter outline button',
       );
     });
@@ -309,18 +307,18 @@ void main() {
     testWidgets(
       'ErrorState has a generic title, custom retry label and no retry without a callback',
       (tester) async {
-        await tester.pumpWidget(synkApp(_wide(const ErrorState())));
+        await tester.pumpWidget(meltApp(_wide(const ErrorState())));
         expect(find.text('Something went wrong'), findsOneWidget);
         expect(find.text('Try again'), findsNothing);
 
         await tester.pumpWidget(
-          synkApp(_wide(ErrorState(retryLabel: 'Reload', onRetry: () {}))),
+          meltApp(_wide(ErrorState(retryLabel: 'Reload', onRetry: () {}))),
         );
         expect(find.text('Reload'), findsOneWidget);
 
         var actions = 0;
         await tester.pumpWidget(
-          synkApp(
+          meltApp(
             _wide(
               ErrorState(
                 actionLabel: 'Contact support',
@@ -347,7 +345,7 @@ void main() {
           ),
           GoldenCell(
             'InlineState: title only',
-            _state(body: null, icon: SynkIcons.film, title: 'No memories yet'),
+            _state(body: null, icon: MeltIcons.film, title: 'No memories yet'),
           ),
           GoldenCell(
             'InlineState compact: outline action',
@@ -356,7 +354,7 @@ void main() {
               outlineAction: true,
               actionLabel: 'View full leaderboard',
               onAction: () {},
-              icon: SynkIcons.crown,
+              icon: MeltIcons.crown,
               title: 'No groups ranked yet',
               body: 'Start watching together to claim the #1 spot this week!',
             ),
@@ -366,7 +364,7 @@ void main() {
             EmptyState(
               title: 'No memories yet',
               body: 'Everything you watch together shows up here.',
-              icon: SynkIcons.film,
+              icon: MeltIcons.film,
             ),
           ),
           GoldenCell(
@@ -374,7 +372,7 @@ void main() {
             ErrorState(
               title: 'Couldn’t load your memories',
               body: 'Check your connection and try again.',
-              icon: SynkIcons.refresh,
+              icon: MeltIcons.refresh,
               onRetry: () {},
             ),
           ),
@@ -415,14 +413,14 @@ void main() {
     ) async {
       for (final brightness in Brightness.values) {
         final colors = brightness == Brightness.dark
-            ? SynkColors.dark
-            : SynkColors.light;
+            ? MeltColors.dark
+            : MeltColors.light;
         tester.view.physicalSize = const Size(840, 1600);
         tester.view.devicePixelRatio = 2;
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
         await tester.pumpWidget(
-          synkApp(
+          meltApp(
             _top(const OfflineBanner(message: 'Offline')),
             brightness: brightness,
           ),
@@ -452,12 +450,12 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        synkApp(_top(const OfflineBanner(message: 'Offline'))),
+        meltApp(_top(const OfflineBanner(message: 'Offline'))),
       );
       final text = tester.widget<Text>(find.text('Offline'));
       expect(text.style!.fontSize, 14);
       expect(text.style!.fontWeight, FontWeight.w500);
-      expect(text.style!.color, SynkColors.light.mutedForeground);
+      expect(text.style!.color, MeltColors.light.mutedForeground);
       expect(text.textAlign, TextAlign.center);
       expect(
         tester.getCenter(find.text('Offline')).dx,
@@ -472,31 +470,31 @@ void main() {
 
     testWidgets('shows a spinner only while reconnecting', (tester) async {
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _top(
             const OfflineBanner(message: 'Reconnecting…', reconnecting: true),
           ),
         ),
       );
-      expect(find.byType(SynkSpinner), findsOneWidget);
-      expect(tester.getSize(find.byType(SynkSpinner)), const Size(14, 14));
+      expect(find.byType(MeltSpinner), findsOneWidget);
+      expect(tester.getSize(find.byType(MeltSpinner)), const Size(14, 14));
       expect(
-        tester.getCenter(find.byType(SynkSpinner)).dx,
+        tester.getCenter(find.byType(MeltSpinner)).dx,
         lessThan(tester.getCenter(find.text('Reconnecting…')).dx),
       );
 
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _top(const OfflineBanner(message: 'Offline — messages will send')),
         ),
       );
-      expect(find.byType(SynkSpinner), findsNothing);
+      expect(find.byType(MeltSpinner), findsNothing);
     });
 
     testWidgets('announces itself as a live region', (tester) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _top(
             const OfflineBanner(message: 'Reconnecting…', reconnecting: true),
           ),
@@ -513,7 +511,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _wide(
             const OfflineBanner(
               message: 'Offline — messages will send when you reconnect',
@@ -581,7 +579,7 @@ void main() {
       'lays out back button, title and spacer on the 12 / 10 / 8 grid',
       (tester) async {
         await tester.pumpWidget(
-          synkApp(
+          meltApp(
             _wide(SubpageHeader(title: 'Weekly leaderboard', onBack: () {})),
           ),
         );
@@ -596,11 +594,11 @@ void main() {
       },
     );
 
-    testWidgets('title is 17/600 one line, subtitle 12 muted one line', (
+    testWidgets('title is 18/600 one line, subtitle 12 muted one line', (
       tester,
     ) async {
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _wide(
             SubpageHeader(
               title: 'Weekly leaderboard',
@@ -611,13 +609,13 @@ void main() {
         ),
       );
       final title = tester.widget<Text>(find.text('Weekly leaderboard'));
-      expect(title.style!.fontSize, 17);
+      expect(title.style!.fontSize, 18);
       expect(title.style!.fontWeight, FontWeight.w600);
-      expect(title.style!.color, SynkColors.light.foreground);
+      expect(title.style!.color, MeltColors.light.foreground);
       expect(title.maxLines, 1);
       final subtitle = tester.widget<Text>(find.text('Mon – Sun IST'));
       expect(subtitle.style!.fontSize, 12);
-      expect(subtitle.style!.color, SynkColors.light.mutedForeground);
+      expect(subtitle.style!.color, MeltColors.light.mutedForeground);
       expect(subtitle.maxLines, 1);
       expect(
         tester.getRect(find.text('Mon – Sun IST')).top -
@@ -635,14 +633,14 @@ void main() {
     ) async {
       for (final brightness in Brightness.values) {
         final colors = brightness == Brightness.dark
-            ? SynkColors.dark
-            : SynkColors.light;
+            ? MeltColors.dark
+            : MeltColors.light;
         tester.view.physicalSize = const Size(1260, 2400);
         tester.view.devicePixelRatio = 3;
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
         await tester.pumpWidget(
-          synkApp(
+          meltApp(
             _top(SubpageHeader(title: 'Profile', onBack: () {})),
             brightness: brightness,
           ),
@@ -671,14 +669,14 @@ void main() {
     ) async {
       var backs = 0;
       await tester.pumpWidget(
-        synkApp(_wide(SubpageHeader(title: 'Profile', onBack: () => backs++))),
+        meltApp(_wide(SubpageHeader(title: 'Profile', onBack: () => backs++))),
       );
-      final icon = tester.widget<SynkIcon>(find.byType(SynkIcon));
-      expect(icon.icon, SynkIcons.back);
+      final icon = tester.widget<MeltIcon>(find.byType(MeltIcon));
+      expect(icon.icon, MeltIcons.back);
       expect(icon.size, 22);
       expect(icon.strokeWidth, 2.25);
-      expect(icon.color, SynkColors.light.foreground);
-      await tester.tap(find.byType(SynkIcon));
+      expect(icon.color, MeltColors.light.foreground);
+      await tester.tap(find.byType(MeltIcon));
       expect(backs, 1);
     });
 
@@ -688,7 +686,7 @@ void main() {
                       .widget<Container>(
                         find
                             .ancestor(
-                              of: find.byType(SynkIcon),
+                              of: find.byType(MeltIcon),
                               matching: find.byType(Container),
                             )
                             .first,
@@ -697,14 +695,14 @@ void main() {
                   as BoxDecoration)
               .color!;
       await tester.pumpWidget(
-        synkApp(_wide(SubpageHeader(title: 'Profile', onBack: () {}))),
+        meltApp(_wide(SubpageHeader(title: 'Profile', onBack: () {}))),
       );
       expect(fill(), Colors.transparent);
       final gesture = await tester.startGesture(
-        tester.getCenter(find.byType(SynkIcon)),
+        tester.getCenter(find.byType(MeltIcon)),
       );
       await tester.pump();
-      expect(fill(), SynkColors.light.muted);
+      expect(fill(), MeltColors.light.muted);
       await gesture.up();
       await tester.pump();
       expect(fill(), Colors.transparent);
@@ -712,13 +710,13 @@ void main() {
       // Dragging off the button cancels the press without firing.
       var backs = 0;
       await tester.pumpWidget(
-        synkApp(_wide(SubpageHeader(title: 'Profile', onBack: () => backs++))),
+        meltApp(_wide(SubpageHeader(title: 'Profile', onBack: () => backs++))),
       );
       final drag = await tester.startGesture(
-        tester.getCenter(find.byType(SynkIcon)),
+        tester.getCenter(find.byType(MeltIcon)),
       );
       await tester.pump();
-      expect(fill(), SynkColors.light.muted);
+      expect(fill(), MeltColors.light.muted);
       await drag.moveBy(const Offset(0, 200));
       await drag.up();
       await tester.pump();
@@ -731,14 +729,14 @@ void main() {
     ) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
-        synkApp(_wide(SubpageHeader(title: 'Profile', onBack: () {}))),
+        meltApp(_wide(SubpageHeader(title: 'Profile', onBack: () {}))),
       );
       expect(
         tester.getSemantics(find.bySemanticsLabel('Back')),
         isSemantics(isButton: true, hasTapAction: true, label: 'Back'),
       );
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _wide(
             SubpageHeader(
               title: 'Profile',
@@ -756,7 +754,7 @@ void main() {
     testWidgets('title block is a heading', (tester) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _wide(
             SubpageHeader(
               title: 'Memories',
@@ -777,9 +775,9 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        synkApp(_wide(const SubpageHeader(title: 'Memories'))),
+        meltApp(_wide(const SubpageHeader(title: 'Memories'))),
       );
-      expect(find.byType(SynkIcon), findsNothing);
+      expect(find.byType(MeltIcon), findsNothing);
       expect(tester.getRect(find.text('Memories')).left, 56);
     });
 
@@ -787,22 +785,22 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _wide(
             SubpageHeader(
               title: 'Profile',
               onBack: () {},
-              trailing: const SynkBadge(text: 'Pro'),
+              trailing: const MeltBadge(text: 'Pro'),
             ),
           ),
         ),
       );
-      final badge = tester.getRect(find.byType(SynkBadge));
+      final badge = tester.getRect(find.byType(MeltBadge));
       expect(badge.right, 388 - 12);
 
       // Without trailing the title block still reserves 36dp + the 8dp gap.
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _wide(
             SubpageHeader(
               title:
@@ -822,7 +820,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _wide(
             SubpageHeader(
               title: 'A really long screen title that cannot possibly fit',
@@ -868,9 +866,9 @@ void main() {
               title: 'Group settings',
               subtitle: 'Friends watch party',
               onBack: () {},
-              trailing: const SynkBadge(
+              trailing: const MeltBadge(
                 text: 'Owner',
-                variant: SynkBadgeVariant.ink,
+                variant: MeltBadgeVariant.ink,
               ),
             ),
           ),
@@ -908,7 +906,7 @@ void main() {
               title: 'Weekly leaderboard',
               subtitle: 'Mon – Sun IST',
               onBack: () {},
-              trailing: const SynkBadge(text: 'Pro', small: true),
+              trailing: const MeltBadge(text: 'Pro', small: true),
             ),
           ),
         ],
@@ -922,7 +920,7 @@ void main() {
 
 Future<double> _fullHeight(WidgetTester tester) async {
   await tester.pumpWidget(
-    synkApp(_wide(_state(actionLabel: 'Go', onAction: () {}))),
+    meltApp(_wide(_state(actionLabel: 'Go', onAction: () {}))),
   );
   return tester.getSize(find.byType(InlineState)).height;
 }

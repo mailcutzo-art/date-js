@@ -24,7 +24,7 @@ class MessageBubble extends StatelessWidget {
     final background = fromMe ? colors.ink : colors.creamSurface;
     final foreground = fromMe
         ? colors.inkForeground
-        : (colors.isDark ? colors.foreground : SynkPalette.nightInk);
+        : (colors.isDark ? colors.foreground : MeltPalette.nightInk);
     final radius = BorderRadius.only(
       topLeft: const Radius.circular(16),
       topRight: const Radius.circular(16),
@@ -35,10 +35,10 @@ class MessageBubble extends StatelessWidget {
     final Widget content = switch (message.kind) {
       MessageKind.text => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        child: SynkText(
+        child: MeltText(
           message.text,
           color: foreground,
-          variant: SynkTextVariant.p,
+          variant: MeltTextVariant.p,
         ),
       ),
       MessageKind.image => SizedBox(
@@ -87,9 +87,9 @@ class MessageBubble extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (showTime)
-                      SynkText(
+                      MeltText(
                         _time(message.sentAt),
-                        variant: SynkTextVariant.listDescription,
+                        variant: MeltTextVariant.listDescription,
                       ),
                     if (fromMe) ...[
                       if (showTime) const SizedBox(width: 4),
@@ -126,10 +126,10 @@ class _Tick extends StatelessWidget {
         MessageStatus.read => 'Read',
       },
       child: ExcludeSemantics(
-        child: SynkIcon(
+        child: MeltIcon(
           status == MessageStatus.sent || status == MessageStatus.sending
-              ? SynkIcons.check
-              : SynkIcons.checkDouble,
+              ? MeltIcons.check
+              : MeltIcons.checkDouble,
           size: 14,
           color: status == MessageStatus.read
               ? colors.brandText
@@ -189,7 +189,7 @@ class _VoiceNoteState extends State<_VoiceNote>
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SynkPressable(
+          MeltPressable(
             semanticLabel: _c.isAnimating ? 'Pause' : 'Play voice message',
             onTap: _toggle,
             child: SizedBox.square(
@@ -200,8 +200,8 @@ class _VoiceNoteState extends State<_VoiceNote>
                   shape: BoxShape.circle,
                 ),
                 child: Center(
-                  child: SynkIcon(
-                    _c.isAnimating ? SynkIcons.pause : SynkIcons.play,
+                  child: MeltIcon(
+                    _c.isAnimating ? MeltIcons.pause : MeltIcons.play,
                     size: 16,
                     color: widget.color,
                   ),
@@ -230,9 +230,9 @@ class _VoiceNoteState extends State<_VoiceNote>
             ),
           ),
           const SizedBox(width: 10),
-          SynkText(
+          MeltText(
             '0:${widget.seconds.toString().padLeft(2, '0')}',
-            variant: SynkTextVariant.small,
+            variant: MeltTextVariant.small,
             color: widget.color,
           ),
         ],

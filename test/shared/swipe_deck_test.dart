@@ -5,7 +5,7 @@ import 'package:date_js/shared/widgets/swipe_deck.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../support/synk_test_harness.dart';
+import '../support/melt_test_harness.dart';
 
 void main() {
   late List<(Profile, SwipeAction)> swiped;
@@ -16,7 +16,7 @@ void main() {
     swiped = [];
     controller = SwipeDeckController();
     await tester.pumpWidget(
-      synkApp(
+      meltApp(
         Padding(
           padding: const EdgeInsets.all(16),
           child: SwipeDeck(

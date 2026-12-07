@@ -3,9 +3,9 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
-import '../tokens/synk_theme.dart';
-import '../tokens/synk_typography.dart';
-import 'synk_text.dart';
+import '../tokens/melt_theme.dart';
+import '../tokens/melt_typography.dart';
+import 'melt_text.dart';
 
 /// Profile-trend axis label for a value in seconds (port of `Formatters.watchAxis`):
 /// `Mm`, `Xh` or `XhY`. Fractions of a second are dropped.
@@ -192,9 +192,9 @@ class WatchTrendChart extends StatelessWidget {
           if (failed && data != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
-              child: SynkText(
+              child: MeltText(
                 'Could not load',
-                variant: SynkTextVariant.caption,
+                variant: MeltTextVariant.caption,
                 color: colors.destructive,
               ),
             ),
@@ -206,9 +206,9 @@ class WatchTrendChart extends StatelessWidget {
                 children: [
                   for (final label in labels!)
                     Expanded(
-                      child: SynkText(
+                      child: MeltText(
                         label,
-                        variant: SynkTextVariant.caption,
+                        variant: MeltTextVariant.caption,
                         textAlign: TextAlign.center,
                         maxLines: 1,
                         style: const TextStyle(
@@ -257,9 +257,9 @@ class _AreaPlot extends StatelessWidget {
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerRight,
-                      child: SynkText(
+                      child: MeltText(
                         label,
-                        variant: SynkTextVariant.caption,
+                        variant: MeltTextVariant.caption,
                         maxLines: 1,
                         textAlign: TextAlign.end,
                         style: const TextStyle(
@@ -436,9 +436,9 @@ class _DashedBox extends StatelessWidget {
       child: Center(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: SynkText(
+          child: MeltText(
             text,
-            variant: SynkTextVariant.caption,
+            variant: MeltTextVariant.caption,
             color: textColor,
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 13, height: 1.3, letterSpacing: 0),

@@ -13,7 +13,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: SynkThemeData.light,
+        theme: MeltThemeData.light,
         home: RepaintBoundary(
           key: const ValueKey('slides'),
           child: Material(

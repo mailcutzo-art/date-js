@@ -8,12 +8,14 @@ Tabs are an `indexedStack` (each tab keeps its stack and scroll). Detail screens
 
 ```mermaid
 flowchart LR
-  Splash -->|1.5 s| Welcome
+  Splash -->|1.5 s, no saved session| Welcome
+  Splash -->|saved session, profile done| Discover
   Welcome -->|phone| SignIn[Phone number]
   Welcome -->|Google| Setup
   SignIn -->|10 digits, Send code| OTP
   OTP -->|wrong code| OTP
   OTP -->|123456 in demo| Setup
+  OTP -->|returning user| Discover
   Setup --> S1[Name + birthday 18+] --> S2[Gender + show me] --> S3[2+ photos] --> S4[Bio + 3-6 interests] --> S5[Location] --> S6[Verify or skip] --> S7[Done]
   S7 -->|Start discovering| Discover
 ```
@@ -76,3 +78,17 @@ flowchart LR
 Locks: Likes you (grid is blurred), verified-only filter, Incognito mode, Super Likes beyond the
 first. Premium and modal behaviour: the paywall rises from the bottom (full-screen dialog route);
 sheets and dialogs use the design system's own routes.
+
+## Data behind the flow
+
+Every step above goes through a repository (`lib/domain/repositories/`). Built with
+`--dart-define=API_BASE_URL=...` they call the Melt API (`api/`); otherwise the demo ones.
+
+| Step | API |
+|---|---|
+| Phone, OTP, launch restore, sign out | `POST /auth/otp/request`, `/auth/otp/verify`, `/auth/refresh`, `/auth/logout` |
+| Setup done, edit profile, filters | `PUT /me` (`GET /me` on sign-in decides setup vs. Discover) |
+| Feed, swipe, match | `GET /discover`, `POST /swipes` (the reply carries the new conversation) |
+| Chats, chat, read | `GET /conversations`, `POST /conversations/{id}/messages`, `/read` |
+| Replies, typing, read ticks, late matches | WebSocket `/realtime` events |
+| Report, block, unmatch, delete account | `POST /reports`, `POST /blocks`, `DELETE /conversations/{id}`, `DELETE /me` |

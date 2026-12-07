@@ -34,7 +34,7 @@ class ChatsScreen extends ConsumerWidget {
             ? const _ListSkeleton()
             : state.items.isEmpty
             ? EmptyState(
-                icon: SynkIcons.chat,
+                icon: MeltIcons.chat,
                 title: 'No conversations yet',
                 body: 'Match with someone and your chats will appear here.',
                 actionLabel: 'Go to Discover',
@@ -45,7 +45,7 @@ class ChatsScreen extends ConsumerWidget {
                 children: [
                   const Padding(
                     padding: EdgeInsets.fromLTRB(20, 12, 20, 12),
-                    child: SynkText('Messages', variant: SynkTextVariant.h2),
+                    child: MeltText('Messages', variant: MeltTextVariant.h2),
                   ),
                   if (fresh.isNotEmpty) ...[
                     const Padding(
@@ -86,7 +86,7 @@ class _NewMatch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SynkPressable(
+    return MeltPressable(
       semanticLabel: 'New match ${conversation.other.name}',
       onTap: () => context.push(AppRoutes.chat(conversation.id)),
       child: SizedBox(
@@ -95,9 +95,9 @@ class _NewMatch extends StatelessWidget {
           children: [
             ProfileAvatar(profile: conversation.other, size: 64, ring: true),
             const SizedBox(height: 6),
-            SynkText(
+            MeltText(
               conversation.other.name,
-              variant: SynkTextVariant.small,
+              variant: MeltTextVariant.small,
               maxLines: 1,
             ),
           ],
@@ -127,7 +127,7 @@ class _ConversationTile extends ConsumerWidget {
     final colors = context.colors;
     final unread = conversation.unread > 0;
     final last = conversation.last!;
-    return SynkPressable(
+    return MeltPressable(
       semanticLabel:
           '${conversation.other.name}, ${unread ? '${conversation.unread} unread, ' : ''}$_preview',
       onTap: () => context.push(AppRoutes.chat(conversation.id)),
@@ -141,21 +141,21 @@ class _ConversationTile extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SynkText(
+                  MeltText(
                     conversation.other.name,
-                    variant: SynkTextVariant.large,
+                    variant: MeltTextVariant.large,
                     maxLines: 1,
                   ),
                   const SizedBox(height: 2),
                   conversation.typing
-                      ? SynkText(
+                      ? MeltText(
                           'typing…',
-                          variant: SynkTextVariant.small,
+                          variant: MeltTextVariant.small,
                           color: colors.brandText,
                         )
-                      : SynkText(
+                      : MeltText(
                           _preview,
-                          variant: SynkTextVariant.muted,
+                          variant: MeltTextVariant.muted,
                           maxLines: 1,
                           color: unread ? colors.foreground : null,
                         ),
@@ -166,9 +166,9 @@ class _ConversationTile extends ConsumerWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                SynkText(
+                MeltText(
                   formatChatTime(last.sentAt, ref.watch(clockProvider)()),
-                  variant: SynkTextVariant.listDescription,
+                  variant: MeltTextVariant.listDescription,
                 ),
                 const SizedBox(height: 6),
                 if (unread)
@@ -180,13 +180,13 @@ class _ConversationTile extends ConsumerWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 6),
                     decoration: BoxDecoration(
                       color: colors.primary,
-                      borderRadius: SynkRadius.fullAll,
+                      borderRadius: MeltRadius.fullAll,
                     ),
                     alignment: Alignment.center,
                     child: Text(
                       '${conversation.unread}',
                       style: TextStyle(
-                        fontFamily: 'Manrope',
+                        fontFamily: MeltTypography.fontFamily,
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         color: colors.primaryForeground,

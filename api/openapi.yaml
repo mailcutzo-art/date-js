@@ -1,0 +1,475 @@
+openapi: 3.0.3
+info:
+  title: Melt API
+  version: 0.1.0
+  description: |
+    REST contract between the Melt app and its backend. Realtime events (chat, typing, read
+    receipts, new matches) go over one WebSocket per session: see `api/README.md`.
+
+    Conventions
+    - JSON everywhere, camelCase keys, timestamps are ISO-8601 UTC strings.
+    - Every route except `/auth/*` needs `Authorization: Bearer <accessToken>`.
+    - Errors are `{"error": {"code": "<machine_code>", "message": "<human text>"}}` with the
+      HTTP status given per route. An expired access token is `401 token_expired`: refresh once
+      with `/auth/refresh`, then retry.
+servers:
+  - url: http://localhost:8080/v1
+    description: Local fake server (`dart run tool/fake_api_server.dart`)
+security:
+  - bearer: []
+
+paths:
+  /auth/otp/request:
+    post:
+      summary: Text a one-time code to a phone number.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone]
+              properties:
+                phone: { type: string, example: "+919876543210", description: E.164 }
+      responses:
+        "204": { description: Code sent. }
+        "400": { $ref: "#/components/responses/Error" }
+        "429": { description: "Too many requests (`rate_limited`).", $ref: "#/components/responses/Error" }
+
+  /auth/otp/verify:
+    post:
+      summary: Exchange phone + code for a session.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, code]
+              properties:
+                phone: { type: string }
+                code: { type: string, example: "123456" }
+      responses:
+        "200":
+          description: Signed in.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthSession" }
+        "401": { description: "Wrong or expired code (`invalid_code`).", $ref: "#/components/responses/Error" }
+
+  /auth/google:
+    post:
+      summary: Exchange a Google ID token for a session.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [idToken]
+              properties:
+                idToken: { type: string }
+      responses:
+        "200":
+          description: Signed in.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthSession" }
+        "401": { $ref: "#/components/responses/Error" }
+
+  /auth/refresh:
+    post:
+      summary: Swap a refresh token for new tokens (refresh tokens rotate).
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken: { type: string }
+      responses:
+        "200":
+          description: New tokens.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthSession" }
+        "401": { description: "`invalid_refresh_token`: sign in again.", $ref: "#/components/responses/Error" }
+
+  /auth/logout:
+    post:
+      summary: Revoke the refresh token.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                refreshToken: { type: string }
+      responses:
+        "204": { description: Signed out. }
+
+  /me:
+    get:
+      summary: The signed-in account.
+      responses:
+        "200":
+          description: Account.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Account" }
+        "404": { description: "`profile_not_found`: profile setup not finished.", $ref: "#/components/responses/Error" }
+    put:
+      summary: Create (end of profile setup) or replace the profile and preferences.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AccountInput" }
+      responses:
+        "200":
+          description: Saved account.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Account" }
+        "422": { description: "`validation_failed` (under 18, fewer than 2 photos, …).", $ref: "#/components/responses/Error" }
+    delete:
+      summary: Delete the account and all its data.
+      responses:
+        "204": { description: Deleted. }
+
+  /me/photos:
+    post:
+      summary: Upload a photo; use the returned id/url in `PUT /me`.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file: { type: string, format: binary }
+      responses:
+        "201":
+          description: Stored.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Photo" }
+
+  /discover:
+    get:
+      summary: People to show in the feed, best first. Excludes anyone already swiped, matched or blocked.
+      parameters:
+        - { name: interestedIn, in: query, schema: { type: string }, description: "Comma-separated genders", example: "woman,non_binary" }
+        - { name: minAge, in: query, schema: { type: integer } }
+        - { name: maxAge, in: query, schema: { type: integer } }
+        - { name: maxDistanceKm, in: query, schema: { type: integer } }
+        - { name: verifiedOnly, in: query, schema: { type: boolean }, description: "Ignored for free accounts" }
+      responses:
+        "200":
+          description: Profiles.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  profiles:
+                    type: array
+                    items: { $ref: "#/components/schemas/Profile" }
+
+  /swipes:
+    post:
+      summary: Pass, like or super like someone.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [profileId, action]
+              properties:
+                profileId: { type: string }
+                action: { type: string, enum: [pass, like, super_like] }
+      responses:
+        "200":
+          description: Recorded. When it is mutual, `conversation` is the new match.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [matched]
+                properties:
+                  matched: { type: boolean }
+                  conversation: { $ref: "#/components/schemas/Conversation" }
+        "429": { description: "`super_like_limit`: free accounts get 1 super like a day.", $ref: "#/components/responses/Error" }
+
+  /likes:
+    get:
+      summary: People who liked the user, not yet swiped.
+      description: |
+        Draft shortcut: returned to every account and the app blurs them for free accounts.
+        A production server should send free accounts only a count and blurred previews.
+      responses:
+        "200":
+          description: Profiles.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  profiles:
+                    type: array
+                    items: { $ref: "#/components/schemas/Profile" }
+
+  /profiles/{id}:
+    get:
+      summary: One person's public profile.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Profile.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Profile" }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /conversations:
+    get:
+      summary: Every match, most recent activity first, each with its latest 50 messages.
+      responses:
+        "200":
+          description: Conversations.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  conversations:
+                    type: array
+                    items: { $ref: "#/components/schemas/Conversation" }
+
+  /conversations/{id}:
+    delete:
+      summary: Unmatch. Removes the conversation for both people.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "204": { description: Unmatched. }
+
+  /conversations/{id}/messages:
+    get:
+      summary: Older messages (history paging).
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: before, in: query, schema: { type: string }, description: "Message id; returns messages older than it" }
+        - { name: limit, in: query, schema: { type: integer, default: 50, maximum: 100 } }
+      responses:
+        "200":
+          description: Messages, oldest first.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  messages:
+                    type: array
+                    items: { $ref: "#/components/schemas/Message" }
+    post:
+      summary: Send a message. Idempotent on `clientId`.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MessageInput" }
+      responses:
+        "201":
+          description: Stored; also pushed to the other person as `message.created`.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Message" }
+        "404": { description: "`conversation_not_found` (unmatched or blocked).", $ref: "#/components/responses/Error" }
+
+  /conversations/{id}/read:
+    post:
+      summary: Mark everything received in the conversation as read.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "204": { description: Done; the other person gets `conversation.read`. }
+
+  /reports:
+    post:
+      summary: Report a person. Anonymous to them.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [profileId, reason]
+              properties:
+                profileId: { type: string }
+                reason: { type: string, enum: [fake_profile, inappropriate, harassment, underage, scam, other] }
+      responses:
+        "204": { description: Received. }
+
+  /blocks:
+    post:
+      summary: Block a person. Also unmatches and hides them from discovery both ways.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [profileId]
+              properties:
+                profileId: { type: string }
+      responses:
+        "204": { description: Blocked. }
+
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer }
+
+  responses:
+    Error:
+      description: Error.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: object
+                required: [code, message]
+                properties:
+                  code: { type: string }
+                  message: { type: string }
+
+  schemas:
+    AuthSession:
+      type: object
+      required: [accessToken, refreshToken, expiresIn, userId, onboarded]
+      properties:
+        accessToken: { type: string }
+        refreshToken: { type: string }
+        expiresIn: { type: integer, description: Seconds }
+        userId: { type: string }
+        onboarded: { type: boolean, description: "False until the first `PUT /me`" }
+
+    Gender:
+      type: string
+      enum: [woman, man, non_binary]
+
+    Photo:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string }
+        url: { type: string, nullable: true }
+        seed:
+          type: integer
+          nullable: true
+          description: Placeholder artwork seed, used until real photo upload ships in the app.
+
+    Profile:
+      type: object
+      required: [id, name, age, gender, photos]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        age: { type: integer }
+        gender: { $ref: "#/components/schemas/Gender" }
+        photos: { type: array, items: { $ref: "#/components/schemas/Photo" } }
+        bio: { type: string }
+        city: { type: string }
+        distanceKm: { type: integer }
+        interests: { type: array, items: { type: string } }
+        verified: { type: boolean }
+        job: { type: string, nullable: true }
+
+    Preferences:
+      type: object
+      properties:
+        interestedIn: { type: array, items: { $ref: "#/components/schemas/Gender" } }
+        minAge: { type: integer, minimum: 18 }
+        maxAge: { type: integer }
+        maxDistanceKm: { type: integer }
+        verifiedOnly: { type: boolean }
+
+    Account:
+      type: object
+      required: [profile, preferences, premium, phone]
+      properties:
+        profile: { $ref: "#/components/schemas/Profile" }
+        preferences: { $ref: "#/components/schemas/Preferences" }
+        premium: { type: boolean }
+        phone: { type: string, description: Empty for Google accounts }
+
+    AccountInput:
+      type: object
+      required: [profile, preferences]
+      properties:
+        profile:
+          type: object
+          required: [name, gender, photos]
+          properties:
+            name: { type: string }
+            birthday: { type: string, format: date, description: "Required on the first save; the server computes age, which must be 18+" }
+            gender: { $ref: "#/components/schemas/Gender" }
+            photos: { type: array, minItems: 2, items: { $ref: "#/components/schemas/Photo" } }
+            bio: { type: string, maxLength: 300 }
+            city: { type: string }
+            interests: { type: array, maxItems: 6, items: { type: string } }
+            job: { type: string, nullable: true }
+            verified: { type: boolean, description: "Ignored once selfie verification is server-side" }
+        preferences: { $ref: "#/components/schemas/Preferences" }
+
+    Message:
+      type: object
+      required: [id, conversationId, senderId, kind, sentAt, status]
+      properties:
+        id: { type: string }
+        clientId: { type: string, nullable: true, description: Echo of the sender's clientId }
+        conversationId: { type: string }
+        senderId: { type: string }
+        kind: { type: string, enum: [text, image, voice] }
+        text: { type: string }
+        imageUrl: { type: string, nullable: true }
+        imageSeed: { type: integer, nullable: true }
+        voiceUrl: { type: string, nullable: true }
+        voiceSeconds: { type: integer, nullable: true }
+        sentAt: { type: string, format: date-time }
+        status: { type: string, enum: [sent, read] }
+
+    MessageInput:
+      type: object
+      required: [clientId, kind]
+      properties:
+        clientId: { type: string, description: "Client-generated id; retries with the same id do not duplicate" }
+        kind: { type: string, enum: [text, image, voice] }
+        text: { type: string, maxLength: 2000 }
+        imageSeed: { type: integer }
+        voiceSeconds: { type: integer }
+
+    Conversation:
+      type: object
+      required: [id, other, matchedAt, unread, messages]
+      properties:
+        id: { type: string }
+        other: { $ref: "#/components/schemas/Profile" }
+        matchedAt: { type: string, format: date-time }
+        unread: { type: integer }
+        messages:
+          type: array
+          description: Latest 50, oldest first.
+          items: { $ref: "#/components/schemas/Message" }

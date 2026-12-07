@@ -2,16 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:date_js/design_system/components/synk_bottom_sheet.dart';
+import 'package:date_js/design_system/components/melt_bottom_sheet.dart';
 import 'package:date_js/design_system/components/toast.dart';
-import 'package:date_js/design_system/foundation/synk_haptics.dart';
-import 'package:date_js/design_system/icons/synk_icon.dart';
-import 'package:date_js/design_system/tokens/synk_colors.dart';
-import 'package:date_js/design_system/tokens/synk_motion.dart';
-import 'package:date_js/design_system/tokens/synk_palette.dart';
-import 'package:date_js/design_system/tokens/synk_theme.dart';
+import 'package:date_js/design_system/foundation/melt_haptics.dart';
+import 'package:date_js/design_system/icons/melt_icon.dart';
+import 'package:date_js/design_system/tokens/melt_colors.dart';
+import 'package:date_js/design_system/tokens/melt_motion.dart';
+import 'package:date_js/design_system/tokens/melt_palette.dart';
+import 'package:date_js/design_system/tokens/melt_theme.dart';
 
-import '../support/synk_test_harness.dart';
+import '../support/melt_test_harness.dart';
 
 const Size _screen = Size(400, 800);
 
@@ -28,13 +28,13 @@ Widget _app(
   Brightness brightness = Brightness.light,
   double textScale = 1,
 }) {
-  return SynkHapticsScope(
+  return MeltHapticsScope(
     player: const NoopHaptics(),
     child: MaterialApp(
       key: ValueKey<Brightness>(brightness),
       debugShowCheckedModeBanner: false,
-      theme: SynkThemeData.light,
-      darkTheme: SynkThemeData.dark,
+      theme: MeltThemeData.light,
+      darkTheme: MeltThemeData.dark,
       themeMode: brightness == Brightness.dark
           ? ThemeMode.dark
           : ThemeMode.light,
@@ -52,7 +52,7 @@ Widget _app(
 
 Future<ToastController> _pumpApp(
   WidgetTester tester, {
-  Duration life = SynkMotion.toastLife,
+  Duration life = MeltMotion.toastLife,
   int maxVisible = 3,
   Size size = _screen,
   Widget? home,
@@ -416,7 +416,7 @@ void main() {
         ),
       );
       unawaited(
-        showSynkBottomSheet<void>(
+        showMeltBottomSheet<void>(
           context,
           builder: (_) => const SizedBox(height: 300, child: Text('sheet')),
         ),
@@ -427,7 +427,7 @@ void main() {
       final close = find
           .descendant(
             of: _card('Over the sheet'),
-            matching: find.byType(SynkIcon),
+            matching: find.byType(MeltIcon),
           )
           .last;
       await tester.tap(close);
@@ -531,7 +531,7 @@ void main() {
     }) async {
       _useViewport(tester);
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           Align(
             alignment: Alignment.topCenter,
             child: Padding(
@@ -563,9 +563,9 @@ void main() {
       return decoration.color!;
     }
 
-    SynkIcon mainIcon(WidgetTester tester) => tester
-        .widgetList<SynkIcon>(find.byType(SynkIcon))
-        .firstWhere((i) => i.icon != SynkIcons.close);
+    MeltIcon mainIcon(WidgetTester tester) => tester
+        .widgetList<MeltIcon>(find.byType(MeltIcon))
+        .firstWhere((i) => i.icon != MeltIcons.close);
 
     const message = ToastMessage(id: 1, title: 'Title', description: 'Details');
 
@@ -574,17 +574,17 @@ void main() {
     ) async {
       await pumpCard(tester, message);
       final icon = mainIcon(tester);
-      expect(icon.icon, SynkIcons.info);
-      expect(icon.color, SynkColors.light.primaryText);
+      expect(icon.icon, MeltIcons.info);
+      expect(icon.color, MeltColors.light.primaryText);
       expect(
         tileColor(tester),
-        SynkColors.light.primaryText.withValues(alpha: 0x15 / 255),
+        MeltColors.light.primaryText.withValues(alpha: 0x15 / 255),
       );
       expect(
         tester.getSize(
           find
               .ancestor(
-                of: find.byType(SynkIcon).first,
+                of: find.byType(MeltIcon).first,
                 matching: find.byType(SizedBox),
               )
               .first,
@@ -606,11 +606,11 @@ void main() {
         brightness: Brightness.dark,
       );
       final icon = mainIcon(tester);
-      expect(icon.icon, SynkIcons.alert);
-      expect(icon.color, SynkColors.dark.destructive);
+      expect(icon.icon, MeltIcons.alert);
+      expect(icon.color, MeltColors.dark.destructive);
       expect(
         tileColor(tester),
-        SynkColors.dark.destructive.withValues(alpha: 0x15 / 255),
+        MeltColors.dark.destructive.withValues(alpha: 0x15 / 255),
       );
     });
 
@@ -624,17 +624,17 @@ void main() {
         ),
       );
       final icon = mainIcon(tester);
-      expect(icon.icon, SynkIcons.check);
-      expect(icon.color, SynkPalette.success);
+      expect(icon.icon, MeltIcons.check);
+      expect(icon.color, MeltPalette.success);
       expect(
         tileColor(tester),
-        SynkPalette.success.withValues(alpha: 0x15 / 255),
+        MeltPalette.success.withValues(alpha: 0x15 / 255),
       );
     });
 
     testWidgets('dark default icon uses a legible pink', (tester) async {
       await pumpCard(tester, message, brightness: Brightness.dark);
-      expect(mainIcon(tester).color, SynkColors.dark.primaryText);
+      expect(mainIcon(tester).color, MeltColors.dark.primaryText);
     });
 
     testWidgets('card: radius 14, card colour, 1dp border, 4dp-style shadow', (
@@ -653,9 +653,9 @@ void main() {
                   )
                   .decoration
               as BoxDecoration;
-      expect(decoration.color, SynkColors.dark.card);
+      expect(decoration.color, MeltColors.dark.card);
       expect(decoration.borderRadius, BorderRadius.circular(14));
-      expect(decoration.border, Border.all(color: SynkColors.dark.border));
+      expect(decoration.border, Border.all(color: MeltColors.dark.border));
       expect(decoration.boxShadow, isNotEmpty);
     });
 
@@ -664,10 +664,10 @@ void main() {
       final title = tester.widget<Text>(find.text('Title')).style!;
       expect(title.fontSize, 14);
       expect(title.fontWeight, FontWeight.w600);
-      expect(title.color, SynkColors.light.foreground);
+      expect(title.color, MeltColors.light.foreground);
       final description = tester.widget<Text>(find.text('Details')).style!;
       expect(description.fontSize, 13);
-      expect(description.color, SynkColors.light.mutedForeground);
+      expect(description.color, MeltColors.light.mutedForeground);
     });
 
     testWidgets('padding 12 and a 12dp gap between tile, text and close', (
@@ -678,7 +678,7 @@ void main() {
       final tile = tester.getRect(
         find
             .ancestor(
-              of: find.byType(SynkIcon).first,
+              of: find.byType(MeltIcon).first,
               matching: find.byType(SizedBox),
             )
             .first,
@@ -686,7 +686,7 @@ void main() {
       final title = tester.getRect(find.text('Title'));
       expect(tile.left - card.left, closeTo(12 + 1, 1.01)); // 1dp border
       expect(title.left - tile.right, closeTo(12, 0.01));
-      final close = tester.getRect(find.byType(SynkIcon).last);
+      final close = tester.getRect(find.byType(MeltIcon).last);
       // 16dp icon centred in a 24dp button with 12dp padding from the edge.
       expect(close.width, 16);
       expect(card.right - close.right, closeTo(12 + 4, 1.01));
@@ -697,7 +697,7 @@ void main() {
     ) async {
       var closed = 0;
       await pumpCard(tester, message, onClose: () => closed++);
-      await tester.tap(find.byType(SynkIcon).last);
+      await tester.tap(find.byType(MeltIcon).last);
       expect(closed, 1);
       // 6dp inside the card's right edge is still on the button.
       final card = tester.getRect(find.byType(ToastCard));
@@ -744,7 +744,7 @@ void main() {
         ),
       );
       expect(
-        tester.getSemantics(find.byType(SynkIcon).last),
+        tester.getSemantics(find.byType(MeltIcon).last),
         isSemantics(label: 'Dismiss notification', isButton: true),
       );
       handle.dispose();
@@ -767,7 +767,7 @@ void main() {
         tester,
         const ToastMessage(id: 1, title: 'Done', variant: ToastVariant.success),
       );
-      final icon = find.byType(SynkIcon).first;
+      final icon = find.byType(MeltIcon).first;
       expect(_iconScale(tester, icon), closeTo(1, 0.001));
       await tester.pump(const Duration(milliseconds: 55));
       final rising = _iconScale(tester, icon);
@@ -788,7 +788,7 @@ void main() {
     ) async {
       await pumpCard(tester, message);
       await tester.pump(const Duration(milliseconds: 110));
-      expect(_iconScale(tester, find.byType(SynkIcon).first), 1);
+      expect(_iconScale(tester, find.byType(MeltIcon).first), 1);
 
       await pumpCard(
         tester,
@@ -796,7 +796,7 @@ void main() {
         animateIcon: false,
       );
       await tester.pump(const Duration(milliseconds: 110));
-      expect(_iconScale(tester, find.byType(SynkIcon).first), 1);
+      expect(_iconScale(tester, find.byType(MeltIcon).first), 1);
     });
   });
 
@@ -805,7 +805,7 @@ void main() {
       final c = await _pumpApp(tester);
       await _showAndSettle(tester, c, 'Hello');
       final close = find
-          .descendant(of: _card('Hello'), matching: find.byType(SynkIcon))
+          .descendant(of: _card('Hello'), matching: find.byType(MeltIcon))
           .last;
       await tester.tap(close);
       await tester.pump();

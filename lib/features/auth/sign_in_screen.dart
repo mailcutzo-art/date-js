@@ -72,18 +72,18 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SynkText(
+                    const MeltText(
                       'What\'s your number?',
-                      variant: SynkTextVariant.h1,
+                      variant: MeltTextVariant.h1,
                     ),
                     const SizedBox(height: 8),
-                    const SynkText(
+                    const MeltText(
                       'We\'ll text you a code to confirm it\'s you. '
                       'Message and data rates may apply.',
-                      variant: SynkTextVariant.muted,
+                      variant: MeltTextVariant.muted,
                     ),
                     const SizedBox(height: 28),
-                    SynkTextField(
+                    MeltTextField(
                       controller: _controller,
                       hint: 'Phone number',
                       autofocus: true,
@@ -92,7 +92,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       maxLength: 10,
                       leading: const Padding(
                         padding: EdgeInsets.only(left: 14, right: 4),
-                        child: SynkText('+91', variant: SynkTextVariant.input),
+                        child: MeltText('+91', variant: MeltTextVariant.input),
                       ),
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                       onSubmitted: (_) => _send(),
@@ -103,9 +103,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
-              child: SynkButton(
+              child: MeltButton(
                 label: 'Send code',
-                size: SynkButtonSize.lg,
+                size: MeltButtonSize.lg,
                 expand: true,
                 loading: _sending,
                 onPressed: _valid ? _send : null,

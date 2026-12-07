@@ -47,7 +47,7 @@ class _NameStepState extends ConsumerState<NameStep> {
         children: [
           const SectionLabel('First name'),
           const SizedBox(height: 8),
-          SynkTextField(
+          MeltTextField(
             controller: _name,
             hint: 'Your name',
             maxLength: 30,
@@ -60,7 +60,7 @@ class _NameStepState extends ConsumerState<NameStep> {
           const SizedBox(height: 20),
           const SectionLabel('Birthday'),
           const SizedBox(height: 8),
-          SynkBirthdayField(
+          MeltBirthdayField(
             value: draft.birthday,
             now: widget.now,
             onChanged: (value) => ref
@@ -69,9 +69,9 @@ class _NameStepState extends ConsumerState<NameStep> {
           ),
           if (underage) ...[
             const SizedBox(height: 10),
-            SynkText(
+            MeltText(
               'You must be $kMinAge or older to use $kAppName.',
-              variant: SynkTextVariant.small,
+              variant: MeltTextVariant.small,
               color: context.colors.destructive,
             ),
           ],

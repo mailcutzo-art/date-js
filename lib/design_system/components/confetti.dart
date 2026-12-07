@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../tokens/synk_palette.dart';
+import '../tokens/melt_palette.dart';
 
 /// One confetti piece. Created once per burst; everything else derives from it and the burst time.
 @immutable
@@ -43,7 +43,7 @@ class ConfettiPiece {
     final spin = -1.5 + random.nextDouble() * 3;
     final size = 5 + random.nextDouble() * 6;
     final color =
-        SynkPalette.confetti[random.nextInt(SynkPalette.confetti.length)];
+        MeltPalette.confetti[random.nextInt(MeltPalette.confetti.length)];
     final round = random.nextInt(4) == 0;
     final phase = random.nextDouble() * 360;
     return ConfettiPiece(

@@ -7,11 +7,11 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:date_js/design_system/components/avatar_stack.dart';
 import 'package:date_js/design_system/components/bauhaus_avatar.dart';
-import 'package:date_js/design_system/components/synk_avatar.dart';
-import 'package:date_js/design_system/tokens/synk_colors.dart';
-import 'package:date_js/design_system/tokens/synk_palette.dart';
+import 'package:date_js/design_system/components/melt_avatar.dart';
+import 'package:date_js/design_system/tokens/melt_colors.dart';
+import 'package:date_js/design_system/tokens/melt_palette.dart';
 
-import '../support/synk_test_harness.dart';
+import '../support/melt_test_harness.dart';
 
 void main() {
   group('avatarInitial', () {
@@ -48,7 +48,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        synkApp(const Center(child: InitialsAvatar(name: 'ada', size: 40))),
+        meltApp(const Center(child: InitialsAvatar(name: 'ada', size: 40))),
       );
       final box = tester.widget<DecoratedBox>(
         find.descendant(
@@ -56,14 +56,14 @@ void main() {
           matching: find.byType(DecoratedBox),
         ),
       );
-      expect((box.decoration as BoxDecoration).color, SynkColors.light.muted);
+      expect((box.decoration as BoxDecoration).color, MeltColors.light.muted);
       expect(
         (box.decoration as BoxDecoration).shape,
         BoxShape.circle,
         reason: 'avatars are circles',
       );
       final text = tester.widget<Text>(find.text('A'));
-      expect(text.style!.color, SynkColors.light.foreground);
+      expect(text.style!.color, MeltColors.light.foreground);
       expect(tester.getSize(find.byType(InitialsAvatar)), const Size(40, 40));
     });
 
@@ -72,7 +72,7 @@ void main() {
     ) async {
       const colour = Color(0xFF8E44AD);
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           const Center(
             child: InitialsAvatar(name: 'zed', fallbackColor: colour),
           ),
@@ -101,7 +101,7 @@ void main() {
           Color(0xFF3498DB),
         ]) {
           await tester.pumpWidget(
-            synkApp(
+            meltApp(
               Center(
                 child: InitialsAvatar(name: 'zed', fallbackColor: colour),
               ),
@@ -120,11 +120,11 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           Center(
             child: InitialsAvatar(
               name: 'zed',
-              fallbackColor: SynkColors.dark.muted,
+              fallbackColor: MeltColors.dark.muted,
             ),
           ),
           brightness: Brightness.dark,
@@ -132,7 +132,7 @@ void main() {
       );
       expect(
         tester.widget<Text>(find.text('Z')).style!.color,
-        SynkColors.dark.foreground,
+        MeltColors.dark.foreground,
       );
     });
 
@@ -140,7 +140,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           const Center(child: InitialsAvatar(name: 'ada', size: 56)),
           textScale: 2,
         ),
@@ -158,7 +158,7 @@ void main() {
     ) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
-        synkApp(const Center(child: InitialsAvatar(name: 'Ada Lovelace'))),
+        meltApp(const Center(child: InitialsAvatar(name: 'Ada Lovelace'))),
       );
       expect(find.bySemanticsLabel('Ada Lovelace'), findsOneWidget);
       expect(find.bySemanticsLabel('A'), findsNothing);
@@ -166,13 +166,13 @@ void main() {
     });
   });
 
-  group('SynkAvatar', () {
+  group('MeltAvatar', () {
     testWidgets('blank or missing url shows initials', (tester) async {
       for (final url in <String?>[null, '', '   ']) {
         await tester.pumpWidget(
-          synkApp(
+          meltApp(
             Center(
-              child: SynkAvatar(name: 'Bea', imageUrl: url),
+              child: MeltAvatar(name: 'Bea', imageUrl: url),
             ),
           ),
         );
@@ -185,9 +185,9 @@ void main() {
     testWidgets('a loaded photo replaces the initials', (tester) async {
       final image = await _makeImage(tester);
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           Center(
-            child: SynkAvatar(
+            child: MeltAvatar(
               name: 'Bea',
               size: 48,
               imageProvider: _UiImageProvider(image),
@@ -197,7 +197,7 @@ void main() {
       );
       expect(find.byType(Image), findsOneWidget);
       expect(find.text('B'), findsNothing);
-      expect(tester.getSize(find.byType(SynkAvatar)), const Size(48, 48));
+      expect(tester.getSize(find.byType(MeltAvatar)), const Size(48, 48));
       expect(find.byType(ClipOval), findsOneWidget);
     });
 
@@ -206,9 +206,9 @@ void main() {
       (tester) async {
         const colour = Color(0xFF8E44AD);
         await tester.pumpWidget(
-          synkApp(
+          meltApp(
             const Center(
-              child: SynkAvatar(
+              child: MeltAvatar(
                 name: 'Bea',
                 fallbackColor: colour,
                 imageProvider: _FailingImageProvider(),
@@ -229,11 +229,11 @@ void main() {
     testWidgets('uses the network image with the given headers', (
       tester,
     ) async {
-      const headers = {'Referer': 'https://synkly.app'};
+      const headers = {'Referer': 'https://melt.app'};
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           const Center(
-            child: SynkAvatar(
+            child: MeltAvatar(
               name: 'Bea',
               imageUrl: ' https://cdn.example.com/a.png ',
               httpHeaders: headers,
@@ -258,11 +258,11 @@ void main() {
       final handle = tester.ensureSemantics();
       final image = await _makeImage(tester);
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           Column(
             children: [
-              SynkAvatar(name: 'Bea', imageProvider: _UiImageProvider(image)),
-              SynkAvatar(
+              MeltAvatar(name: 'Bea', imageProvider: _UiImageProvider(image)),
+              MeltAvatar(
                 name: 'Cy',
                 semanticLabel: 'Profile photo',
                 imageProvider: _UiImageProvider(image),
@@ -367,7 +367,7 @@ void main() {
     });
 
     test('translations stay inside the per-layer range', () {
-      for (final name in ['Synkly', 'Family', 'x' * 120, '李雷', 'Zed']) {
+      for (final name in ['Melt', 'Family', 'x' * 120, '李雷', 'Zed']) {
         final shapes = BauhausAvatar.compute(name, 5);
         for (var idx = 0; idx < 4; idx++) {
           final range = 23 - idx;
@@ -389,7 +389,7 @@ void main() {
         useGoldenViewport(tester, size: const Size(200, 200));
         final key = GlobalKey();
         await tester.pumpWidget(
-          synkApp(
+          meltApp(
             Align(
               alignment: Alignment.topLeft,
               child: RepaintBoundary(
@@ -405,7 +405,7 @@ void main() {
           Offset(0, 0), // clipped corner
           Offset(79, 0), // clipped corner
         ]);
-        const p = SynkPalette.groupAvatarPalette;
+        const p = MeltPalette.groupAvatarPalette;
         expect(pixels[0], _rgba(p[2]));
         expect(pixels[1], _rgba(p[3]));
         expect(pixels[2][3], 0, reason: 'the circle clip leaves corners empty');
@@ -418,20 +418,20 @@ void main() {
     ) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           const Column(
             children: [
-              BauhausAvatar(name: 'Synkly', size: 24),
+              BauhausAvatar(name: 'Melt', size: 24),
               BauhausAvatar(
-                name: 'Synkly',
+                name: 'Melt',
                 size: 72,
-                semanticLabel: 'Synkly group',
+                semanticLabel: 'Melt group',
               ),
             ],
           ),
         ),
       );
-      expect(find.bySemanticsLabel('Synkly group'), findsOneWidget);
+      expect(find.bySemanticsLabel('Melt group'), findsOneWidget);
       final sizes = tester
           .widgetList<BauhausAvatar>(find.byType(BauhausAvatar))
           .map((a) => tester.getSize(find.byWidget(a)).width);
@@ -442,15 +442,15 @@ void main() {
     test('painter repaints only when the shapes or colours change', () {
       final a = BauhausPainter(
         shapes: BauhausAvatar.compute('A', 5),
-        colors: SynkPalette.groupAvatarPalette,
+        colors: MeltPalette.groupAvatarPalette,
       );
       final same = BauhausPainter(
         shapes: BauhausAvatar.compute('A', 5),
-        colors: SynkPalette.groupAvatarPalette,
+        colors: MeltPalette.groupAvatarPalette,
       );
       final other = BauhausPainter(
         shapes: BauhausAvatar.compute('B', 5),
-        colors: SynkPalette.groupAvatarPalette,
+        colors: MeltPalette.groupAvatarPalette,
       );
       expect(a.shouldRepaint(same), isFalse);
       expect(a.shouldRepaint(other), isTrue);
@@ -479,9 +479,9 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        synkApp(const Center(child: AvatarStack(items: people))),
+        meltApp(const Center(child: AvatarStack(items: people))),
       );
-      expect(find.byType(SynkAvatar), findsNWidgets(3));
+      expect(find.byType(MeltAvatar), findsNWidgets(3));
       expect(find.text('+2'), findsOneWidget);
       expect(find.text('A'), findsOneWidget);
       expect(find.text('D'), findsNothing);
@@ -489,29 +489,29 @@ void main() {
 
     testWidgets('no chip when everything fits', (tester) async {
       await tester.pumpWidget(
-        synkApp(Center(child: AvatarStack(items: people.take(3).toList()))),
+        meltApp(Center(child: AvatarStack(items: people.take(3).toList()))),
       );
-      expect(find.byType(SynkAvatar), findsNWidgets(3));
+      expect(find.byType(MeltAvatar), findsNWidgets(3));
       expect(find.textContaining('+'), findsNothing);
     });
 
     testWidgets('a single item and the maxVisible override', (tester) async {
       await tester.pumpWidget(
-        synkApp(Center(child: AvatarStack(items: [people.first]))),
+        meltApp(Center(child: AvatarStack(items: [people.first]))),
       );
-      expect(find.byType(SynkAvatar), findsOneWidget);
+      expect(find.byType(MeltAvatar), findsOneWidget);
       expect(tester.getSize(find.byType(AvatarStack)), const Size(24, 24));
 
       await tester.pumpWidget(
-        synkApp(const Center(child: AvatarStack(items: people, maxVisible: 4))),
+        meltApp(const Center(child: AvatarStack(items: people, maxVisible: 4))),
       );
-      expect(find.byType(SynkAvatar), findsNWidgets(4));
+      expect(find.byType(MeltAvatar), findsNWidgets(4));
       expect(find.text('+1'), findsOneWidget);
     });
 
     testWidgets('circles overlap by the configured amount', (tester) async {
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           Center(
             child: AvatarStack(
               items: people.take(3).toList(),
@@ -554,7 +554,7 @@ void main() {
         const narrow = AvatarStack(items: people);
         expect(narrow.chipWidth, greaterThanOrEqualTo(24));
         expect(narrow.chipWidth, lessThan(wide.chipWidth));
-        await tester.pumpWidget(synkApp(Center(child: wide)));
+        await tester.pumpWidget(meltApp(Center(child: wide)));
         expect(tester.getSize(find.byType(AvatarStack)).width, wide.totalWidth);
         expect(find.text('+10'), findsOneWidget);
       },
@@ -564,7 +564,7 @@ void main() {
       'placeholders draw three muted circles at 35% when nobody is there',
       (tester) async {
         await tester.pumpWidget(
-          synkApp(
+          meltApp(
             const Center(child: AvatarStack(items: [], showPlaceholders: true)),
           ),
         );
@@ -580,14 +580,14 @@ void main() {
           ),
           findsNWidgets(3),
         );
-        expect(find.byType(SynkAvatar), findsNothing);
+        expect(find.byType(MeltAvatar), findsNothing);
         expect(
           tester.getSize(find.byType(AvatarStack)),
           const Size(16 * 2 + 24, 24),
         );
 
         await tester.pumpWidget(
-          synkApp(const Center(child: AvatarStack(items: []))),
+          meltApp(const Center(child: AvatarStack(items: []))),
         );
         expect(find.byType(Opacity), findsNothing);
         expect(tester.getSize(find.byType(AvatarStack)).width, 0);
@@ -598,7 +598,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           Center(
             child: AvatarStack(
               items: people.take(2).toList(),
@@ -607,7 +607,7 @@ void main() {
           ),
         ),
       );
-      expect(find.byType(SynkAvatar), findsNWidgets(2));
+      expect(find.byType(MeltAvatar), findsNWidgets(2));
       expect(
         tester
             .widgetList<Opacity>(find.byType(Opacity))
@@ -621,7 +621,7 @@ void main() {
       (tester) async {
         const ringColor = Color(0xFF10B981);
         await tester.pumpWidget(
-          synkApp(
+          meltApp(
             const Center(
               child: AvatarStack(
                 items: [
@@ -649,11 +649,11 @@ void main() {
             .where((d) => d.border != null)
             .map((d) => (d.border! as Border).top.color)
             .toList();
-        expect(borders, contains(SynkColors.light.primary));
+        expect(borders, contains(MeltColors.light.primary));
         expect(borders, contains(ringColor));
-        expect(borders, contains(SynkColors.light.card));
+        expect(borders, contains(MeltColors.light.card));
         expect(
-          borders.where((c) => c == SynkColors.light.primary),
+          borders.where((c) => c == MeltColors.light.primary),
           hasLength(1),
         );
       },
@@ -662,7 +662,7 @@ void main() {
     testWidgets('the separator colour is configurable', (tester) async {
       const custom = Color(0xFF123456);
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           Center(
             child: AvatarStack(
               items: people.take(2).toList(),
@@ -688,11 +688,11 @@ void main() {
     testWidgets('announces the people as one node', (tester) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
-        synkApp(Center(child: AvatarStack(items: people.take(3).toList()))),
+        meltApp(Center(child: AvatarStack(items: people.take(3).toList()))),
       );
       expect(find.bySemanticsLabel('3 people: Ada, Bo, Cy'), findsOneWidget);
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           const Center(child: AvatarStack(items: [], showPlaceholders: true)),
         ),
       );
@@ -714,22 +714,22 @@ void main() {
             ),
           const GoldenCell(
             'long name',
-            SynkAvatar(name: 'Bartholomew Montgomery III', size: 48),
+            MeltAvatar(name: 'Bartholomew Montgomery III', size: 48),
           ),
           const GoldenCell(
             'emoji',
-            SynkAvatar(name: '\u{1F600} Smile', size: 48),
+            MeltAvatar(name: '\u{1F600} Smile', size: 48),
           ),
-          const GoldenCell('digit', SynkAvatar(name: '7 Eleven', size: 48)),
-          const GoldenCell('blank', SynkAvatar(name: '', size: 48)),
-          for (final (i, colour) in SynkPalette.chatAvatarColors.indexed)
+          const GoldenCell('digit', MeltAvatar(name: '7 Eleven', size: 48)),
+          const GoldenCell('blank', MeltAvatar(name: '', size: 48)),
+          for (final (i, colour) in MeltPalette.avatarFallbacks.indexed)
             GoldenCell(
               'chat colour $i',
-              SynkAvatar(name: 'User $i', size: 40, fallbackColor: colour),
+              MeltAvatar(name: 'User $i', size: 40, fallbackColor: colour),
             ),
           const GoldenCell(
             'url blank',
-            SynkAvatar(
+            MeltAvatar(
               name: 'Nora',
               imageUrl: '',
               size: 48,
@@ -738,7 +738,7 @@ void main() {
           ),
           GoldenCell(
             'photo',
-            SynkAvatar(
+            MeltAvatar(
               name: 'Pia',
               size: 48,
               imageProvider: _UiImageProvider(image),
@@ -746,7 +746,7 @@ void main() {
           ),
           GoldenCell(
             'photo 28',
-            SynkAvatar(
+            MeltAvatar(
               name: 'Pia',
               size: 28,
               imageProvider: _UiImageProvider(image),
@@ -754,7 +754,7 @@ void main() {
           ),
           const GoldenCell(
             'load error',
-            SynkAvatar(
+            MeltAvatar(
               name: 'Err',
               size: 48,
               fallbackColor: Color(0xFF2ECC71),
@@ -775,7 +775,7 @@ void main() {
     testWidgets('bauhaus: twelve names and several sizes', (tester) async {
       // (label, name): the labels stay ASCII because the test fonts have no emoji/CJK glyphs.
       const names = <(String, String)>[
-        ('Synkly', 'Synkly'),
+        ('Melt', 'Melt'),
         ('Movie Night', 'Movie Night'),
         ('Family', 'Family'),
         ('Us', 'Us'),
@@ -793,8 +793,8 @@ void main() {
           GoldenCell(label, BauhausAvatar(name: name, size: 64)),
         for (final size in [20.0, 32.0, 50.0, 80.0, 112.0])
           GoldenCell(
-            'Synkly ${size.toInt()}',
-            BauhausAvatar(name: 'Synkly', size: size),
+            'Melt ${size.toInt()}',
+            BauhausAvatar(name: 'Melt', size: size),
           ),
       ];
       await expectStateSheetGolden(
@@ -825,15 +825,15 @@ void main() {
         GoldenCell(
           '1 item',
           AvatarStack(
-            items: [item('Ada', color: SynkPalette.chatAvatarColors[0])],
+            items: [item('Ada', color: MeltPalette.avatarFallbacks[0])],
           ),
         ),
         GoldenCell(
           '3 items',
           AvatarStack(
             items: [
-              item('Ada', color: SynkPalette.chatAvatarColors[0]),
-              item('Bo', color: SynkPalette.chatAvatarColors[2]),
+              item('Ada', color: MeltPalette.avatarFallbacks[0]),
+              item('Bo', color: MeltPalette.avatarFallbacks[2]),
               item('Cy', photo: true),
             ],
           ),
@@ -843,7 +843,7 @@ void main() {
           AvatarStack(
             items: [
               for (final (i, n) in ['Ada', 'Bo', 'Cy', 'Di', 'Ed'].indexed)
-                item(n, color: SynkPalette.chatAvatarColors[i]),
+                item(n, color: MeltPalette.avatarFallbacks[i]),
             ],
           ),
         ),
@@ -852,7 +852,7 @@ void main() {
           AvatarStack(
             items: [
               for (var i = 0; i < 15; i++)
-                item('P$i', color: SynkPalette.chatAvatarColors[i % 7]),
+                item('P$i', color: MeltPalette.avatarFallbacks[i % 7]),
             ],
           ),
         ),
@@ -864,9 +864,9 @@ void main() {
           'ringed (speaking)',
           AvatarStack(
             items: [
-              item('Ada', color: SynkPalette.chatAvatarColors[0], ringed: true),
-              item('Bo', color: SynkPalette.chatAvatarColors[2]),
-              item('Cy', color: SynkPalette.chatAvatarColors[3]),
+              item('Ada', color: MeltPalette.avatarFallbacks[0], ringed: true),
+              item('Bo', color: MeltPalette.avatarFallbacks[2]),
+              item('Cy', color: MeltPalette.avatarFallbacks[3]),
             ],
           ),
         ),
@@ -885,7 +885,7 @@ void main() {
                 'Ed',
                 'Flo',
               ].indexed)
-                item(n, color: SynkPalette.chatAvatarColors[i], photo: i == 1),
+                item(n, color: MeltPalette.avatarFallbacks[i], photo: i == 1),
             ],
           ),
         ),
@@ -895,10 +895,10 @@ void main() {
             size: 32,
             borderColor: const Color(0xFFF2F5FF),
             items: [
-              item('Ada', color: SynkPalette.chatAvatarColors[1]),
-              item('Bo', color: SynkPalette.chatAvatarColors[4]),
-              item('Cy', color: SynkPalette.chatAvatarColors[5]),
-              item('Di', color: SynkPalette.chatAvatarColors[6]),
+              item('Ada', color: MeltPalette.avatarFallbacks[1]),
+              item('Bo', color: MeltPalette.avatarFallbacks[4]),
+              item('Cy', color: MeltPalette.avatarFallbacks[5]),
+              item('Di', color: MeltPalette.avatarFallbacks[6]),
             ],
           ),
         ),

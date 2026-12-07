@@ -11,13 +11,13 @@ CustomTransitionPage<void> stackPage({
   return CustomTransitionPage<void>(
     key: state.pageKey,
     child: child,
-    transitionDuration: SynkMotion.page,
-    reverseTransitionDuration: SynkMotion.page,
+    transitionDuration: MeltMotion.page,
+    reverseTransitionDuration: MeltMotion.page,
     transitionsBuilder: (context, animation, secondary, child) {
       final curved = CurvedAnimation(
         parent: animation,
-        curve: SynkMotion.smooth,
-        reverseCurve: SynkMotion.smooth.flipped,
+        curve: MeltMotion.smooth,
+        reverseCurve: MeltMotion.smooth.flipped,
       );
       return SlideTransition(
         position: Tween(
@@ -38,8 +38,8 @@ CustomTransitionPage<void> stagePage({
   return CustomTransitionPage<void>(
     key: state.pageKey,
     child: child,
-    transitionDuration: SynkMotion.stageIn,
-    reverseTransitionDuration: SynkMotion.stageOut,
+    transitionDuration: MeltMotion.stageIn,
+    reverseTransitionDuration: MeltMotion.stageOut,
     transitionsBuilder: (context, animation, secondary, child) =>
         FadeTransition(opacity: animation, child: child),
   );
@@ -54,14 +54,14 @@ CustomTransitionPage<void> risePage({
     key: state.pageKey,
     child: child,
     fullscreenDialog: true,
-    transitionDuration: SynkMotion.page,
-    reverseTransitionDuration: SynkMotion.sheetOut,
+    transitionDuration: MeltMotion.page,
+    reverseTransitionDuration: MeltMotion.sheetOut,
     transitionsBuilder: (context, animation, secondary, child) {
       return SlideTransition(
         position: Tween(
           begin: const Offset(0, 1),
           end: Offset.zero,
-        ).animate(CurvedAnimation(parent: animation, curve: SynkMotion.smooth)),
+        ).animate(CurvedAnimation(parent: animation, curve: MeltMotion.smooth)),
         child: child,
       );
     },

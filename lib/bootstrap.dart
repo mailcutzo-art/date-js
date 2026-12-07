@@ -5,6 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'app/providers/theme_providers.dart';
 import 'core/config/env_config.dart';
 import 'core/utils/app_logger.dart';
 
@@ -40,7 +43,13 @@ Future<void> bootstrap(FutureOr<Widget> Function() builder) async {
     tag: 'Bootstrap',
   );
 
-  final container = ProviderContainer();
+  final container = ProviderContainer(
+    overrides: [
+      sharedPreferencesProvider.overrideWithValue(
+        await SharedPreferences.getInstance(),
+      ),
+    ],
+  );
   runApp(
     UncontrolledProviderScope(container: container, child: await builder()),
   );

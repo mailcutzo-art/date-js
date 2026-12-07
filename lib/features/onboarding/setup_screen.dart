@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers/onboarding_providers.dart';
 import '../../app/providers/session_providers.dart';
+import '../../app/shell/root_shell.dart';
 import '../../design_system/design_system.dart';
 import '../../shared/widgets/step_progress_header.dart';
 import 'steps/about_step.dart';
@@ -42,20 +43,35 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     setState(() => _step = step);
     await _pages.animateToPage(
       step,
-      duration: SynkMotion.page,
-      curve: SynkMotion.smooth,
+      duration: MeltMotion.page,
+      curve: MeltMotion.smooth,
     );
   }
 
   void _next() => _go(_step + 1);
 
-  void _finish() {
+  bool _saving = false;
+
+  Future<void> _finish() async {
+    if (_saving) return;
+    _saving = true;
     final draft = ref.read(onboardingProvider);
     final now = (widget.now ?? DateTime.now)();
-    ref
-        .read(sessionProvider.notifier)
-        .completeOnboarding(draft.toProfile(now), draft.toPreferences());
-    ref.read(onboardingProvider.notifier).reset();
+    try {
+      await ref
+          .read(sessionProvider.notifier)
+          .completeOnboarding(
+            draft.toProfile(now),
+            draft.toPreferences(),
+            birthday: draft.birthday,
+          );
+      ref.read(onboardingProvider.notifier).reset();
+    } on Object {
+      // The draft is kept, so tapping again retries.
+      if (mounted) showOfflineToast(ref);
+    } finally {
+      _saving = false;
+    }
   }
 
   @override

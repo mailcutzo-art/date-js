@@ -16,14 +16,14 @@ class VerifiedBadge extends StatelessWidget {
         width: size,
         height: size,
         decoration: const BoxDecoration(
-          color: SynkPalette.hotMagenta,
+          color: MeltPalette.hotMagenta,
           shape: BoxShape.circle,
         ),
         alignment: Alignment.center,
-        child: SynkIcon(
-          SynkIcons.check,
+        child: MeltIcon(
+          MeltIcons.check,
           size: size * 0.62,
-          color: SynkPalette.nightInk,
+          color: MeltPalette.nightInk,
           strokeWidth: 2.4,
         ),
       ),

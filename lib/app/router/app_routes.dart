@@ -25,4 +25,7 @@ abstract final class AppRoutes {
   static const String privacy = '/me/privacy';
   static const String notifications = '/me/notifications';
   static const String premium = '/premium';
+
+  // Internal (debug builds or --dart-define=MELT_SHOWCASE=true only)
+  static const String designSystem = '/dev/design-system';
 }

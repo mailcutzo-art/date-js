@@ -44,8 +44,8 @@ class _ProfileCardState extends State<ProfileCard> {
     final photo = profile.photos[_index.clamp(0, profile.photos.length - 1)];
     return DecoratedBox(
       decoration: const BoxDecoration(
-        color: SynkPalette.cream,
-        borderRadius: SynkRadius.xxlAll,
+        color: MeltPalette.cream,
+        borderRadius: MeltRadius.xxlAll,
         boxShadow: [
           BoxShadow(
             color: Color(0x33000000),
@@ -57,7 +57,7 @@ class _ProfileCardState extends State<ProfileCard> {
       child: Padding(
         padding: const EdgeInsets.all(6),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(SynkRadius.xxl - 4),
+          borderRadius: BorderRadius.circular(MeltRadius.xxl - 4),
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -127,7 +127,7 @@ class _ProfileCardState extends State<ProfileCard> {
                 top: 48,
                 child: _Stamp(
                   text: 'LIKE',
-                  color: SynkPalette.hotMagenta,
+                  color: MeltPalette.hotMagenta,
                   opacity: widget.likeOpacity,
                   angle: -0.22,
                 ),
@@ -137,7 +137,7 @@ class _ProfileCardState extends State<ProfileCard> {
                 top: 48,
                 child: _Stamp(
                   text: 'NOPE',
-                  color: SynkPalette.flameOrange,
+                  color: MeltPalette.flameOrange,
                   opacity: widget.nopeOpacity,
                   angle: 0.22,
                 ),
@@ -149,7 +149,7 @@ class _ProfileCardState extends State<ProfileCard> {
                 child: Center(
                   child: _Stamp(
                     text: 'SUPER LIKE',
-                    color: SynkPalette.electricViolet,
+                    color: MeltPalette.electricViolet,
                     opacity: widget.superOpacity,
                     angle: 0,
                   ),
@@ -191,9 +191,9 @@ class _Caption extends StatelessWidget {
               Row(
                 children: [
                   Flexible(
-                    child: SynkText(
+                    child: MeltText(
                       '${profile.name}, ${profile.age}',
-                      variant: SynkTextVariant.h2,
+                      variant: MeltTextVariant.h2,
                       color: onPhoto,
                       maxLines: 1,
                     ),
@@ -206,23 +206,23 @@ class _Caption extends StatelessWidget {
               ),
               if (quote.isNotEmpty) ...[
                 const SizedBox(height: 4),
-                SynkText(
+                MeltText(
                   quote,
-                  variant: SynkTextVariant.bio,
-                  color: SynkPalette.cream,
+                  variant: MeltTextVariant.bio,
+                  color: MeltPalette.cream,
                   maxLines: 2,
                 ),
               ],
               const SizedBox(height: 6),
               Row(
                 children: [
-                  const SynkIcon(SynkIcons.pin, size: 14, color: onPhoto),
+                  const MeltIcon(MeltIcons.pin, size: 14, color: onPhoto),
                   const SizedBox(width: 4),
                   Flexible(
-                    child: SynkText(
+                    child: MeltText(
                       '${profile.distanceKm} km away'
                       '${profile.job == null ? '' : '  ·  ${profile.job}'}',
-                      variant: SynkTextVariant.small,
+                      variant: MeltTextVariant.small,
                       color: onPhoto,
                       maxLines: 1,
                     ),
@@ -235,9 +235,9 @@ class _Caption extends StatelessWidget {
         if (onInfoTap != null)
           // Always light on the photo, whatever the app theme.
           Theme(
-            data: SynkThemeData.dark,
+            data: MeltThemeData.dark,
             child: CircleIconButton(
-              icon: SynkIcons.info,
+              icon: MeltIcons.info,
               semanticLabel: 'View ${profile.name}\'s profile',
               tone: CircleButtonTone.outline,
               diameter: 40,
@@ -274,14 +274,15 @@ class _Stamp extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
             decoration: BoxDecoration(
-              color: SynkPalette.nightInk,
+              color: MeltPalette.nightInk,
               border: Border.all(color: color, width: 3),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Text(
               text,
               style: TextStyle(
-                fontFamily: SynkTypography.posterFamily,
+                fontFamily: MeltTypography.brandFamily,
+                fontWeight: FontWeight.w700,
                 fontSize: 30,
                 letterSpacing: 1.5,
                 color: color,

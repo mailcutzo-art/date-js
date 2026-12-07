@@ -5,15 +5,15 @@ import '../../design_system/design_system.dart';
 class NavItem {
   const NavItem({required this.icon, required this.label, this.badge = 0});
 
-  final SynkIcons icon;
+  final MeltIcons icon;
   final String label;
 
   /// Unread count shown as a dot with a number (0 hides it).
   final int badge;
 }
 
-/// Bottom navigation: outline icons only (labels are for screen readers), the selected one
-/// drawn in the foreground colour with a magenta dot underneath.
+/// Bottom navigation: outline icons only (labels are for screen readers). The selected item sits
+/// on an organic squircle that morphs in, and its icon is drawn bolder (not colour alone).
 class MainNavBar extends StatelessWidget {
   const MainNavBar({
     required this.items,
@@ -31,13 +31,13 @@ class MainNavBar extends StatelessWidget {
     final colors = context.colors;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: colors.background,
+        color: colors.navigationBackground,
         border: Border(top: BorderSide(color: colors.border)),
       ),
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 60,
+          height: MeltSize.navBar,
           child: Row(
             children: [
               for (var i = 0; i < items.length; i++)
@@ -79,7 +79,7 @@ class _NavButton extends StatelessWidget {
           ? '${item.label}, ${item.badge} unread'
           : item.label,
       child: ExcludeSemantics(
-        child: SynkPressable(
+        child: MeltPressable(
           onTap: onTap,
           child: Center(
             child: Column(
@@ -88,23 +88,34 @@ class _NavButton extends StatelessWidget {
                 Stack(
                   clipBehavior: Clip.none,
                   children: [
-                    AnimatedScale(
-                      scale: selected ? 1.08 : 1,
-                      duration: SynkMotion.progress,
-                      curve: SynkMotion.fastOutSlowIn,
-                      child: SynkIcon(
+                    AnimatedContainer(
+                      duration: MeltMotion.of(context, MeltMotion.morph),
+                      curve: MeltMotion.melt,
+                      width: 56,
+                      height: 40,
+                      alignment: Alignment.center,
+                      decoration: ShapeDecoration(
+                        color: selected
+                            ? colors.primary
+                            : colors.primary.withValues(alpha: 0),
+                        shape: MeltShapeBorder(
+                          MeltShape.asymmetricSquircle,
+                          phase: selected ? 0 : 1,
+                        ),
+                      ),
+                      child: MeltIcon(
                         item.icon,
-                        size: 26,
+                        size: MeltSize.icon,
                         strokeWidth: selected ? 2.1 : 1.6,
                         color: selected
-                            ? colors.foreground
-                            : colors.mutedForeground,
+                            ? colors.primaryForeground
+                            : colors.textSecondary,
                       ),
                     ),
                     if (item.badge > 0)
                       Positioned(
-                        right: -8,
-                        top: -5,
+                        right: 4,
+                        top: -2,
                         child: Container(
                           constraints: const BoxConstraints(
                             minWidth: 17,
@@ -112,37 +123,22 @@ class _NavButton extends StatelessWidget {
                           ),
                           padding: const EdgeInsets.symmetric(horizontal: 4),
                           decoration: BoxDecoration(
-                            color: SynkPalette.hotMagenta,
-                            borderRadius: SynkRadius.fullAll,
+                            color: colors.wine,
+                            borderRadius: MeltRadius.fullAll,
                             border: Border.all(
-                              color: colors.background,
+                              color: colors.navigationBackground,
                               width: 1.5,
                             ),
                           ),
                           alignment: Alignment.center,
                           child: Text(
                             '${item.badge}',
-                            style: const TextStyle(
-                              fontFamily: 'Manrope',
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
-                              color: SynkPalette.nightInk,
-                            ),
+                            style: MeltTypography.of(MeltTextVariant.badgeSmall)
+                                .copyWith(color: colors.onWine),
                           ),
                         ),
                       ),
                   ],
-                ),
-                const SizedBox(height: 5),
-                AnimatedContainer(
-                  duration: SynkMotion.progress,
-                  curve: SynkMotion.fastOutSlowIn,
-                  width: selected ? 6 : 0,
-                  height: 6,
-                  decoration: const BoxDecoration(
-                    color: SynkPalette.hotMagenta,
-                    shape: BoxShape.circle,
-                  ),
                 ),
               ],
             ),

@@ -61,27 +61,33 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     return true;
   }
 
-  void _save() {
+  Future<void> _save() async {
     final job = _job.text.trim();
-    ref
-        .read(sessionProvider.notifier)
-        .updateMe(
-          Profile(
-            id: _me.id,
-            name: _me.name,
-            age: _me.age,
-            gender: _me.gender,
-            photos: [
-              for (var i = 0; i < _seeds.length; i++)
-                ProfilePhoto(id: 'me-$i', seed: _seeds[i]),
-            ],
-            bio: _bio.text.trim(),
-            city: _me.city,
-            interests: _interests.toList(),
-            verified: _me.verified,
-            job: job.isEmpty ? null : job,
-          ),
-        );
+    try {
+      await ref
+          .read(sessionProvider.notifier)
+          .updateMe(
+            Profile(
+              id: _me.id,
+              name: _me.name,
+              age: _me.age,
+              gender: _me.gender,
+              photos: [
+                for (var i = 0; i < _seeds.length; i++)
+                  ProfilePhoto(id: 'me-$i', seed: _seeds[i]),
+              ],
+              bio: _bio.text.trim(),
+              city: _me.city,
+              interests: _interests.toList(),
+              verified: _me.verified,
+              job: job.isEmpty ? null : job,
+            ),
+          );
+    } on Object {
+      if (mounted) showOfflineToast(ref);
+      return;
+    }
+    if (!mounted) return;
     ref
         .read(toastControllerProvider)
         .show('Profile saved', variant: ToastVariant.success);
@@ -98,9 +104,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             SubpageHeader(
               title: 'Edit profile',
               onBack: context.pop,
-              trailing: SynkButton(
+              trailing: MeltButton(
                 label: 'Save',
-                size: SynkButtonSize.sm,
+                size: MeltButtonSize.sm,
                 onPressed: _valid && _changed ? _save : null,
               ),
             ),
@@ -129,16 +135,16 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   if (_seeds.length < kMinPhotos)
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
-                      child: SynkText(
+                      child: MeltText(
                         'Keep at least $kMinPhotos photos.',
-                        variant: SynkTextVariant.small,
+                        variant: MeltTextVariant.small,
                         color: context.colors.destructive,
                       ),
                     ),
                   const SizedBox(height: 24),
                   const SectionLabel('About me'),
                   const SizedBox(height: 8),
-                  SynkTextField(
+                  MeltTextField(
                     controller: _bio,
                     hint: 'Write something about you',
                     maxLength: 300,
@@ -149,7 +155,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   const SizedBox(height: 20),
                   const SectionLabel('Job title'),
                   const SizedBox(height: 8),
-                  SynkTextField(
+                  MeltTextField(
                     controller: _job,
                     hint: 'What do you do?',
                     maxLength: 40,
@@ -159,9 +165,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   Row(
                     children: [
                       const Expanded(child: SectionLabel('Interests')),
-                      SynkText(
+                      MeltText(
                         '${_interests.length}/$kMaxInterests',
-                        variant: SynkTextVariant.small,
+                        variant: MeltTextVariant.small,
                       ),
                     ],
                   ),

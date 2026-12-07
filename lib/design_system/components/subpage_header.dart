@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../foundation/hairline.dart';
-import '../icons/synk_icon.dart';
-import '../tokens/synk_theme.dart';
-import '../tokens/synk_typography.dart';
-import 'synk_text.dart';
+import '../icons/melt_icon.dart';
+import '../tokens/melt_theme.dart';
+import '../tokens/melt_typography.dart';
+import 'melt_text.dart';
 
 /// Header of detail / profile screens: a 36dp circular back button (muted fill while pressed),
 /// a 17/600 one-line [title] with an optional 12sp muted one-line [subtitle], then the
@@ -56,17 +56,17 @@ class SubpageHeader extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    SynkText(
+                    MeltText(
                       title,
-                      variant: SynkTextVariant.buttonLarge,
+                      variant: MeltTextVariant.titleMedium,
                       maxLines: 1,
                     ),
                     if (subtitle != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 1),
-                        child: SynkText(
+                        child: MeltText(
                           subtitle!,
-                          variant: SynkTextVariant.caption,
+                          variant: MeltTextVariant.caption,
                           style: const TextStyle(letterSpacing: 0),
                           maxLines: 1,
                         ),
@@ -123,8 +123,8 @@ class _BackButtonState extends State<_BackButton> {
               color: _pressed ? colors.muted : Colors.transparent,
               shape: BoxShape.circle,
             ),
-            child: SynkIcon(
-              SynkIcons.back,
+            child: MeltIcon(
+              MeltIcons.back,
               size: 22,
               color: colors.foreground,
               strokeWidth: 2.25,

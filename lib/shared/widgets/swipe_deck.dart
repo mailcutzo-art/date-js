@@ -124,7 +124,7 @@ class _SwipeDeckState extends State<SwipeDeck>
     final past = _actionFor(_drag, Offset.zero) != null;
     if (past && !_thresholdHapticPlayed) {
       _thresholdHapticPlayed = true;
-      SynkHapticsScope.of(context).play(SynkHaptic.gestureThreshold);
+      MeltHapticsScope.of(context).play(MeltHaptic.gestureThreshold);
     } else if (!past) {
       _thresholdHapticPlayed = false;
     }
@@ -163,7 +163,7 @@ class _SwipeDeckState extends State<SwipeDeck>
         .animateTo(
           1,
           duration: SwipeDeck.flyDuration,
-          curve: SynkMotion.easeOutCubic,
+          curve: MeltMotion.easeOutCubic,
         )
         .whenComplete(() => _finishFly(action));
   }
@@ -175,8 +175,8 @@ class _SwipeDeckState extends State<SwipeDeck>
       _flying = null;
       _drag = Offset.zero;
     });
-    SynkHapticsScope.of(context).play(
-      action == SwipeAction.pass ? SynkHaptic.impactLight : SynkHaptic.success,
+    MeltHapticsScope.of(context).play(
+      action == SwipeAction.pass ? MeltHaptic.impactLight : MeltHaptic.success,
     );
     widget.onSwiped(profile, action);
   }
@@ -290,7 +290,7 @@ class _SwipeDeckState extends State<SwipeDeck>
   Widget _shadowed(Widget child) {
     return DecoratedBox(
       decoration: const BoxDecoration(
-        borderRadius: SynkRadius.xxlAll,
+        borderRadius: MeltRadius.xxlAll,
         boxShadow: [
           BoxShadow(
             color: Color(0x33000000),

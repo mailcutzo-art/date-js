@@ -42,10 +42,10 @@ class PhotosStep extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 14),
-          SynkText(
+          MeltText(
             '${seeds.length} of 6 added'
             '${seeds.length < kMinPhotos ? '  ·  ${kMinPhotos - seeds.length} more needed' : ''}',
-            variant: SynkTextVariant.muted,
+            variant: MeltTextVariant.muted,
           ),
         ],
       ),

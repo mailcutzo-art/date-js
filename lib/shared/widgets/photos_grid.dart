@@ -60,16 +60,16 @@ class _Filled extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         ClipRRect(
-          borderRadius: SynkRadius.lgAll,
+          borderRadius: MeltRadius.lgAll,
           child: PhotoArt(seed: seed),
         ),
         if (main)
           const Positioned(
             left: 8,
             bottom: 8,
-            child: SynkBadge(
+            child: MeltBadge(
               text: 'Main',
-              variant: SynkBadgeVariant.ink,
+              variant: MeltBadgeVariant.ink,
               small: true,
             ),
           ),
@@ -78,7 +78,7 @@ class _Filled extends StatelessWidget {
           top: 4,
           child: Semantics(
             container: true,
-            child: SynkPressable(
+            child: MeltPressable(
               semanticLabel: 'Remove photo',
               onTap: onRemove,
               hitSlop: const EdgeInsets.all(4),
@@ -90,8 +90,8 @@ class _Filled extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
-                child: const SynkIcon(
-                  SynkIcons.close,
+                child: const MeltIcon(
+                  MeltIcons.close,
                   size: 14,
                   color: Colors.white,
                   strokeWidth: 2.2,
@@ -116,21 +116,21 @@ class _Empty extends StatelessWidget {
     final colors = context.colors;
     return Semantics(
       container: true,
-      child: SynkPressable(
+      child: MeltPressable(
         semanticLabel: 'Add photo',
         onTap: onTap,
         child: Container(
           decoration: BoxDecoration(
             color: colors.muted,
-            borderRadius: SynkRadius.lgAll,
+            borderRadius: MeltRadius.lgAll,
             border: Border.all(
               color: highlight ? colors.brandText : colors.border,
               width: highlight ? 2 : 1,
             ),
           ),
           alignment: Alignment.center,
-          child: SynkIcon(
-            SynkIcons.add,
+          child: MeltIcon(
+            MeltIcons.add,
             size: 26,
             color: highlight ? colors.brandText : colors.mutedForeground,
           ),

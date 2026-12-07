@@ -28,9 +28,9 @@ class NotificationsScreen extends ConsumerWidget {
                     title: 'Push notifications',
                     children: [
                       SettingsTile(
-                        icon: SynkIcons.heart,
+                        icon: MeltIcons.heart,
                         title: 'New matches',
-                        trailing: SynkSwitch(
+                        trailing: MeltSwitch(
                           value: s.pushMatches,
                           semanticLabel: 'New matches',
                           onChanged: (v) => settings.update(
@@ -39,9 +39,9 @@ class NotificationsScreen extends ConsumerWidget {
                         ),
                       ),
                       SettingsTile(
-                        icon: SynkIcons.chat,
+                        icon: MeltIcons.chat,
                         title: 'Messages',
-                        trailing: SynkSwitch(
+                        trailing: MeltSwitch(
                           value: s.pushMessages,
                           semanticLabel: 'Messages',
                           onChanged: (v) => settings.update(
@@ -50,9 +50,9 @@ class NotificationsScreen extends ConsumerWidget {
                         ),
                       ),
                       SettingsTile(
-                        icon: SynkIcons.flame,
+                        icon: MeltIcons.flame,
                         title: 'Likes',
-                        trailing: SynkSwitch(
+                        trailing: MeltSwitch(
                           value: s.pushLikes,
                           semanticLabel: 'Likes',
                           onChanged: (v) =>

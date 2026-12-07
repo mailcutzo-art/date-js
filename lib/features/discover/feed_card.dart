@@ -80,12 +80,12 @@ class _FeedCardState extends State<FeedCard>
               resizeDuration: null,
               background: const _SwipeHint(
                 text: 'LIKE',
-                color: SynkPalette.hotMagenta,
+                color: MeltPalette.hotMagenta,
                 alignment: Alignment.centerLeft,
               ),
               secondaryBackground: const _SwipeHint(
                 text: 'NOPE',
-                color: SynkPalette.flameOrange,
+                color: MeltPalette.flameOrange,
                 alignment: Alignment.centerRight,
               ),
               onDismissed: (direction) => widget.onAction(
@@ -162,13 +162,13 @@ class _SwipeHint extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(color: color, borderRadius: SynkRadius.xxlAll),
+      decoration: BoxDecoration(color: color, borderRadius: MeltRadius.xxlAll),
       alignment: alignment,
       padding: const EdgeInsets.symmetric(horizontal: 28),
       child: Text(
         text,
-        style: SynkTypography.of(SynkTextVariant.poster)
-            .copyWith(color: SynkPalette.nightInk),
+        style: MeltTypography.of(MeltTextVariant.poster)
+            .copyWith(color: MeltPalette.nightInk),
       ),
     );
   }

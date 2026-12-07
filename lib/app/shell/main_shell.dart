@@ -27,10 +27,10 @@ class MainShell extends ConsumerWidget {
           initialLocation: i == navigationShell.currentIndex,
         ),
         items: [
-          const NavItem(icon: SynkIcons.discover, label: 'Discover'),
-          const NavItem(icon: SynkIcons.cards, label: 'Matches'),
-          NavItem(icon: SynkIcons.chats, label: 'Chats', badge: unread),
-          const NavItem(icon: SynkIcons.userCircle, label: 'Profile'),
+          const NavItem(icon: MeltIcons.discover, label: 'Discover'),
+          const NavItem(icon: MeltIcons.cards, label: 'Matches'),
+          NavItem(icon: MeltIcons.chats, label: 'Chats', badge: unread),
+          const NavItem(icon: MeltIcons.userCircle, label: 'Profile'),
         ],
       ),
     );

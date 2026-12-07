@@ -22,12 +22,12 @@ class SettingsSection extends StatelessWidget {
           padding: const EdgeInsets.only(left: 4, bottom: 8),
           child: SectionLabel(title),
         ),
-        SynkCard(
+        MeltCard(
           padding: EdgeInsets.zero,
           child: Column(
             children: [
               for (var i = 0; i < children.length; i++) ...[
-                if (i > 0) const SynkSeparator(),
+                if (i > 0) const MeltSeparator(),
                 children[i],
               ],
             ],
@@ -51,7 +51,7 @@ class SettingsTile extends StatelessWidget {
     super.key,
   });
 
-  final SynkIcons icon;
+  final MeltIcons icon;
   final String title;
   final String? subtitle;
   final Widget? trailing;
@@ -62,30 +62,30 @@ class SettingsTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final tint = destructive ? colors.destructive : colors.foreground;
-    return SynkPressable(
+    return MeltPressable(
       onTap: onTap,
       semanticLabel: title,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(
           children: [
-            SynkIcon(icon, size: 20, color: tint),
+            MeltIcon(icon, size: 20, color: tint),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SynkText(title, variant: SynkTextVariant.p, color: tint),
+                  MeltText(title, variant: MeltTextVariant.p, color: tint),
                   if (subtitle != null)
-                    SynkText(subtitle!, variant: SynkTextVariant.muted),
+                    MeltText(subtitle!, variant: MeltTextVariant.muted),
                 ],
               ),
             ),
             if (trailing != null)
               trailing!
             else if (onTap != null)
-              SynkIcon(
-                SynkIcons.forward,
+              MeltIcon(
+                MeltIcons.forward,
                 size: 18,
                 color: colors.mutedForeground,
               ),

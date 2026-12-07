@@ -24,14 +24,14 @@ class SwipeActionBar extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         _RoundAction(
-          icon: SynkIcons.close,
+          icon: MeltIcons.close,
           label: 'Pass',
           size: 58,
           onTap: enabled ? onPass : null,
         ),
         const SizedBox(width: 18),
         _RoundAction(
-          icon: SynkIcons.gem,
+          icon: MeltIcons.gem,
           label: 'Super like',
           size: 50,
           accent: true,
@@ -39,7 +39,7 @@ class SwipeActionBar extends StatelessWidget {
         ),
         const SizedBox(width: 18),
         _RoundAction(
-          icon: SynkIcons.heart,
+          icon: MeltIcons.heart,
           label: 'Like',
           size: 58,
           onTap: enabled ? onLike : null,
@@ -58,7 +58,7 @@ class _RoundAction extends StatefulWidget {
     this.accent = false,
   });
 
-  final SynkIcons icon;
+  final MeltIcons icon;
   final String label;
   final double size;
 
@@ -77,7 +77,7 @@ class _RoundActionState extends State<_RoundAction> {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final enabled = widget.onTap != null;
-    final outline = colors.isDark ? SynkPalette.cream : Colors.white;
+    final outline = colors.isDark ? MeltPalette.cream : Colors.white;
     return Semantics(
       button: true,
       enabled: enabled,
@@ -90,20 +90,20 @@ class _RoundActionState extends State<_RoundAction> {
         onTap: widget.onTap == null
             ? null
             : () {
-                SynkHapticsScope.of(context).play(SynkHaptic.impactLight);
+                MeltHapticsScope.of(context).play(MeltHaptic.impactLight);
                 widget.onTap!();
               },
         child: AnimatedScale(
           scale: _down ? 0.88 : 1,
           duration: const Duration(milliseconds: 90),
-          curve: SynkMotion.easeOutQuad,
+          curve: MeltMotion.easeOutQuad,
           child: Opacity(
             opacity: enabled ? 1 : 0.4,
             child: Container(
               width: widget.size,
               height: widget.size,
               decoration: BoxDecoration(
-                color: SynkPalette.nightInk,
+                color: MeltPalette.nightInk,
                 borderRadius: BorderRadius.circular(widget.size * 0.28),
                 border: Border.all(color: outline, width: 2),
                 boxShadow: const [
@@ -115,10 +115,10 @@ class _RoundActionState extends State<_RoundAction> {
                 ],
               ),
               alignment: Alignment.center,
-              child: SynkIcon(
+              child: MeltIcon(
                 widget.icon,
                 size: widget.size * 0.44,
-                color: widget.accent ? SynkPalette.hotMagenta : Colors.white,
+                color: widget.accent ? MeltPalette.hotMagenta : Colors.white,
                 strokeWidth: 2.2,
               ),
             ),

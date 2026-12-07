@@ -25,12 +25,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(
-      find.text('You must be 18 or older to use date-js.'),
-      findsOneWidget,
-    );
-    final cta = tester.widget<SynkButton>(
-      find.widgetWithText(SynkButton, 'Continue'),
+    expect(find.text('You must be 18 or older to use Melt.'), findsOneWidget);
+    final cta = tester.widget<MeltButton>(
+      find.widgetWithText(MeltButton, 'Continue'),
     );
     expect(cta.onPressed, isNull);
   });
@@ -50,9 +47,9 @@ void main() {
     await tester.pumpAndSettle();
 
     Future<void> tapCta(String label) async {
-      final finder = find.widgetWithText(SynkButton, label);
+      final finder = find.widgetWithText(MeltButton, label);
       expect(
-        tester.widget<SynkButton>(finder).onPressed,
+        tester.widget<MeltButton>(finder).onPressed,
         isNotNull,
         reason: label,
       );
@@ -68,13 +65,13 @@ void main() {
     expect(find.text('About you'), findsOneWidget);
     expect(
       tester
-          .widget<SynkButton>(find.widgetWithText(SynkButton, 'Continue'))
+          .widget<MeltButton>(find.widgetWithText(MeltButton, 'Continue'))
           .onPressed,
       isNull,
     );
     await tester.tap(find.text('Man').first);
     await tester.pump();
-    await tester.tap(find.widgetWithText(SynkChip, 'Woman'));
+    await tester.tap(find.widgetWithText(MeltChip, 'Woman'));
     await tester.pumpAndSettle();
     await tapCta('Continue');
 
@@ -82,7 +79,7 @@ void main() {
     expect(find.text('Add your photos'), findsOneWidget);
     expect(
       tester
-          .widget<SynkButton>(find.widgetWithText(SynkButton, 'Continue'))
+          .widget<MeltButton>(find.widgetWithText(MeltButton, 'Continue'))
           .onPressed,
       isNull,
     );
@@ -105,7 +102,7 @@ void main() {
     // 4. about: three interests
     expect(find.text('What are you into?'), findsOneWidget);
     for (final i in ['Coffee', 'Hiking', 'Books']) {
-      await tester.tap(find.widgetWithText(SynkChip, i));
+      await tester.tap(find.widgetWithText(MeltChip, i));
       await tester.pump();
     }
     expect(find.text('3/6'), findsOneWidget);
@@ -115,7 +112,7 @@ void main() {
     expect(find.text('Where are you?'), findsOneWidget);
     expect(
       tester
-          .widget<SynkButton>(find.widgetWithText(SynkButton, 'Continue'))
+          .widget<MeltButton>(find.widgetWithText(MeltButton, 'Continue'))
           .onPressed,
       isNull,
     );
@@ -132,10 +129,10 @@ void main() {
 
     // 7. done
     expect(find.text('You\'re all set, Sam!'), findsOneWidget);
-    await tester.tap(find.widgetWithText(SynkButton, 'Start discovering'));
+    await tester.tap(find.widgetWithText(MeltButton, 'Start discovering'));
     await tester.pumpAndSettle();
 
-    expect(find.text('date-js'), findsWidgets, reason: 'Discover header');
+    expect(find.text('Melt'), findsWidgets, reason: 'Discover header');
     expect(
       find.byKey(const ValueKey('nav-Discover')),
       findsOneWidget,
@@ -165,7 +162,7 @@ void main() {
     await tester.pumpAndSettle();
     // Jump forward through the filled steps.
     for (var i = 0; i < 5; i++) {
-      await tester.tap(find.widgetWithText(SynkButton, 'Continue'));
+      await tester.tap(find.widgetWithText(MeltButton, 'Continue'));
       await tester.pumpAndSettle();
     }
     expect(find.text('Get verified'), findsOneWidget);
@@ -178,8 +175,8 @@ void main() {
     );
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(SynkButton, 'Continue'), findsOneWidget);
-    await tester.tap(find.widgetWithText(SynkButton, 'Continue'));
+    expect(find.widgetWithText(MeltButton, 'Continue'), findsOneWidget);
+    await tester.tap(find.widgetWithText(MeltButton, 'Continue'));
     await tester.pumpAndSettle();
     expect(
       find.byType(VerifiedBadge),

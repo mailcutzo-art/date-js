@@ -12,7 +12,7 @@ class FramedPhoto extends StatelessWidget {
     this.label,
     this.frame = 5,
     this.radius = 16,
-    this.frameColor = SynkPalette.cream,
+    this.frameColor = MeltPalette.cream,
     super.key,
   }) : assert(
          seed != null || photo != null,
@@ -68,8 +68,8 @@ class FramedPhoto extends StatelessWidget {
                         text,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: SynkTypography.of(SynkTextVariant.badge)
-                            .copyWith(color: SynkPalette.nightInk),
+                        style: MeltTypography.of(MeltTextVariant.badge)
+                            .copyWith(color: MeltPalette.nightInk),
                       ),
                     ),
                   ),

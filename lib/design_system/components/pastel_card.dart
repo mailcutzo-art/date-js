@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../foundation/pressable.dart';
-import '../tokens/synk_colors.dart';
-import '../tokens/synk_radius.dart';
-import '../tokens/synk_theme.dart';
+import '../tokens/melt_colors.dart';
+import '../tokens/melt_radius.dart';
+import '../tokens/melt_theme.dart';
 
 /// Soft pastel surface of the refreshed UI (lavender / ice / blush) with generous padding and
-/// the large 28dp corner radius. Dark mode uses the tinted dark equivalents of [SynkColors].
+/// the large 28dp corner radius. Dark mode uses the tinted dark equivalents of [MeltColors].
 ///
 /// The pastel tones carry no outline (the fill alone separates them from the page); the
-/// [SynkTone.neutral] tone is the plain card colour and therefore keeps the hairline border.
+/// [MeltTone.neutral] tone is the plain card colour and therefore keeps the hairline border.
 ///
 /// [background] is decorative art painted behind [child] and clipped to the card shape.
 /// With [onTap] the card is a pressable button; [semanticLabel] names the card for screen
@@ -17,16 +17,16 @@ import '../tokens/synk_theme.dart';
 class PastelCard extends StatelessWidget {
   const PastelCard({
     super.key,
-    this.tone = SynkTone.lavender,
+    this.tone = MeltTone.lavender,
     required this.child,
     this.padding = const EdgeInsets.all(20),
-    this.radius = SynkRadius.xxl,
+    this.radius = MeltRadius.xxl,
     this.onTap,
     this.background,
     this.semanticLabel,
   });
 
-  final SynkTone tone;
+  final MeltTone tone;
   final Widget child;
   final EdgeInsetsGeometry padding;
   final double radius;
@@ -52,14 +52,14 @@ class PastelCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.toneSurface(tone),
         borderRadius: BorderRadius.circular(radius),
-        border: tone == SynkTone.neutral
+        border: tone == MeltTone.neutral
             ? Border.all(color: colors.border)
             : null,
       ),
       child: content,
     );
     if (onTap != null) {
-      card = SynkPressable(
+      card = MeltPressable(
         onTap: onTap,
         semanticLabel: semanticLabel,
         child: card,

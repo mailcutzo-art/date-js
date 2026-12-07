@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../foundation/hairline.dart';
-import '../tokens/synk_theme.dart';
-import '../tokens/synk_typography.dart';
-import 'synk_spinner.dart';
-import 'synk_text.dart';
+import '../tokens/melt_theme.dart';
+import '../tokens/melt_typography.dart';
+import 'melt_spinner.dart';
+import 'melt_text.dart';
 
 /// Full-width connectivity banner above the chat list: muted fill, hairline bottom border and a
 /// centred 14sp medium [message] ("Offline — messages will send when you reconnect"). While
@@ -45,12 +45,12 @@ class OfflineBanner extends StatelessWidget {
               children: [
                 if (reconnecting)
                   ExcludeSemantics(
-                    child: SynkSpinner(size: 14, color: colors.mutedForeground),
+                    child: MeltSpinner(size: 14, color: colors.mutedForeground),
                   ),
                 Flexible(
-                  child: SynkText(
+                  child: MeltText(
                     message,
-                    variant: SynkTextVariant.small,
+                    variant: MeltTextVariant.small,
                     color: colors.mutedForeground,
                     style: const TextStyle(letterSpacing: 0),
                     maxLines: 2,

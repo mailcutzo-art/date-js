@@ -27,8 +27,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('What\'s your number?'), findsOneWidget);
 
-    SynkButton sendButton() =>
-        tester.widget<SynkButton>(find.widgetWithText(SynkButton, 'Send code'));
+    MeltButton sendButton() =>
+        tester.widget<MeltButton>(find.widgetWithText(MeltButton, 'Send code'));
     expect(sendButton().onPressed, isNull, reason: 'empty number');
     await tester.enterText(find.byType(TextField), '98765');
     await tester.pump();
@@ -37,7 +37,7 @@ void main() {
     await tester.pump();
     expect(sendButton().onPressed, isNotNull);
 
-    await tester.tap(find.widgetWithText(SynkButton, 'Send code'));
+    await tester.tap(find.widgetWithText(MeltButton, 'Send code'));
     await tester.pumpAndSettle();
     expect(find.text('Enter the code'), findsOneWidget);
     expect(
@@ -76,7 +76,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '9876543210');
     await tester.pump();
-    await tester.tap(find.widgetWithText(SynkButton, 'Send code'));
+    await tester.tap(find.widgetWithText(MeltButton, 'Send code'));
     await tester.pumpAndSettle();
     expect(find.text('Resend code in 30s'), findsOneWidget);
     await tester.pump(const Duration(seconds: 31));

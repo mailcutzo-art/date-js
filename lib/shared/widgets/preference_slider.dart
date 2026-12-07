@@ -97,8 +97,8 @@ class _SliderFrame extends StatelessWidget {
       children: [
         Row(
           children: [
-            Expanded(child: SynkText(label, variant: SynkTextVariant.small)),
-            SynkText(valueText, variant: SynkTextVariant.small),
+            Expanded(child: MeltText(label, variant: MeltTextVariant.small)),
+            MeltText(valueText, variant: MeltTextVariant.small),
           ],
         ),
         SliderTheme(

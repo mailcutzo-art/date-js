@@ -47,7 +47,7 @@ class _VerifyStepState extends ConsumerState<VerifyStep>
     ref
         .read(onboardingProvider.notifier)
         .update((d) => d.copyWith(verified: true));
-    SynkHapticsScope.of(context).play(SynkHaptic.success);
+    MeltHapticsScope.of(context).play(MeltHaptic.success);
   }
 
   void _start() {
@@ -79,17 +79,17 @@ class _VerifyStepState extends ConsumerState<VerifyStep>
               painter: _ScanRingPainter(
                 progress: scanning ? _c.value : (done ? 1 : 0),
                 track: colors.border,
-                color: done ? SynkPalette.success : colors.brandText,
+                color: done ? MeltPalette.success : colors.brandText,
                 spinning: scanning,
               ),
               child: Center(
                 child: AnimatedSwitcher(
-                  duration: SynkMotion.progress,
-                  child: SynkIcon(
-                    done ? SynkIcons.checkCircle : SynkIcons.userCircle,
+                  duration: MeltMotion.progress,
+                  child: MeltIcon(
+                    done ? MeltIcons.checkCircle : MeltIcons.userCircle,
                     key: ValueKey(done),
                     size: 84,
-                    color: done ? SynkPalette.success : colors.mutedForeground,
+                    color: done ? MeltPalette.success : colors.mutedForeground,
                     strokeWidth: 1.4,
                   ),
                 ),

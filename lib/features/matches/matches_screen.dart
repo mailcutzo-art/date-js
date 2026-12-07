@@ -43,19 +43,19 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
           children: [
             const Padding(
               padding: EdgeInsets.fromLTRB(20, 12, 20, 12),
-              child: SynkText('Matches', variant: SynkTextVariant.h2),
+              child: MeltText('Matches', variant: MeltTextVariant.h2),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: SynkSegmentedTabs<_MatchesTab>(
+              child: MeltSegmentedTabs<_MatchesTab>(
                 selected: _tab,
                 onChanged: (t) => setState(() => _tab = t),
                 options: [
-                  const SynkTabOption(
+                  const MeltTabOption(
                     value: _MatchesTab.matches,
                     label: 'Matches',
                   ),
-                  SynkTabOption(
+                  MeltTabOption(
                     value: _MatchesTab.likes,
                     label: likeCount > 0
                         ? 'Likes you ($likeCount)'
@@ -91,7 +91,7 @@ class _MatchesGrid extends StatelessWidget {
     if (loading && items.isEmpty) return const _GridSkeleton();
     if (items.isEmpty) {
       return EmptyState(
-        icon: SynkIcons.heart,
+        icon: MeltIcons.heart,
         title: 'No matches yet',
         body: 'Keep swiping. When someone likes you back, they show up here.',
         actionLabel: 'Go to Discover',
@@ -122,7 +122,7 @@ class _LikesGrid extends ConsumerWidget {
     return likes.when(
       loading: () => const _GridSkeleton(),
       error: (_, _) => InlineState(
-        icon: SynkIcons.alert,
+        icon: MeltIcons.alert,
         title: 'Could not load likes',
         actionLabel: 'Try again',
         onAction: () => ref.invalidate(likesYouProvider),
@@ -130,7 +130,7 @@ class _LikesGrid extends ConsumerWidget {
       data: (profiles) {
         if (profiles.isEmpty) {
           return const EmptyState(
-            icon: SynkIcons.heart,
+            icon: MeltIcons.heart,
             title: 'No likes yet',
             body: 'People who like you will show up here.',
           );
@@ -156,7 +156,7 @@ class _LikesGrid extends ConsumerWidget {
             if (!premium)
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                child: SynkCard(
+                child: MeltCard(
                   padding: const EdgeInsets.all(14),
                   onTap: () => context.push(AppRoutes.premium),
                   child: Row(
@@ -164,9 +164,9 @@ class _LikesGrid extends ConsumerWidget {
                       const CrownDoodle(size: 28, angle: -0.1),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: SynkText(
+                        child: MeltText(
                           '${profiles.length} people like you. Unlock them with Premium.',
-                          variant: SynkTextVariant.small,
+                          variant: MeltTextVariant.small,
                         ),
                       ),
                     ],
@@ -206,7 +206,7 @@ class _GridSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     return _TileGrid(
       children: [
-        for (var i = 0; i < 4; i++) const Skeleton(radius: SynkRadius.xl),
+        for (var i = 0; i < 4; i++) const Skeleton(radius: MeltRadius.xl),
       ],
     );
   }
@@ -237,7 +237,7 @@ class _ProfileTile extends StatelessWidget {
         ),
       );
     }
-    return SynkPressable(
+    return MeltPressable(
       onTap: onTap,
       semanticLabel: blurred
           ? 'Locked profile, Premium'
@@ -254,13 +254,13 @@ class _ProfileTile extends StatelessWidget {
           ),
           if (blurred)
             const Center(
-              child: SynkIcon(SynkIcons.lock, size: 28, color: Colors.white),
+              child: MeltIcon(MeltIcons.lock, size: 28, color: Colors.white),
             ),
           if (badge != null) ...[
             Positioned(
               left: 12,
               top: 12,
-              child: SynkBadge(text: badge!, small: true),
+              child: MeltBadge(text: badge!, small: true),
             ),
             const Positioned(
               right: -6,

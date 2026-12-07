@@ -1,21 +1,47 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/config/env_config.dart';
+import '../../data/api/api_client.dart';
+import '../../data/api/api_repositories.dart';
+import '../../data/api/token_store.dart';
 import '../../data/mock/mock_repositories.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../domain/repositories/chat_repository.dart';
 import '../../domain/repositories/discovery_repository.dart';
+import '../../domain/repositories/profile_repository.dart';
 import 'clock_provider.dart';
 
-/// The demo build wires in-memory repositories. Override these three providers with real
-/// implementations (in `bootstrap`) when a backend exists; nothing else changes.
+/// `--dart-define=API_BASE_URL=http://host:8080/v1` switches every repository to the Melt API
+/// (`api/openapi.yaml`); without it the app runs on in-memory demo data.
+bool get useApi => EnvConfig.current.apiBaseUrl.isNotEmpty;
+
+final apiClientProvider = Provider<ApiClient>(
+  (ref) => ApiClient(
+    baseUrl: Uri.parse(EnvConfig.current.apiBaseUrl),
+    tokens: SecureTokenStore(),
+  ),
+);
+
 final authRepositoryProvider = Provider<AuthRepository>(
-  (ref) => MockAuthRepository(),
+  (ref) => useApi
+      ? ApiAuthRepository(ref.watch(apiClientProvider))
+      : MockAuthRepository(),
+);
+
+final profileRepositoryProvider = Provider<ProfileRepository>(
+  (ref) => useApi
+      ? ApiProfileRepository(ref.watch(apiClientProvider))
+      : MockProfileRepository(),
 );
 
 final discoveryRepositoryProvider = Provider<DiscoveryRepository>(
-  (ref) => MockDiscoveryRepository(),
+  (ref) => useApi
+      ? ApiDiscoveryRepository(ref.watch(apiClientProvider))
+      : MockDiscoveryRepository(),
 );
 
 final chatRepositoryProvider = Provider<ChatRepository>(
-  (ref) => MockChatRepository(clock: ref.watch(clockProvider)),
+  (ref) => useApi
+      ? ApiChatRepository(ref.watch(apiClientProvider))
+      : MockChatRepository(clock: ref.watch(clockProvider)),
 );
