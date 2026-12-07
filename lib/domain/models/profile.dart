@@ -1,4 +1,5 @@
 import 'gender.dart';
+import 'looking_for.dart';
 
 /// One photo of a profile. The demo build has no image backend, so a photo is a [seed] that the
 /// UI turns into generated artwork (see `PhotoArt`); a real build swaps this for a URL.
@@ -16,7 +17,8 @@ class ProfilePhoto {
   int get hashCode => Object.hash(id, seed);
 }
 
-/// A person shown in discovery, in matches or in chat.
+/// A person shown in discovery, in matches or in chat. Desires are never part of it (see
+/// `Desires`), so they cannot travel with discovery cards.
 class Profile {
   const Profile({
     required this.id,
@@ -31,11 +33,18 @@ class Profile {
     this.verified = false,
     this.likesYou = false,
     this.job,
+    this.pronouns,
+    this.showGender = true,
+    this.genderDetail,
+    this.lookingFor,
+    this.heightCm,
   });
 
   final String id;
   final String name;
   final int age;
+
+  /// Matched on in discovery.
   final Gender gender;
   final List<ProfilePhoto> photos;
   final String bio;
@@ -48,6 +57,21 @@ class Profile {
   final bool likesYou;
   final String? job;
 
+  /// Free text such as "she/her"; shown only when [showGender] is on.
+  final String? pronouns;
+
+  /// Whether the gender (and pronouns) appear on the profile.
+  final bool showGender;
+
+  /// A more specific identity picked from "More options" ("Genderfluid"); null for the three
+  /// main choices.
+  final String? genderDetail;
+  final LookingFor? lookingFor;
+  final int? heightCm;
+
+  /// What the profile shows as gender: the specific identity, else the main one.
+  String get genderLabel => genderDetail ?? gender.label;
+
   Profile copyWith({
     String? name,
     int? age,
@@ -59,6 +83,11 @@ class Profile {
     List<String>? interests,
     bool? verified,
     String? job,
+    String? pronouns,
+    bool? showGender,
+    String? genderDetail,
+    LookingFor? lookingFor,
+    int? heightCm,
   }) {
     return Profile(
       id: id,
@@ -73,6 +102,11 @@ class Profile {
       verified: verified ?? this.verified,
       likesYou: likesYou,
       job: job ?? this.job,
+      pronouns: pronouns ?? this.pronouns,
+      showGender: showGender ?? this.showGender,
+      genderDetail: genderDetail ?? this.genderDetail,
+      lookingFor: lookingFor ?? this.lookingFor,
+      heightCm: heightCm ?? this.heightCm,
     );
   }
 }

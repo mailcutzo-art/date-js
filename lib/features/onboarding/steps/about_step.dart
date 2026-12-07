@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers/onboarding_providers.dart';
 import '../../../design_system/design_system.dart';
-import '../../../shared/brand_colors.dart';
-import '../../../domain/models/interest.dart';
-import '../../../shared/widgets/interest_chips.dart';
 import '../setup_step_scaffold.dart';
 
-const int kMinInterests = 3;
+const int kMinHeightCm = 120;
+const int kMaxHeightCm = 230;
 
-/// Step 4: a short bio and 3 to 6 interests.
+/// Step 10: a bio (up to 300 characters, with a live counter), plus optional job and height.
 class AboutStep extends ConsumerStatefulWidget {
   const AboutStep({required this.onNext, super.key});
 
@@ -21,65 +20,105 @@ class AboutStep extends ConsumerStatefulWidget {
 }
 
 class _AboutStepState extends ConsumerState<AboutStep> {
-  late final TextEditingController _bio = TextEditingController(
-    text: ref.read(onboardingProvider).bio,
+  late final OnboardingDraft _initial = ref.read(onboardingProvider);
+  late final _bio = TextEditingController(text: _initial.bio);
+  late final _job = TextEditingController(text: _initial.job);
+  late final _height = TextEditingController(
+    text: _initial.heightCm?.toString() ?? '',
   );
 
   @override
   void dispose() {
     _bio.dispose();
+    _job.dispose();
+    _height.dispose();
     super.dispose();
+  }
+
+  OnboardingController get _notifier => ref.read(onboardingProvider.notifier);
+
+  /// Null for an empty field, the value for a valid one; throws nothing.
+  static int? _parseHeight(String text) {
+    final v = int.tryParse(text.trim());
+    if (v == null || v < kMinHeightCm || v > kMaxHeightCm) return null;
+    return v;
   }
 
   @override
   Widget build(BuildContext context) {
     final draft = ref.watch(onboardingProvider);
-    final notifier = ref.read(onboardingProvider.notifier);
-    final full = draft.interests.length >= kMaxInterests;
+    final colors = context.colors;
+    final length = draft.bio.characters.length;
+    final heightText = _height.text.trim();
+    final heightInvalid =
+        heightText.isNotEmpty && _parseHeight(heightText) == null;
     return SetupStepScaffold(
-      title: 'What are you into?',
-      subtitle:
-          'A line about you, then pick $kMinInterests to $kMaxInterests interests.',
-      ctaEnabled: draft.interests.length >= kMinInterests,
+      title: 'Tell people about you',
+      subtitle: 'A few lines in your own words. Job and height are optional.',
+      ctaEnabled: draft.bio.trim().isNotEmpty && !heightInvalid,
       onCta: widget.onNext,
-      secondaryLabel: null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SectionLabel('Bio'),
-          const SizedBox(height: 8),
+          const SizedBox(height: MeltSpace.sm),
           MeltTextField(
             controller: _bio,
             hint: 'Something that makes people want to say hi',
-            maxLength: 300,
-            maxLines: 4,
+            semanticLabel: 'Bio',
+            maxLength: kMaxBioLength,
+            maxLines: 5,
             minLines: 3,
             textCapitalization: TextCapitalization.sentences,
-            onChanged: (v) => notifier.update((d) => d.copyWith(bio: v)),
+            onChanged: (v) => _notifier.update((d) => d.copyWith(bio: v)),
           ),
-          const SizedBox(height: 20),
-          Row(
-            children: [
-              const Expanded(child: SectionLabel('Interests')),
-              MeltText(
-                '${draft.interests.length}/$kMaxInterests',
-                variant: MeltTextVariant.small,
-                color: full ? context.colors.brandText : null,
-              ),
+          const SizedBox(height: MeltSpace.s6),
+          Align(
+            alignment: Alignment.centerRight,
+            child: MeltText(
+              '$length/$kMaxBioLength',
+              variant: MeltTextVariant.small,
+              color: length >= kMaxBioLength
+                  ? colors.warningText
+                  : colors.textSecondary,
+              semanticsLabel: '$length of $kMaxBioLength characters',
+            ),
+          ),
+          const SizedBox(height: MeltSpace.lg),
+          const SectionLabel('Job (optional)'),
+          const SizedBox(height: MeltSpace.sm),
+          MeltTextField(
+            controller: _job,
+            hint: 'What you do',
+            semanticLabel: 'Job',
+            maxLength: 40,
+            textCapitalization: TextCapitalization.sentences,
+            onChanged: (v) => _notifier.update((d) => d.copyWith(job: v)),
+          ),
+          const SizedBox(height: MeltSpace.xl),
+          const SectionLabel('Height (optional)'),
+          const SizedBox(height: MeltSpace.sm),
+          MeltTextField(
+            controller: _height,
+            hint: 'Height in cm',
+            semanticLabel: 'Height in centimetres',
+            keyboardType: TextInputType.number,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(3),
             ],
-          ),
-          const SizedBox(height: 10),
-          InterestChips(
-            interests: kAllInterests,
-            selected: draft.interests,
-            onToggle: (interest) => notifier.update((d) {
-              final next = {...d.interests};
-              if (!next.remove(interest)) {
-                if (next.length >= kMaxInterests) return d;
-                next.add(interest);
-              }
-              return d.copyWith(interests: next);
-            }),
+            errorText: heightInvalid
+                ? 'Enter a height between $kMinHeightCm and $kMaxHeightCm cm.'
+                : null,
+            onChanged: (v) {
+              final cm = _parseHeight(v);
+              _notifier.update(
+                (d) => cm == null
+                    ? d.copyWith(clearHeight: true)
+                    : d.copyWith(heightCm: cm),
+              );
+              setState(() {});
+            },
           ),
         ],
       ),

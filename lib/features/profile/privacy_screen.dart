@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/providers/desires_providers.dart';
 import '../../app/providers/session_providers.dart';
+import '../../app/router/app_routes.dart';
 import '../../app/providers/settings_providers.dart';
 import '../../design_system/design_system.dart';
 import '../../shared/widgets/settings_tile.dart';
@@ -17,6 +19,7 @@ class PrivacyScreen extends ConsumerWidget {
     final s = ref.watch(settingsProvider);
     final premium = ref.watch(sessionProvider.select((p) => p.premium));
     final settings = ref.read(settingsProvider.notifier);
+    final desires = ref.watch(myDesiresProvider).value;
     return Scaffold(
       backgroundColor: context.colors.background,
       body: SafeArea(
@@ -86,7 +89,21 @@ class PrivacyScreen extends ConsumerWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: MeltSpace.xl2),
+                  SettingsSection(
+                    title: 'Sensitive',
+                    children: [
+                      SettingsTile(
+                        icon: MeltIcons.lock,
+                        title: 'Desires',
+                        subtitle: desires == null || desires.isEmpty
+                            ? 'None added. Hidden from everyone.'
+                            : '${desires.tags.length} added · ${desires.visibility.label}',
+                        onTap: () => context.push(AppRoutes.desires),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: MeltSpace.xl2),
                   const SectionLabel('Stay safe'),
                   const SizedBox(height: 8),
                   const PastelCard(

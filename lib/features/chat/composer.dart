@@ -12,8 +12,14 @@ class Composer extends StatefulWidget {
     required this.onSendPhoto,
     required this.onSendVoice,
     this.controller,
+    this.autofocus = false,
+    this.semanticLabel = 'Message',
     super.key,
   });
+
+  /// Focuses the field when the chat opens (right after a match).
+  final bool autofocus;
+  final String semanticLabel;
 
   final ValueChanged<String> onSendText;
   final VoidCallback onSendPhoto;
@@ -107,6 +113,8 @@ class _ComposerState extends State<Composer> {
           child: MeltTextField(
             controller: _text,
             hint: 'Message',
+            semanticLabel: widget.semanticLabel,
+            autofocus: widget.autofocus,
             minLines: 1,
             maxLines: 4,
             textCapitalization: TextCapitalization.sentences,
@@ -187,8 +195,8 @@ class _RecDotState extends State<_RecDot> with SingleTickerProviderStateMixin {
       child: Container(
         width: 10,
         height: 10,
-        decoration: const BoxDecoration(
-          color: MeltPalette.youtubeRed,
+        decoration: BoxDecoration(
+          color: context.colors.error,
           shape: BoxShape.circle,
         ),
       ),

@@ -1,4 +1,5 @@
-enum MessageKind { text, image, voice }
+/// [desiresShared] is a system line: its sender shared some desires (see `Desires`).
+enum MessageKind { text, image, voice, desiresShared }
 
 enum MessageStatus { sending, sent, read }
 

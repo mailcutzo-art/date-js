@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../design_system/design_system.dart';
 import '../../domain/models/message.dart';
-import '../brand_colors.dart';
 import 'photo_art.dart';
 
-/// One chat message: text, image or voice note, with a delivery tick on your own messages.
+/// One chat message: text, image or voice note, with a status tick on your own messages
+/// (sending, sent, read). Bubbles are plain rounded rectangles: mine in Royal Purple, theirs on
+/// the elevated surface. A [MessageKind.desiresShared] line is drawn by the chat as a system
+/// line; here it falls back to its text.
 class MessageBubble extends StatelessWidget {
   const MessageBubble({
     required this.message,
@@ -20,11 +22,8 @@ class MessageBubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final fromMe = message.fromMe;
-    // Your messages are ink (black, cream on dark); theirs are cream (a soft fill on dark).
-    final background = fromMe ? colors.ink : colors.creamSurface;
-    final foreground = fromMe
-        ? colors.inkForeground
-        : (colors.isDark ? colors.foreground : MeltPalette.nightInk);
+    final background = fromMe ? colors.primary : colors.surfaceElevated;
+    final foreground = fromMe ? colors.primaryForeground : colors.foreground;
     final radius = BorderRadius.only(
       topLeft: const Radius.circular(16),
       topRight: const Radius.circular(16),
@@ -33,8 +32,11 @@ class MessageBubble extends StatelessWidget {
     );
 
     final Widget content = switch (message.kind) {
-      MessageKind.text => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      MessageKind.text || MessageKind.desiresShared => Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: MeltSpace.s14,
+          vertical: MeltSpace.s10,
+        ),
         child: MeltText(
           message.text,
           color: foreground,
@@ -66,7 +68,7 @@ class MessageBubble extends StatelessWidget {
           children: [
             Semantics(
               label: switch (message.kind) {
-                MessageKind.text => null,
+                MessageKind.text || MessageKind.desiresShared => null,
                 MessageKind.image => 'Photo',
                 MessageKind.voice => 'Voice message, ${message.voiceSeconds}s',
               },
@@ -130,10 +132,10 @@ class _Tick extends StatelessWidget {
           status == MessageStatus.sent || status == MessageStatus.sending
               ? MeltIcons.check
               : MeltIcons.checkDouble,
-          size: 14,
+          size: MeltIconSize.sm,
           color: status == MessageStatus.read
-              ? colors.brandText
-              : colors.mutedForeground,
+              ? colors.primaryText
+              : colors.textSecondary,
         ),
       ),
     );

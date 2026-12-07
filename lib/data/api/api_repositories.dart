@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:math';
 
 import '../../domain/models/conversation.dart';
+import '../../domain/models/desires.dart';
 import '../../domain/models/message.dart';
 import '../../domain/models/preferences.dart';
 import '../../domain/models/profile.dart';
@@ -11,6 +12,7 @@ import '../../domain/models/report_reason.dart';
 import '../../domain/models/swipe.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../domain/repositories/chat_repository.dart';
+import '../../domain/repositories/desires_repository.dart';
 import '../../domain/repositories/discovery_repository.dart';
 import '../../domain/repositories/profile_repository.dart';
 import 'api_client.dart';
@@ -220,6 +222,22 @@ class ApiChatRepository implements ChatRepository {
   Future<void> markRead(String conversationId) =>
       _api.post('${_path(conversationId)}/read');
 
+  /// The socket [events] holds open, used to send client frames.
+  WebSocket? _socket;
+
+  @override
+  void sendTyping(String conversationId, {required bool typing}) {
+    final ws = _socket;
+    if (ws == null || ws.readyState != WebSocket.open) return;
+    ws.add(
+      jsonEncode({
+        'type': 'typing',
+        'conversationId': conversationId,
+        'typing': typing,
+      }),
+    );
+  }
+
   @override
   Future<void> report(String profileId, ReportReason reason) => _api.post(
     '/reports',
@@ -256,6 +274,7 @@ class ApiChatRepository implements ChatRepository {
             },
           );
           if (closed) return unawaited(ws.close());
+          _socket = ws;
           if (connectedBefore) out.add(const Reconnected());
           connectedBefore = true;
           delay = const Duration(seconds: 1);
@@ -294,6 +313,7 @@ class ApiChatRepository implements ChatRepository {
       onListen: () => unawaited(connect()),
       onCancel: () {
         closed = true;
+        _socket = null;
         return socket?.close();
       },
     );
@@ -315,5 +335,51 @@ class ApiChatRepository implements ChatRepository {
       'conversation.removed' => ConversationRemoved(id),
       _ => null, // events this app version does not know
     };
+  }
+}
+
+class ApiDesiresRepository implements DesiresRepository {
+  ApiDesiresRepository(this._api);
+
+  final ApiClient _api;
+
+  String _path(String conversationId) =>
+      '/conversations/${Uri.encodeComponent(conversationId)}';
+
+  Future<String> _myId() async => (await _api.session())?.userId ?? '';
+
+  @override
+  Future<Desires> fetchMine() async =>
+      desiresFromJson(await _api.get('/me/desires') as Json);
+
+  @override
+  Future<Desires> saveMine(Desires desires) async => desiresFromJson(
+    await _api.put('/me/desires', desiresToJson(desires)) as Json,
+  );
+
+  @override
+  Future<void> deleteMine() => _api.delete('/me/desires');
+
+  @override
+  Future<SharedDesires> forConversation(String conversationId) async {
+    final json = await _api.get(_path(conversationId)) as Json;
+    return sharedDesiresFromJson(json['desires'] as Json?);
+  }
+
+  @override
+  Future<ShareOutcome> share(
+    String conversationId,
+    Set<String> groupIds,
+  ) async {
+    final json = await _api.put('${_path(conversationId)}/desires', {
+      'groups': [...groupIds],
+    }) as Json;
+    final message = json['message'] as Json?;
+    return ShareOutcome(
+      desires: sharedDesiresFromJson(json['desires'] as Json?),
+      message: message == null
+          ? null
+          : messageFromJson(message, myId: await _myId()),
+    );
   }
 }

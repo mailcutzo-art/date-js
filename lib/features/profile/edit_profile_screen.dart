@@ -2,19 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/providers/onboarding_providers.dart'
+    show kMinPhotos, kMaxPhotos, kMaxBioLength;
 import '../../app/providers/session_providers.dart';
 import '../../app/shell/root_shell.dart';
 import '../../design_system/design_system.dart';
 import '../../domain/models/interest.dart';
+import '../../domain/models/looking_for.dart';
 import '../../domain/models/profile.dart';
 import '../../shared/widgets/interest_chips.dart';
 import '../../shared/widgets/photos_grid.dart';
-import '../onboarding/steps/about_step.dart' show kMinInterests;
+import '../onboarding/steps/about_step.dart' show kMinHeightCm, kMaxHeightCm;
 import '../onboarding/steps/photo_source_sheet.dart';
-import '../onboarding/steps/photos_step.dart' show kMinPhotos;
 
-/// Edit photos, bio, job and interests. Save is disabled until the rules of setup hold again
-/// (2+ photos, 3+ interests) and something changed.
+/// Edit photos (drag to reorder), bio, job, height, pronouns, "Looking for" and interests.
+/// Save is disabled until the rules of setup hold again (2+ photos, 3–10 interests, a valid
+/// height) and something changed.
 class EditProfileScreen extends ConsumerStatefulWidget {
   const EditProfileScreen({super.key});
 
@@ -28,27 +31,50 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   late Set<String> _interests = {..._me.interests};
   late final _bio = TextEditingController(text: _me.bio);
   late final _job = TextEditingController(text: _me.job ?? '');
+  late final _height = TextEditingController(
+    text: _me.heightCm?.toString() ?? '',
+  );
+  late final _pronouns = TextEditingController(text: _me.pronouns ?? '');
+  late LookingFor? _lookingFor = _me.lookingFor;
+  late bool _showGender = _me.showGender;
 
   @override
   void initState() {
     super.initState();
-    _bio.addListener(() => setState(() {}));
-    _job.addListener(() => setState(() {}));
+    for (final c in [_bio, _job, _height, _pronouns]) {
+      c.addListener(() => setState(() {}));
+    }
   }
 
   @override
   void dispose() {
     _bio.dispose();
     _job.dispose();
+    _height.dispose();
+    _pronouns.dispose();
     super.dispose();
   }
 
+  int? get _heightCm => int.tryParse(_height.text.trim());
+
+  bool get _heightValid {
+    if (_height.text.trim().isEmpty) return true;
+    final h = _heightCm;
+    return h != null && h >= kMinHeightCm && h <= kMaxHeightCm;
+  }
+
   bool get _valid =>
-      _seeds.length >= kMinPhotos && _interests.length >= kMinInterests;
+      _seeds.length >= kMinPhotos &&
+      _interests.length >= kMinInterests &&
+      _heightValid;
 
   bool get _changed =>
       _bio.text.trim() != _me.bio ||
       _job.text.trim() != (_me.job ?? '') ||
+      _pronouns.text.trim() != (_me.pronouns ?? '') ||
+      (_height.text.trim().isEmpty ? null : _heightCm) != _me.heightCm ||
+      _lookingFor != _me.lookingFor ||
+      _showGender != _me.showGender ||
       _seeds.length != _me.photos.length ||
       !_sameSeeds() ||
       _interests.length != _me.interests.length ||
@@ -63,6 +89,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
   Future<void> _save() async {
     final job = _job.text.trim();
+    final pronouns = _pronouns.text.trim();
     try {
       await ref
           .read(sessionProvider.notifier)
@@ -81,6 +108,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               interests: _interests.toList(),
               verified: _me.verified,
               job: job.isEmpty ? null : job,
+              pronouns: pronouns.isEmpty ? null : pronouns,
+              showGender: _showGender,
+              genderDetail: _me.genderDetail,
+              lookingFor: _lookingFor,
+              heightCm: _height.text.trim().isEmpty ? null : _heightCm,
             ),
           );
     } on Object {
@@ -114,12 +146,20 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               child: ListView(
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+                padding: const EdgeInsets.fromLTRB(
+                  MeltSpace.xl,
+                  MeltSpace.lg,
+                  MeltSpace.xl,
+                  MeltSpace.xl3,
+                ),
                 children: [
                   const SectionLabel('Photos'),
                   const SizedBox(height: 10),
                   PhotosGrid(
                     seeds: _seeds,
+                    maxPhotos: kMaxPhotos,
+                    onReorder: (from, to) =>
+                        setState(() => _seeds = reorderSeeds(_seeds, from, to)),
                     onAdd: () async {
                       final seed = await showPhotoSourceSheet(
                         context,
@@ -138,7 +178,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                       child: MeltText(
                         'Keep at least $kMinPhotos photos.',
                         variant: MeltTextVariant.small,
-                        color: context.colors.destructive,
+                        color: context.colors.errorText,
                       ),
                     ),
                   const SizedBox(height: 24),
@@ -147,7 +187,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   MeltTextField(
                     controller: _bio,
                     hint: 'Write something about you',
-                    maxLength: 300,
+                    maxLength: kMaxBioLength,
                     maxLines: 5,
                     minLines: 3,
                     textCapitalization: TextCapitalization.sentences,
@@ -161,7 +201,60 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     maxLength: 40,
                     textCapitalization: TextCapitalization.words,
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: MeltSpace.xl),
+                  const SectionLabel('Height in cm'),
+                  const SizedBox(height: MeltSpace.sm),
+                  MeltTextField(
+                    controller: _height,
+                    hint: 'Optional',
+                    semanticLabel: 'Height in centimetres',
+                    keyboardType: TextInputType.number,
+                    errorText: _heightValid
+                        ? null
+                        : 'Between $kMinHeightCm and $kMaxHeightCm cm.',
+                  ),
+                  const SizedBox(height: MeltSpace.xl),
+                  const SectionLabel('Pronouns'),
+                  const SizedBox(height: MeltSpace.sm),
+                  MeltTextField(
+                    controller: _pronouns,
+                    hint: 'Optional, e.g. she/her',
+                    semanticLabel: 'Pronouns',
+                    maxLength: 20,
+                    autocorrect: false,
+                  ),
+                  const SizedBox(height: MeltSpace.md),
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: MeltText(
+                          'Show my gender on my profile',
+                          variant: MeltTextVariant.p,
+                        ),
+                      ),
+                      MeltSwitch(
+                        value: _showGender,
+                        semanticLabel: 'Show my gender on my profile',
+                        onChanged: (v) => setState(() => _showGender = v),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: MeltSpace.xl2),
+                  const SectionLabel('Looking for'),
+                  const SizedBox(height: MeltSpace.s10),
+                  Wrap(
+                    spacing: MeltSpace.sm,
+                    runSpacing: MeltSpace.sm,
+                    children: [
+                      for (final l in LookingFor.values)
+                        MeltChip(
+                          label: l.label,
+                          selected: _lookingFor == l,
+                          onTap: () => setState(() => _lookingFor = l),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: MeltSpace.xl2),
                   Row(
                     children: [
                       const Expanded(child: SectionLabel('Interests')),
@@ -172,9 +265,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     ],
                   ),
                   const SizedBox(height: 10),
-                  InterestChips(
-                    interests: kAllInterests,
+                  GroupedChipPicker(
+                    groups: [
+                      for (final g in kInterestGroups)
+                        (name: g.name, options: g.interests),
+                    ],
                     selected: _interests,
+                    max: kMaxInterests,
                     onToggle: (i) => setState(() {
                       final next = {..._interests};
                       if (!next.remove(i) && next.length < kMaxInterests) {

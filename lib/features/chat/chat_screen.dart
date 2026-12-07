@@ -3,43 +3,62 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/providers/chat_providers.dart';
+import '../../app/providers/clock_provider.dart';
+import '../../app/providers/desires_providers.dart';
+import '../../app/providers/session_providers.dart';
 import '../../app/router/app_routes.dart';
 import '../../app/shell/root_shell.dart';
+import '../../core/utils/chat_time.dart';
+import '../../core/utils/typing_throttle.dart';
 import '../../design_system/design_system.dart';
 import '../../domain/models/conversation.dart';
+import '../../domain/models/message.dart';
+import '../../shared/widgets/match_overlay.dart';
 import '../../shared/widgets/message_bubble.dart';
 import '../../shared/widgets/profile_avatar.dart';
 import '../../shared/widgets/typing_indicator.dart';
 import '../../shared/widgets/verified_badge.dart';
 import 'composer.dart';
+import 'desires_sheets.dart';
 import 'safety_actions.dart';
 
-const List<String> _openers = [
-  'What\'s the best thing you ate this week?',
-  'Coffee person or chai person?',
-  'What would your perfect Sunday look like?',
-];
-
-/// One conversation: header with safety menu, the message list (newest at the bottom) and the
-/// composer. A fresh match shows suggested openers.
+/// One conversation: header with the ⋯ menu (View profile, Share desires, Unmatch, Report,
+/// Block), the messages split by day separators (newest at the bottom) and the composer. A
+/// fresh match shows suggested openers. The user's own typing goes out as `typing` frames, at
+/// most one every 3 s.
 class ChatScreen extends ConsumerStatefulWidget {
-  const ChatScreen({required this.conversationId, super.key});
+  const ChatScreen({
+    required this.conversationId,
+    this.focusComposer = false,
+    this.initialDraft,
+    super.key,
+  });
 
   final String conversationId;
+
+  /// Opened from the match overlay: the composer starts focused.
+  final bool focusComposer;
+
+  /// A suggested opener to put in the composer (not sent).
+  final String? initialDraft;
 
   @override
   ConsumerState<ChatScreen> createState() => _ChatScreenState();
 }
 
 class _ChatScreenState extends ConsumerState<ChatScreen> {
-  final _draft = TextEditingController();
+  late final _draft = TextEditingController(text: widget.initialDraft);
   late final ConversationsController _chats = ref.read(
     conversationsProvider.notifier,
+  );
+  late final _typing = TypingThrottle(
+    send: (typing) => _chats.sendTyping(widget.conversationId, typing: typing),
   );
 
   @override
   void initState() {
     super.initState();
+    _draft.addListener(_onDraftChanged);
     // Not during build: marking read changes provider state.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _chats.setOpen(widget.conversationId);
@@ -48,13 +67,25 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   @override
   void dispose() {
+    _typing.dispose();
     _chats.setOpen(null);
     _draft.dispose();
     super.dispose();
   }
 
+  String _lastDraft = '';
+
+  /// Typed text (not a prefilled opener) tells the other person "typing…".
+  void _onDraftChanged() {
+    final text = _draft.text;
+    if (text == _lastDraft) return; // selection or focus change only
+    _lastDraft = text;
+    _typing.update(typing: text.trim().isNotEmpty);
+  }
+
   /// Sends; on failure says so and, for text, puts it back in the composer.
   Future<void> _guard(Future<void> send, {String? text}) async {
+    _typing.update(typing: false);
     try {
       await send;
     } on Object {
@@ -71,33 +102,40 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SheetHeader(children: [SheetTitle(c.other.name)]),
-          const SizedBox(height: 8),
+          const SizedBox(height: MeltSpace.sm),
           MeltButton(
             label: 'View profile',
             variant: MeltButtonVariant.secondary,
             leadingIcon: MeltIcons.user,
             onPressed: () => Navigator.of(sheet).pop('profile'),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: MeltSpace.sm),
+          MeltButton(
+            label: 'Share desires',
+            variant: MeltButtonVariant.secondary,
+            leadingIcon: MeltIcons.lock,
+            onPressed: () => Navigator.of(sheet).pop('desires'),
+          ),
+          const SizedBox(height: MeltSpace.sm),
+          MeltButton(
+            label: 'Unmatch',
+            variant: MeltButtonVariant.secondary,
+            leadingIcon: MeltIcons.userMinus,
+            onPressed: () => Navigator.of(sheet).pop('unmatch'),
+          ),
+          const SizedBox(height: MeltSpace.sm),
           MeltButton(
             label: 'Report',
             variant: MeltButtonVariant.secondary,
             leadingIcon: MeltIcons.alert,
             onPressed: () => Navigator.of(sheet).pop('report'),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: MeltSpace.sm),
           MeltButton(
             label: 'Block',
             variant: MeltButtonVariant.secondary,
             leadingIcon: MeltIcons.blocked,
             onPressed: () => Navigator.of(sheet).pop('block'),
-          ),
-          const SizedBox(height: 8),
-          MeltButton(
-            label: 'Unmatch',
-            variant: MeltButtonVariant.destructive,
-            leadingIcon: MeltIcons.userMinus,
-            onPressed: () => Navigator.of(sheet).pop('unmatch'),
           ),
         ],
       ),
@@ -105,6 +143,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     if (choice == null || !mounted) return;
     if (choice == 'profile') {
       await context.push(AppRoutes.profile(c.other.id));
+      return;
+    }
+    if (choice == 'desires') {
+      await showShareDesiresSheet(context, ref, c);
       return;
     }
     final bool left;
@@ -140,6 +182,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       );
     }
     final messages = c.messages.reversed.toList();
+    final now = ref.watch(clockProvider)();
+    final inCommon = ref.watch(desiresInCommonProvider(c.id));
     return Scaffold(
       backgroundColor: colors.background,
       body: SafeArea(
@@ -147,16 +191,23 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         child: Column(
           children: [
             _Header(conversation: c, onMenu: () => _menu(c)),
+            if (inCommon != null && inCommon > 0)
+              _InCommonHint(count: inCommon, onTap: () => _openTheirs(c)),
             Expanded(
               child: c.hasMessages || c.typing
                   ? ListView.builder(
                       reverse: true,
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                      padding: const EdgeInsets.fromLTRB(
+                        MeltSpace.lg,
+                        MeltSpace.md,
+                        MeltSpace.lg,
+                        MeltSpace.md,
+                      ),
                       itemCount: messages.length + (c.typing ? 1 : 0),
                       itemBuilder: (context, i) {
                         if (c.typing && i == 0) {
                           return const Padding(
-                            padding: EdgeInsets.only(top: 6),
+                            padding: EdgeInsets.only(top: MeltSpace.s6),
                             child: Align(
                               alignment: Alignment.centerLeft,
                               child: TypingIndicator(),
@@ -165,15 +216,40 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         }
                         final index = c.typing ? i - 1 : i;
                         final m = messages[index];
-                        // Newest first: "next" in time is index - 1.
+                        // Newest first: "next" in time is index - 1, "previous" index + 1.
                         final newer = index > 0 ? messages[index - 1] : null;
+                        final older = index + 1 < messages.length
+                            ? messages[index + 1]
+                            : null;
+                        final newDay =
+                            older == null || !isSameDay(older.sentAt, m.sentAt);
                         final showTime =
                             newer == null ||
                             newer.fromMe != m.fromMe ||
                             newer.sentAt.difference(m.sentAt).inMinutes >= 5;
-                        return Padding(
-                          padding: EdgeInsets.only(top: showTime ? 10 : 3),
-                          child: MessageBubble(message: m, showTime: showTime),
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (newDay)
+                              _DaySeparator(
+                                label: formatDayLabel(m.sentAt, now),
+                              ),
+                            Padding(
+                              padding: EdgeInsets.only(
+                                top: showTime ? MeltSpace.s10 : MeltSpace.s2,
+                              ),
+                              child: m.kind == MessageKind.desiresShared
+                                  ? _DesiresLine(
+                                      message: m,
+                                      name: c.other.name,
+                                      onOpen: () => _openTheirs(c),
+                                    )
+                                  : MessageBubble(
+                                      message: m,
+                                      showTime: showTime,
+                                    ),
+                            ),
+                          ],
                         );
                       },
                     )
@@ -184,12 +260,190 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             ),
             Composer(
               controller: _draft,
+              autofocus: widget.focusComposer,
+              semanticLabel: 'Message ${c.other.name}',
               onSendText: (t) => _guard(_chats.sendText(c.id, t), text: t),
               onSendPhoto: () =>
                   _guard(_chats.sendImage(c.id, 300 + c.messages.length * 7)),
               onSendVoice: (s) => _guard(_chats.sendVoice(c.id, s)),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  /// Opens what the match shared, if they shared anything with the user.
+  Future<void> _openTheirs(Conversation c) async {
+    final SharedDesiresView view;
+    try {
+      final shared = await ref.read(sharedDesiresProvider(c.id).future);
+      final mine = await ref.read(myDesiresProvider.future);
+      view = (
+        theirs: shared.theirs ?? const [],
+        common: shared.inCommon(mine) == null
+            ? const <String>{}
+            : shared.visibleToThem(mine).intersection({...?shared.theirs}),
+      );
+    } on Object {
+      if (mounted) showOfflineToast(ref);
+      return;
+    }
+    if (!mounted) return;
+    if (view.theirs.isEmpty) {
+      ref
+          .read(toastControllerProvider)
+          .show('${c.other.name} hasn\'t shared anything with you right now');
+      return;
+    }
+    await showSharedDesiresViewer(
+      context,
+      name: c.other.name,
+      tags: view.theirs,
+      inCommon: view.common,
+    );
+  }
+}
+
+typedef SharedDesiresView = ({List<String> theirs, Set<String> common});
+
+/// A centred date between two days of messages.
+class _DaySeparator extends StatelessWidget {
+  const _DaySeparator({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: MeltSpace.lg, bottom: MeltSpace.xs),
+      child: Semantics(
+        header: true,
+        child: Center(
+          child: MeltText(
+            label,
+            variant: MeltTextVariant.caption,
+            color: context.colors.textSecondary,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The system line for a desires share: "You shared some desires with Aria", or
+/// "Aria shared some desires with you" with an Open button.
+class _DesiresLine extends StatelessWidget {
+  const _DesiresLine({
+    required this.message,
+    required this.name,
+    required this.onOpen,
+  });
+
+  final Message message;
+  final String name;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final mine = message.fromMe;
+    return Center(
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: MeltSpace.columnMax),
+        padding: const EdgeInsets.fromLTRB(
+          MeltSpace.md,
+          MeltSpace.xs,
+          MeltSpace.xs,
+          MeltSpace.xs,
+        ),
+        decoration: BoxDecoration(
+          color: colors.surfaceElevated,
+          borderRadius: MeltRadius.xlAll,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            MeltIcon(
+              MeltIcons.lock,
+              size: MeltIconSize.md,
+              color: colors.wineText,
+            ),
+            const SizedBox(width: MeltSpace.sm),
+            Flexible(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: MeltSpace.sm),
+                child: MeltText(
+                  mine
+                      ? 'You shared some desires with $name'
+                      : '$name shared some desires with you',
+                  variant: MeltTextVariant.small,
+                  color: colors.textSecondary,
+                ),
+              ),
+            ),
+            if (!mine) ...[
+              const SizedBox(width: MeltSpace.xs),
+              MeltButton(
+                label: 'Open',
+                variant: MeltButtonVariant.ghost,
+                size: MeltButtonSize.sm,
+                semanticLabel: 'Open what $name shared',
+                onPressed: onOpen,
+              ),
+            ] else
+              const SizedBox(width: MeltSpace.sm),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "3 things in common": shown only when both people shared desires with each other.
+class _InCommonHint extends StatelessWidget {
+  const _InCommonHint({required this.count, required this.onTap});
+
+  final int count;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final text = '$count ${count == 1 ? 'thing' : 'things'} in common';
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        MeltSpace.lg,
+        0,
+        MeltSpace.lg,
+        MeltSpace.sm,
+      ),
+      child: MeltPressable(
+        semanticLabel: '$text. Open what they shared',
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: MeltSize.iconButton),
+          padding: const EdgeInsets.symmetric(horizontal: MeltSpace.lg),
+          decoration: ShapeDecoration(
+            color: colors.lilac,
+            shape: const MeltShapeBorder(MeltShape.organicPill),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              MeltIcon(
+                MeltIcons.heart,
+                size: MeltIconSize.md,
+                color: colors.onLightAccent,
+              ),
+              const SizedBox(width: MeltSpace.sm),
+              MeltText(
+                text,
+                variant: MeltTextVariant.bodyMedium,
+                color: colors.onLightAccent,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -213,7 +467,6 @@ class _Header extends StatelessWidget {
             icon: MeltIcons.arrowLeft,
             semanticLabel: 'Back',
             tone: CircleButtonTone.soft,
-            diameter: 40,
             onPressed: context.pop,
           ),
           const SizedBox(width: 8),
@@ -242,9 +495,8 @@ class _Header extends StatelessWidget {
           ),
           CircleIconButton(
             icon: MeltIcons.more,
-            semanticLabel: 'Chat options',
+            semanticLabel: 'Chat options for ${other.name}',
             tone: CircleButtonTone.soft,
-            diameter: 40,
             onPressed: onMenu,
           ),
         ],
@@ -253,14 +505,18 @@ class _Header extends StatelessWidget {
   }
 }
 
-class _Intro extends StatelessWidget {
+class _Intro extends ConsumerWidget {
   const _Intro({required this.conversation, required this.onPick});
 
   final Conversation conversation;
   final ValueChanged<String> onPick;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final me = ref.watch(sessionProvider).me;
+    final openers = me == null
+        ? const <String>[]
+        : matchOpeners(me, conversation.other);
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -281,9 +537,9 @@ class _Intro extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 20),
-            for (final o in _openers)
+            for (final o in openers)
               Padding(
-                padding: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.only(bottom: MeltSpace.sm),
                 child: MeltChip(label: o, onTap: () => onPick(o)),
               ),
           ],

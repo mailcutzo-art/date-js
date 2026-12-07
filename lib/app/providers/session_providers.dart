@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../domain/models/desires.dart';
 import '../../domain/models/preferences.dart';
 import '../../domain/models/profile.dart';
 import '../../domain/repositories/auth_repository.dart';
@@ -88,11 +89,17 @@ class SessionController extends Notifier<SessionState> {
     );
   }
 
+  /// Saves setup: [desires] first (when the user added some), then the profile, which
+  /// signs in. A failure leaves the user in setup with the draft intact.
   Future<void> completeOnboarding(
     Profile me,
     Preferences preferences, {
     DateTime? birthday,
+    Desires? desires,
   }) async {
+    if (desires != null) {
+      await ref.read(desiresRepositoryProvider).saveMine(desires);
+    }
     _signIn(
       await ref
           .read(profileRepositoryProvider)

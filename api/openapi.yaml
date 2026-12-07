@@ -12,6 +12,15 @@ info:
     - Errors are `{"error": {"code": "<machine_code>", "message": "<human text>"}}` with the
       HTTP status given per route. An expired access token is `401 token_expired`: refresh once
       with `/auth/refresh`, then retry.
+
+    Sensitive data: desires
+    - `Desires` (`/me/desires`, the `desires` of `GET /conversations/{id}`) is sensitive personal
+      data. A real server MUST encrypt it at rest (field-level, with its own key), MUST keep it
+      out of analytics, logs, search indexes, recommendations and data exports to third parties,
+      and MUST delete it (with every grant) on `DELETE /me/desires` and `DELETE /me`.
+    - Desires never travel with `Profile`, so `/discover`, `/likes` and `/profiles/{id}` cannot
+      leak them. A match sees them only through `GET /conversations/{id}`, and only what the
+      owner granted (visibility `matches`, or groups shared from that chat when `chosen`).
 servers:
   - url: http://localhost:8080/v1
     description: Local fake server (`dart run tool/fake_api_server.dart`)
@@ -143,6 +152,34 @@ paths:
       responses:
         "204": { description: Deleted. }
 
+  /me/desires:
+    get:
+      summary: The user's own desires (empty and `only_me` until set).
+      responses:
+        "200":
+          description: Desires.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Desires" }
+    put:
+      summary: Replace the user's desires and their visibility.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Desires" }
+      responses:
+        "200":
+          description: Saved.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Desires" }
+        "422": { description: "`validation_failed`: a tag outside the curated catalogue, or more than 10.", $ref: "#/components/responses/Error" }
+    delete:
+      summary: Delete every desire and every grant made from chats.
+      responses:
+        "204": { description: Deleted. }
+
   /me/photos:
     post:
       summary: Upload a photo; use the returned id/url in `PUT /me`.
@@ -170,6 +207,7 @@ paths:
         - { name: maxAge, in: query, schema: { type: integer } }
         - { name: maxDistanceKm, in: query, schema: { type: integer } }
         - { name: verifiedOnly, in: query, schema: { type: boolean }, description: "Ignored for free accounts" }
+        - { name: lookingFor, in: query, schema: { type: string }, description: "Comma-separated intents; empty or absent means everyone", example: "long_term,not_sure" }
       responses:
         "200":
           description: Profiles.
@@ -255,6 +293,27 @@ paths:
                     items: { $ref: "#/components/schemas/Conversation" }
 
   /conversations/{id}:
+    get:
+      summary: One conversation, with the desires each side may see of the other.
+      description: |
+        `desires.theirs` is present only when the match granted access (their visibility is
+        `matches`, or `chosen` and they shared groups from this chat). It is null otherwise:
+        one-sided data is never revealed, not even as a count.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Conversation.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - { $ref: "#/components/schemas/Conversation" }
+                  - type: object
+                    required: [desires]
+                    properties:
+                      desires: { $ref: "#/components/schemas/ConversationDesires" }
+        "404": { description: "`conversation_not_found`.", $ref: "#/components/responses/Error" }
     delete:
       summary: Unmatch. Removes the conversation for both people.
       parameters:
@@ -296,6 +355,41 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Message" }
         "404": { description: "`conversation_not_found` (unmatched or blocked).", $ref: "#/components/responses/Error" }
+
+  /conversations/{id}/desires:
+    put:
+      summary: Share desire groups with this match (replaces earlier grants; [] revokes).
+      description: |
+        When new groups are shared, a `desires_shared` message is added to the conversation and
+        pushed to the match as `message.created` ("Aria shared some desires with you").
+        Grants only take effect while the sharer's visibility is `chosen`.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [groups]
+              properties:
+                groups:
+                  type: array
+                  items: { $ref: "#/components/schemas/DesireGroup" }
+      responses:
+        "200":
+          description: Shared.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [desires]
+                properties:
+                  desires: { $ref: "#/components/schemas/ConversationDesires" }
+                  message:
+                    allOf: [{ $ref: "#/components/schemas/Message" }]
+                    nullable: true
+                    description: The new system line, or null when nothing was added.
 
   /conversations/{id}/read:
     post:
@@ -396,6 +490,43 @@ components:
         interests: { type: array, items: { type: string } }
         verified: { type: boolean }
         job: { type: string, nullable: true }
+        pronouns: { type: string, nullable: true, maxLength: 20, description: "Shown only when showGender is true" }
+        showGender: { type: boolean, default: true, description: "False hides gender, genderDetail and pronouns from others (still used for matching)" }
+        genderDetail: { type: string, nullable: true, description: 'A more specific identity from "More options", e.g. "Genderfluid"' }
+        lookingFor: { allOf: [{ $ref: "#/components/schemas/LookingFor" }], nullable: true }
+        heightCm: { type: integer, nullable: true, minimum: 120, maximum: 230 }
+
+    LookingFor:
+      type: string
+      enum: [long_term, casual, friends, not_sure, exploring]
+
+    DesireGroup:
+      type: string
+      enum: [romance, adventure, intimacy, dynamics]
+
+    Desires:
+      type: object
+      description: |
+        SENSITIVE: encrypted at rest, excluded from analytics (see the description at the top).
+        Tags come from the curated, non-graphic catalogue only (no free text).
+      required: [tags, visibility]
+      properties:
+        tags: { type: array, maxItems: 10, items: { type: string } }
+        visibility: { type: string, enum: [only_me, matches, chosen], default: only_me }
+
+    ConversationDesires:
+      type: object
+      required: [mySharedGroups]
+      properties:
+        theirs:
+          type: array
+          nullable: true
+          items: { type: string }
+          description: The match's tags the viewer may see; null when they shared nothing.
+        mySharedGroups:
+          type: array
+          items: { $ref: "#/components/schemas/DesireGroup" }
+          description: Groups the viewer shared from this chat.
 
     Preferences:
       type: object
@@ -405,6 +536,7 @@ components:
         maxAge: { type: integer }
         maxDistanceKm: { type: integer }
         verifiedOnly: { type: boolean }
+        lookingFor: { type: array, items: { $ref: "#/components/schemas/LookingFor" }, description: "Empty shows everyone" }
 
     Account:
       type: object
@@ -423,14 +555,19 @@ components:
           type: object
           required: [name, gender, photos]
           properties:
-            name: { type: string }
+            name: { type: string, minLength: 1, maxLength: 30, pattern: "^[\\p{L} -]+$" }
             birthday: { type: string, format: date, description: "Required on the first save; the server computes age, which must be 18+" }
             gender: { $ref: "#/components/schemas/Gender" }
             photos: { type: array, minItems: 2, items: { $ref: "#/components/schemas/Photo" } }
             bio: { type: string, maxLength: 300 }
             city: { type: string }
-            interests: { type: array, maxItems: 6, items: { type: string } }
+            interests: { type: array, minItems: 3, maxItems: 10, items: { type: string } }
             job: { type: string, nullable: true }
+            pronouns: { type: string, nullable: true }
+            showGender: { type: boolean }
+            genderDetail: { type: string, nullable: true }
+            lookingFor: { allOf: [{ $ref: "#/components/schemas/LookingFor" }], nullable: true }
+            heightCm: { type: integer, nullable: true }
             verified: { type: boolean, description: "Ignored once selfie verification is server-side" }
         preferences: { $ref: "#/components/schemas/Preferences" }
 
@@ -442,7 +579,7 @@ components:
         clientId: { type: string, nullable: true, description: Echo of the sender's clientId }
         conversationId: { type: string }
         senderId: { type: string }
-        kind: { type: string, enum: [text, image, voice] }
+        kind: { type: string, enum: [text, image, voice, desires_shared], description: "`desires_shared` is a system line: its sender shared desires with the other person" }
         text: { type: string }
         imageUrl: { type: string, nullable: true }
         imageSeed: { type: integer, nullable: true }

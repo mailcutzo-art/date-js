@@ -7,7 +7,6 @@ import '../../app/providers/clock_provider.dart';
 import '../../app/router/app_routes.dart';
 import '../../core/utils/chat_time.dart';
 import '../../design_system/design_system.dart';
-import '../../shared/brand_colors.dart';
 import '../../domain/models/conversation.dart';
 import '../../domain/models/message.dart';
 import '../../shared/widgets/profile_avatar.dart';
@@ -119,6 +118,10 @@ class _ConversationTile extends ConsumerWidget {
       MessageKind.text => '$prefix${last.text}',
       MessageKind.image => '${prefix}Sent a photo',
       MessageKind.voice => '${prefix}Voice message',
+      MessageKind.desiresShared =>
+        last.fromMe
+            ? 'You shared some desires'
+            : '${conversation.other.name} shared some desires with you',
     };
   }
 
@@ -151,7 +154,7 @@ class _ConversationTile extends ConsumerWidget {
                       ? MeltText(
                           'typing…',
                           variant: MeltTextVariant.small,
-                          color: colors.brandText,
+                          color: colors.primaryText,
                         )
                       : MeltText(
                           _preview,
@@ -179,17 +182,15 @@ class _ConversationTile extends ConsumerWidget {
                     ),
                     padding: const EdgeInsets.symmetric(horizontal: 6),
                     decoration: BoxDecoration(
-                      color: colors.primary,
+                      color: colors.wine,
                       borderRadius: MeltRadius.fullAll,
                     ),
                     alignment: Alignment.center,
-                    child: Text(
-                      '${conversation.unread}',
-                      style: TextStyle(
-                        fontFamily: MeltTypography.fontFamily,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: colors.primaryForeground,
+                    child: ExcludeSemantics(
+                      child: MeltText(
+                        '${conversation.unread}',
+                        variant: MeltTextVariant.badge,
+                        color: colors.onWine,
                       ),
                     ),
                   )

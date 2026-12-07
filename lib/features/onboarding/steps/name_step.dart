@@ -2,16 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers/onboarding_providers.dart';
-import '../../../core/config/app_info.dart';
 import '../../../design_system/design_system.dart';
 import '../setup_step_scaffold.dart';
 
-/// Step 1: first name and birthday. Doubles as the age gate (18+).
+/// Step 1: first name. 1–30 characters: letters, spaces and hyphens. Shown publicly.
 class NameStep extends ConsumerStatefulWidget {
-  const NameStep({required this.onNext, this.now, super.key});
+  const NameStep({required this.onNext, super.key});
 
   final VoidCallback onNext;
-  final DateTime Function()? now;
 
   @override
   ConsumerState<NameStep> createState() => _NameStepState();
@@ -28,53 +26,46 @@ class _NameStepState extends ConsumerState<NameStep> {
     super.dispose();
   }
 
-  DateTime get _today => (widget.now ?? DateTime.now)();
-
   @override
   Widget build(BuildContext context) {
-    final draft = ref.watch(onboardingProvider);
-    final age = draft.ageAt(_today);
-    final underage = age != null && age < kMinAge;
-    final valid = draft.name.trim().length >= 2 && age != null && !underage;
+    final name = ref.watch(onboardingProvider.select((d) => d.name));
+    final error = nameError(name);
     return SetupStepScaffold(
-      title: 'Let\'s start with you',
-      subtitle:
-          'Your first name and birthday. We show your age, not your birthday.',
-      ctaEnabled: valid,
+      title: 'What\'s your first name?',
+      subtitle: 'This is how you\'ll appear on Melt.',
+      ctaEnabled: isValidName(name),
       onCta: widget.onNext,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionLabel('First name'),
-          const SizedBox(height: 8),
           MeltTextField(
             controller: _name,
-            hint: 'Your name',
-            maxLength: 30,
+            hint: 'Your first name',
+            semanticLabel: 'First name',
+            maxLength: kMaxNameLength,
+            autofocus: name.isEmpty,
             textCapitalization: TextCapitalization.words,
-            textInputAction: TextInputAction.next,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) {
+              if (isValidName(_name.text)) widget.onNext();
+            },
             onChanged: (v) => ref
                 .read(onboardingProvider.notifier)
                 .update((d) => d.copyWith(name: v)),
           ),
-          const SizedBox(height: 20),
-          const SectionLabel('Birthday'),
-          const SizedBox(height: 8),
-          MeltBirthdayField(
-            value: draft.birthday,
-            now: widget.now,
-            onChanged: (value) => ref
-                .read(onboardingProvider.notifier)
-                .update((d) => d.copyWith(birthday: value)),
-          ),
-          if (underage) ...[
-            const SizedBox(height: 10),
+          const SizedBox(height: MeltSpace.s10),
+          if (error != null)
             MeltText(
-              'You must be $kMinAge or older to use $kAppName.',
+              error,
               variant: MeltTextVariant.small,
-              color: context.colors.destructive,
+              color: context.colors.errorText,
+            )
+          else
+            MeltText(
+              'Shown on your profile. Letters, spaces and hyphens.',
+              variant: MeltTextVariant.small,
+              color: context.colors.textSecondary,
             ),
-          ],
         ],
       ),
     );

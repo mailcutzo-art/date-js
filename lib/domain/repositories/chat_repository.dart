@@ -52,6 +52,10 @@ abstract interface class ChatRepository {
 
   Future<void> markRead(String conversationId);
 
+  /// Tells the other person the user started or stopped typing (the realtime `typing` frame).
+  /// Best effort: dropped while offline. Callers throttle it (see `TypingThrottle`).
+  void sendTyping(String conversationId, {required bool typing});
+
   Future<void> report(String profileId, ReportReason reason);
 
   Future<void> block(String profileId);

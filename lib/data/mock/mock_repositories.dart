@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import '../../domain/models/conversation.dart';
+import '../../domain/models/desires.dart';
 import '../../domain/models/message.dart';
 import '../../domain/models/preferences.dart';
 import '../../domain/models/profile.dart';
@@ -9,6 +10,7 @@ import '../../domain/models/report_reason.dart';
 import '../../domain/models/swipe.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../domain/repositories/chat_repository.dart';
+import '../../domain/repositories/desires_repository.dart';
 import '../../domain/repositories/discovery_repository.dart';
 import '../../domain/repositories/profile_repository.dart';
 import 'mock_profiles.dart';
@@ -71,15 +73,24 @@ class MockDiscoveryRepository implements DiscoveryRepository {
   int _superLikesUsed = 0;
   static const int freeSuperLikes = 1;
 
+  /// Liked or passed: like the server, they never come back.
+  final _swiped = <String>{};
+
   @override
   Future<List<Profile>> fetchDeck(Preferences prefs) async {
     await Future<void>.delayed(latency);
     return kDemoProfiles.where((p) {
-      if (kSeededMatchIds.contains(p.id)) return false;
+      if (kSeededMatchIds.contains(p.id) || _swiped.contains(p.id)) {
+        return false;
+      }
       if (!prefs.interestedIn.contains(p.gender)) return false;
       if (p.age < prefs.minAge || p.age > prefs.maxAge) return false;
       if (p.distanceKm > prefs.maxDistanceKm) return false;
       if (prefs.verifiedOnly && !p.verified) return false;
+      if (prefs.lookingFor.isNotEmpty &&
+          !prefs.lookingFor.contains(p.lookingFor)) {
+        return false;
+      }
       return true;
     }).toList();
   }
@@ -102,6 +113,7 @@ class MockDiscoveryRepository implements DiscoveryRepository {
       }
       _superLikesUsed++;
     }
+    _swiped.add(profile.id);
     final liked = action != SwipeAction.pass;
     if (!liked || !profile.likesYou) return const SwipeOutcome(matched: false);
     return SwipeOutcome(
@@ -147,6 +159,12 @@ class MockChatRepository implements ChatRepository {
         matchedAt: now.subtract(const Duration(days: 1)),
         unread: 2,
         messages: [
+          Message(
+            id: 'm0',
+            fromMe: false,
+            kind: MessageKind.desiresShared,
+            sentAt: now.subtract(const Duration(hours: 6)),
+          ),
           Message(
             id: 'm1',
             fromMe: true,
@@ -201,6 +219,16 @@ class MockChatRepository implements ChatRepository {
   @override
   Stream<ChatEvent> events() => _events.stream;
 
+  /// Lets the other demo repositories push live events (a bot sharing desires).
+  void emit(ChatEvent event) => _events.add(event);
+
+  /// Every typing frame the app sent, oldest first (tests read it).
+  final List<({String conversationId, bool typing})> typingSent = [];
+
+  @override
+  void sendTyping(String conversationId, {required bool typing}) =>
+      typingSent.add((conversationId: conversationId, typing: typing));
+
   /// Accepts [message] at once; the other person "reads" it, types and (usually) answers.
   @override
   Future<Message> send(String conversationId, Message message) async {
@@ -246,4 +274,92 @@ class MockChatRepository implements ChatRepository {
   @override
   Future<void> unmatch(String conversationId) =>
       Future<void>.delayed(latency ~/ 3);
+}
+
+class MockDesiresRepository implements DesiresRepository {
+  MockDesiresRepository({
+    this.latency = const Duration(milliseconds: 400),
+    this.emit,
+  });
+
+  final Duration latency;
+
+  /// Where a bot's own share is announced (the demo chat's event stream).
+  final void Function(ChatEvent event)? emit;
+
+  Desires _mine = const Desires();
+  final _myShared = <String, Set<String>>{};
+  final _theyShared = <String>{'c-$kDesiresSharedById'};
+  int _nextId = 0;
+
+  /// Demo conversation ids are `c-<profile id>`.
+  static String _botId(String conversationId) =>
+      conversationId.startsWith('c-') ? conversationId.substring(2) : '';
+
+  @override
+  Future<Desires> fetchMine() async => _mine;
+
+  @override
+  Future<Desires> saveMine(Desires desires) async {
+    await Future<void>.delayed(latency);
+    return _mine = desires;
+  }
+
+  @override
+  Future<void> deleteMine() async {
+    await Future<void>.delayed(latency);
+    _mine = const Desires();
+    _myShared.clear();
+  }
+
+  @override
+  Future<SharedDesires> forConversation(String conversationId) async {
+    final theirs = kDemoDesires[_botId(conversationId)];
+    return SharedDesires(
+      theirs: _theyShared.contains(conversationId) ? theirs : null,
+      mySharedGroups: {...?_myShared[conversationId]},
+    );
+  }
+
+  @override
+  Future<ShareOutcome> share(
+    String conversationId,
+    Set<String> groupIds,
+  ) async {
+    await Future<void>.delayed(latency);
+    final before = _myShared[conversationId] ?? const <String>{};
+    _myShared[conversationId] = {...groupIds};
+    final added = groupIds.difference(before).isNotEmpty;
+    if (added) unawaited(_reciprocate(conversationId));
+    return ShareOutcome(
+      desires: await forConversation(conversationId),
+      message: added
+          ? Message(
+              id: 'd-${_nextId++}',
+              fromMe: true,
+              kind: MessageKind.desiresShared,
+              sentAt: DateTime.now(),
+            )
+          : null,
+    );
+  }
+
+  /// A bot with desires shares them back once, a moment later.
+  Future<void> _reciprocate(String conversationId) async {
+    if (_theyShared.contains(conversationId)) return;
+    if (kDemoDesires[_botId(conversationId)] == null) return;
+    await Future<void>.delayed(latency * 2);
+    _theyShared.add(conversationId);
+    emit?.call(
+      MessageReceived(
+        conversationId,
+        Message(
+          id: 'd-${_nextId++}',
+          fromMe: false,
+          kind: MessageKind.desiresShared,
+          sentAt: DateTime.now(),
+        ),
+      ),
+    );
+  }
 }

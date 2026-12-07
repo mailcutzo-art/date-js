@@ -1,7 +1,8 @@
 // A local stand-in for the Melt backend: the REST routes of `api/openapi.yaml` and the
 // realtime socket of `api/README.md`, in memory. The demo profiles are bots: the ones who
 // "like you" match at once, verified ones like back a moment later, and every bot reads,
-// types and answers messages.
+// types and answers messages (and shares its desires back once the user shares theirs).
+// Real users who finished setup also see each other, and two mutual likes make a match.
 //
 //   dart run tool/fake_api_server.dart [port]     (default 8080; OTP is 123456)
 //
@@ -13,8 +14,8 @@ import 'dart:math';
 
 import 'package:date_js/data/api/api_json.dart';
 import 'package:date_js/data/mock/mock_profiles.dart';
+import 'package:date_js/domain/models/desires.dart';
 import 'package:date_js/domain/models/preferences.dart';
-import 'package:date_js/domain/models/profile.dart';
 
 Future<void> main(List<String> args) async {
   final port = args.isEmpty ? 8080 : int.parse(args.first);
@@ -53,19 +54,30 @@ class _User {
   Json? profile;
   DateTime? birthday;
   Json preferences = preferencesToJson(const Preferences());
+
+  /// Encrypted at rest and kept out of analytics on a real server.
+  Json desires = desiresToJson(const Desires());
   final swiped = <String>{};
+  final liked = <String>{};
   final blocked = <String>{};
   int superLikes = 0;
 }
 
+/// A match between two members: a user and a bot, or two users.
 class _Conversation {
-  _Conversation(this.id, this.userId, this.bot);
+  _Conversation(this.id, this.a, this.b);
   final String id;
-  final String userId;
-  final Profile bot;
+  final String a;
+  final String b;
   final matchedAt = DateTime.now();
   final messages = <Json>[];
-  int unread = 0;
+  final unread = <String, int>{};
+
+  /// Desire groups each member shared with the other from the chat.
+  final shared = <String, Set<String>>{};
+
+  bool has(String member) => a == member || b == member;
+  String other(String member) => a == member ? b : a;
 }
 
 class FakeApiServer {
@@ -139,7 +151,10 @@ class FakeApiServer {
         final user = _auth(req);
         final ws = await WebSocketTransformer.upgrade(req);
         final sockets = _sockets.putIfAbsent(user.id, () => {})..add(ws);
-        ws.listen((_) {}, onDone: () => sockets.remove(ws));
+        ws.listen(
+          (frame) => _onClientFrame(user, frame),
+          onDone: () => sockets.remove(ws),
+        );
         return;
       }
       final text = await utf8.decoder.bind(req).join();
@@ -233,39 +248,71 @@ class FakeApiServer {
       case ('PUT me', 1):
         return (200, _saveMe(user, body));
       case ('DELETE me', 1):
+        for (final c in _mine(user)) {
+          _remove(c, by: user.id);
+        }
         _users.remove(user.id);
-        _conversations.removeWhere((_, c) => c.userId == user.id);
         _access.removeWhere((_, id) => id == user.id);
         _refresh.removeWhere((_, id) => id == user.id);
+        return (204, null);
+      case ('GET me', 2) when path[1] == 'desires':
+        return (200, user.desires);
+      case ('PUT me', 2) when path[1] == 'desires':
+        return (200, _saveDesires(user, body));
+      case ('DELETE me', 2) when path[1] == 'desires':
+        user.desires = desiresToJson(const Desires());
+        for (final c in _mine(user)) {
+          c.shared.remove(user.id);
+        }
         return (204, null);
       case ('GET discover', 1):
         return (200, {'profiles': _discover(user, req.uri.queryParameters)});
       case ('POST swipes', 1):
         return (200, _swipe(user, body));
       case ('GET likes', 1):
+        final matched = {for (final c in _mine(user)) c.other(user.id)};
         return (
           200,
           {
             'profiles': [
               for (final b in _bots.values)
                 if (b.likesYou && !user.swiped.contains(b.id)) profileToJson(b),
+              for (final u in _users.values)
+                if (u.liked.contains(user.id) &&
+                    !user.swiped.contains(u.id) &&
+                    !matched.contains(u.id))
+                  ?_profileJson(u.id),
             ],
           },
         );
       case ('GET profiles', 2):
-        final bot = _bots[path[1]];
-        final other = _users[path[1]]?.profile;
-        if (bot == null && other == null) {
+        final profile = _profileJson(path[1]);
+        if (profile == null) {
           throw const _Error(404, 'profile_not_found', 'No such profile');
         }
-        return (200, bot == null ? other : profileToJson(bot));
+        return (200, profile);
       case ('GET conversations', 1):
-        final mine =
-            _conversations.values.where((c) => c.userId == user.id).toList()
-              ..sort((a, b) => _activity(b).compareTo(_activity(a)));
-        return (200, {'conversations': mine.map(_conversationJson).toList()});
+        final mine = _mine(user)
+          ..sort((a, b) => _activity(b).compareTo(_activity(a)));
+        return (
+          200,
+          {
+            'conversations': [
+              for (final c in mine) _conversationJson(c, user.id),
+            ],
+          },
+        );
+      case ('GET conversations', 2):
+        final c = _conversation(user, path[1]);
+        return (
+          200,
+          {
+            ..._conversationJson(c, user.id),
+            'desires': _desiresBetween(c, user.id),
+          },
+        );
       case ('DELETE conversations', 2):
-        _conversations.remove(_conversation(user, path[1]).id);
+        _remove(_conversation(user, path[1]), by: user.id);
         return (204, null);
       case ('GET conversations', 3) when path[2] == 'messages':
         final c = _conversation(user, path[1]);
@@ -281,11 +328,10 @@ class FakeApiServer {
         return (201, _send(user, _conversation(user, path[1]), body));
       case ('POST conversations', 3) when path[2] == 'read':
         final c = _conversation(user, path[1]);
-        c.unread = 0;
-        for (final m in c.messages) {
-          if (m['senderId'] != user.id) m['status'] = 'read';
-        }
+        _read(c, reader: user.id);
         return (204, null);
+      case ('PUT conversations', 3) when path[2] == 'desires':
+        return (200, _share(user, _conversation(user, path[1]), body));
       case ('POST reports', 1):
         _string(body, 'profileId');
         const reasons = {
@@ -303,9 +349,9 @@ class FakeApiServer {
       case ('POST blocks', 1):
         final id = _string(body, 'profileId');
         user.blocked.add(id);
-        _conversations.removeWhere(
-          (_, c) => c.userId == user.id && c.bot.id == id,
-        );
+        for (final c in _mine(user)) {
+          if (c.other(user.id) == id) _remove(c, by: user.id);
+        }
         return (204, null);
     }
     throw const _Error(404, 'not_found', 'Unknown route');
@@ -373,6 +419,12 @@ class FakeApiServer {
         (input['photos']! as List).length < 2) {
       throw const _Error(422, 'validation_failed', 'At least 2 photos');
     }
+    if (((input['interests'] as List?)?.length ?? 0) > 10) {
+      throw const _Error(422, 'validation_failed', 'At most 10 interests');
+    }
+    if ((input['bio'] as String? ?? '').length > 300) {
+      throw const _Error(422, 'validation_failed', 'Bio is 300 characters max');
+    }
     final profile = {...input, 'id': user.id, 'age': age, 'distanceKm': 0}
       ..remove('birthday');
     profileFromJson(profile); // validates the shape (name, gender, ...)
@@ -384,6 +436,25 @@ class FakeApiServer {
     return _account(user);
   }
 
+  List<_Conversation> _mine(_User user) => [
+    for (final c in _conversations.values)
+      if (c.has(user.id)) c,
+  ];
+
+  bool _isBot(String id) => _bots.containsKey(id);
+
+  /// Someone's public profile: a bot, or a user who finished setup.
+  Json? _profileJson(String id) {
+    final bot = _bots[id];
+    if (bot != null) return profileToJson(bot);
+    return _users[id]?.profile;
+  }
+
+  /// Users that [user] may see in discovery (finished setup, no block either way).
+  Iterable<_User> _people(_User user) => _users.values.where(
+    (u) => u.id != user.id && u.profile != null && !u.blocked.contains(user.id),
+  );
+
   List<Json> _discover(_User user, Map<String, String> q) {
     final p = preferencesFromJson({
       if (q['interestedIn'] case final g?) 'interestedIn': g.split(','),
@@ -391,13 +462,16 @@ class FakeApiServer {
       if (q['maxAge'] case final v?) 'maxAge': int.parse(v),
       if (q['maxDistanceKm'] case final v?) 'maxDistanceKm': int.parse(v),
       'verifiedOnly': q['verifiedOnly'] == 'true',
+      if (q['lookingFor'] case final l? when l.isNotEmpty)
+        'lookingFor': l.split(','),
     });
-    final matched = {
-      for (final c in _conversations.values)
-        if (c.userId == user.id) c.bot.id,
-    };
+    final matched = {for (final c in _mine(user)) c.other(user.id)};
+    final candidates = [
+      ..._bots.values,
+      for (final u in _people(user)) profileFromJson(u.profile!),
+    ];
     return [
-      for (final b in _bots.values)
+      for (final b in candidates)
         if (!user.swiped.contains(b.id) &&
             !user.blocked.contains(b.id) &&
             !matched.contains(b.id) &&
@@ -405,14 +479,17 @@ class FakeApiServer {
             b.age >= p.minAge &&
             b.age <= p.maxAge &&
             b.distanceKm <= p.maxDistanceKm &&
-            (!p.verifiedOnly || b.verified))
-          profileToJson(b),
+            (!p.verifiedOnly || b.verified) &&
+            (p.lookingFor.isEmpty || p.lookingFor.contains(b.lookingFor)))
+          ?_profileJson(b.id),
     ];
   }
 
   Json _swipe(_User user, Json body) {
-    final bot = _bots[_string(body, 'profileId')];
-    if (bot == null) {
+    final id = _string(body, 'profileId');
+    final bot = _bots[id];
+    final other = _users[id];
+    if (bot == null && (other == null || other.profile == null)) {
       throw const _Error(404, 'profile_not_found', 'No such profile');
     }
     final action = _string(body, 'action');
@@ -426,12 +503,22 @@ class FakeApiServer {
       }
       user.superLikes++;
     }
-    user.swiped.add(bot.id);
+    user.swiped.add(id);
     if (action == 'pass') return {'matched': false};
-    if (bot.likesYou) {
+    user.liked.add(id);
+    if (other != null) {
+      if (!other.liked.contains(user.id)) return {'matched': false};
+      final c = _match(user.id, other.id);
+      _push(other.id, {
+        'type': 'match.created',
+        'conversation': _conversationJson(c, other.id),
+      });
+      return {'matched': true, 'conversation': _conversationJson(c, user.id)};
+    }
+    if (bot!.likesYou) {
       return {
         'matched': true,
-        'conversation': _conversationJson(_match(user, bot)),
+        'conversation': _conversationJson(_match(user.id, bot.id), user.id),
       };
     }
     if (bot.verified) {
@@ -442,7 +529,7 @@ class FakeApiServer {
           if (user.blocked.contains(bot.id)) return;
           _push(user.id, {
             'type': 'match.created',
-            'conversation': _conversationJson(_match(user, bot)),
+            'conversation': _conversationJson(_match(user.id, bot.id), user.id),
           });
         }),
       );
@@ -450,30 +537,72 @@ class FakeApiServer {
     return {'matched': false};
   }
 
-  _Conversation _match(_User user, Profile bot) {
-    final c = _Conversation(_id('c'), user.id, bot);
+  _Conversation _match(String a, String b) {
+    final c = _Conversation(_id('c'), a, b);
     return _conversations[c.id] = c;
   }
 
   _Conversation _conversation(_User user, String id) {
     final c = _conversations[id];
-    if (c == null || c.userId != user.id) {
+    if (c == null || !c.has(user.id)) {
       throw const _Error(404, 'conversation_not_found', 'Unmatched or blocked');
     }
     return c;
+  }
+
+  /// Unmatch or block: gone for both, and the other user hears about it.
+  void _remove(_Conversation c, {required String by}) {
+    _conversations.remove(c.id);
+    final other = c.other(by);
+    if (!_isBot(other)) {
+      _push(other, {'type': 'conversation.removed', 'conversationId': c.id});
+    }
+  }
+
+  void _read(_Conversation c, {required String reader}) {
+    c.unread[reader] = 0;
+    for (final m in c.messages) {
+      if (m['senderId'] != reader) m['status'] = 'read';
+    }
+    final other = c.other(reader);
+    if (!_isBot(other)) {
+      _push(other, {'type': 'conversation.read', 'conversationId': c.id});
+    }
   }
 
   DateTime _activity(_Conversation c) => c.messages.isEmpty
       ? c.matchedAt
       : DateTime.parse(c.messages.last['sentAt']! as String);
 
-  Json _conversationJson(_Conversation c) => {
+  Json _conversationJson(_Conversation c, String viewer) => {
     'id': c.id,
-    'other': profileToJson(c.bot),
+    'other': _profileJson(c.other(viewer)),
     'matchedAt': dateToJson(c.matchedAt),
-    'unread': c.unread,
+    'unread': c.unread[viewer] ?? 0,
     'messages': c.messages.sublist(max(0, c.messages.length - 50)),
   };
+
+  Json _message(_Conversation c, String sender, Json fields) {
+    final message = {
+      'id': _id('m'),
+      'conversationId': c.id,
+      'senderId': sender,
+      'sentAt': dateToJson(DateTime.now()),
+      'status': 'sent',
+      ...fields,
+    };
+    c.messages.add(message);
+    final other = c.other(sender);
+    c.unread[other] = (c.unread[other] ?? 0) + 1;
+    if (!_isBot(other)) {
+      _push(other, {
+        'type': 'message.created',
+        'conversationId': c.id,
+        'message': message,
+      });
+    }
+    return message;
+  }
 
   Json _send(_User user, _Conversation c, Json body) {
     final clientId = _string(body, 'clientId');
@@ -487,56 +616,132 @@ class FakeApiServer {
     if (kind == 'text' && text.trim().isEmpty) {
       throw const _Error(422, 'validation_failed', 'Empty message');
     }
-    final message = {
-      'id': _id('m'),
+    final message = _message(c, user.id, {
       'clientId': clientId,
-      'conversationId': c.id,
-      'senderId': user.id,
       'kind': kind,
       'text': text,
       'imageSeed': body['imageSeed'],
       'voiceSeconds': body['voiceSeconds'],
-      'sentAt': dateToJson(DateTime.now()),
-      'status': 'sent',
-    };
-    c.messages.add(message);
-    unawaited(_botAnswer(c));
+    });
+    final other = c.other(user.id);
+    if (_isBot(other)) unawaited(_botAnswer(c, user.id, other));
     return message;
   }
 
   /// The bot reads, types, answers.
-  Future<void> _botAnswer(_Conversation c) async {
+  Future<void> _botAnswer(_Conversation c, String userId, String bot) async {
     bool gone() => !_conversations.containsKey(c.id);
     await Future<void>.delayed(botDelay ~/ 2);
     if (gone()) return;
     for (final m in c.messages) {
-      if (m['senderId'] == c.userId) m['status'] = 'read';
+      if (m['senderId'] == userId) m['status'] = 'read';
     }
-    _push(c.userId, {'type': 'conversation.read', 'conversationId': c.id});
-    _push(c.userId, {'type': 'typing', 'conversationId': c.id, 'typing': true});
+    _push(userId, {'type': 'conversation.read', 'conversationId': c.id});
+    _push(userId, {'type': 'typing', 'conversationId': c.id, 'typing': true});
     await Future<void>.delayed(botDelay);
     if (gone()) return;
-    final reply = {
-      'id': _id('m'),
-      'conversationId': c.id,
-      'senderId': c.bot.id,
+    _message(c, bot, {
       'kind': 'text',
       'text': _replies[c.messages.length % _replies.length],
-      'sentAt': dateToJson(DateTime.now()),
-      'status': 'sent',
-    };
-    c
-      ..messages.add(reply)
-      ..unread += 1;
-    _push(c.userId, {
-      'type': 'message.created',
-      'conversationId': c.id,
-      'message': reply,
     });
-    _push(c.userId, {
+    _push(userId, {'type': 'typing', 'conversationId': c.id, 'typing': false});
+  }
+
+  // ---------------------------------------------------------------- desires
+
+  Json _saveDesires(_User user, Json body) {
+    final tags = body['tags'];
+    if (tags is! List || tags.any((t) => !kAllDesireTags.contains(t))) {
+      throw const _Error(422, 'validation_failed', 'Curated tags only');
+    }
+    if (tags.length > kMaxDesires) {
+      throw const _Error(422, 'validation_failed', 'At most 10 desires');
+    }
+    const visibilities = {'only_me', 'matches', 'chosen'};
+    if (!visibilities.contains(body['visibility'])) {
+      throw const _Error(400, 'bad_request', 'Unknown visibility');
+    }
+    user.desires = desiresToJson(desiresFromJson(body));
+    return user.desires;
+  }
+
+  /// The tags of [member] that the other side of [c] may see, or null when none.
+  List<String>? _visibleDesires(_Conversation c, String member) {
+    final shared = c.shared[member] ?? const <String>{};
+    if (_isBot(member)) {
+      return shared.isEmpty ? null : kDemoDesires[member];
+    }
+    final user = _users[member];
+    if (user == null) return null;
+    final desires = desiresFromJson(user.desires);
+    final visible = switch (desires.visibility) {
+      DesireVisibility.onlyMe => const <String>{},
+      DesireVisibility.matches => desires.tags,
+      DesireVisibility.chosen => desires.tagsIn(shared),
+    };
+    return visible.isEmpty ? null : [...visible];
+  }
+
+  /// `ConversationDesires` for [viewer]: never more than the other member granted.
+  Json _desiresBetween(_Conversation c, String viewer) => sharedDesiresToJson(
+    SharedDesires(
+      theirs: _visibleDesires(c, c.other(viewer)),
+      mySharedGroups: c.shared[viewer] ?? const {},
+    ),
+  );
+
+  Json _share(_User user, _Conversation c, Json body) {
+    final groups = body['groups'];
+    final known = {for (final g in kDesireGroups) g.id};
+    if (groups is! List || groups.any((g) => !known.contains(g))) {
+      throw const _Error(400, 'bad_request', 'Unknown desire group');
+    }
+    final before = c.shared[user.id] ?? const <String>{};
+    final next = {...groups.cast<String>()};
+    c.shared[user.id] = next;
+    Json? message;
+    if (next.difference(before).isNotEmpty) {
+      message = _message(c, user.id, {'kind': 'desires_shared', 'text': ''});
+      final other = c.other(user.id);
+      if (_isBot(other)) unawaited(_botShares(c, user.id, other));
+    }
+    return {'desires': _desiresBetween(c, user.id), 'message': message};
+  }
+
+  /// A bot with desires shares all of them back once.
+  Future<void> _botShares(_Conversation c, String userId, String bot) async {
+    final tags = kDemoDesires[bot];
+    if (tags == null || (c.shared[bot]?.isNotEmpty ?? false)) return;
+    await Future<void>.delayed(botDelay);
+    if (!_conversations.containsKey(c.id)) return;
+    c.shared[bot] = {for (final t in tags) ?desireGroupOf(t)?.id};
+    _message(c, bot, {'kind': 'desires_shared', 'text': ''});
+  }
+
+  // ---------------------------------------------------------------- realtime
+
+  /// Every client frame received (tests read it).
+  final List<Json> clientFrames = [];
+
+  void _onClientFrame(_User user, Object? raw) {
+    if (raw is! String) return;
+    final Object? frame;
+    try {
+      frame = jsonDecode(raw);
+    } on FormatException {
+      return;
+    }
+    if (frame is! Json) return;
+    clientFrames.add(frame);
+    if (frame['type'] != 'typing') return;
+    final c = _conversations[frame['conversationId']];
+    if (c == null || !c.has(user.id)) return;
+    final other = c.other(user.id);
+    if (_isBot(other)) return;
+    _push(other, {
       'type': 'typing',
       'conversationId': c.id,
-      'typing': false,
+      'typing': frame['typing'] == true,
     });
   }
 }

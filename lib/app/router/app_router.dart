@@ -17,6 +17,7 @@ import '../../features/premium/premium_screen.dart';
 import '../../features/profile/edit_profile_screen.dart';
 import '../../features/profile/me_screen.dart';
 import '../../features/profile/notifications_screen.dart';
+import '../../features/profile/desires_settings_screen.dart';
 import '../../features/profile/privacy_screen.dart';
 import '../../features/profile/settings_screen.dart';
 import '../providers/session_providers.dart';
@@ -108,7 +109,11 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.chatPattern,
         pageBuilder: (context, state) => stackPage(
           state: state,
-          child: ChatScreen(conversationId: state.pathParameters['id']!),
+          child: ChatScreen(
+            conversationId: state.pathParameters['id']!,
+            focusComposer: state.uri.queryParameters['focus'] == '1',
+            initialDraft: state.uri.queryParameters['draft'],
+          ),
         ),
       ),
       GoRoute(
@@ -132,6 +137,11 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.privacy,
         pageBuilder: (context, state) =>
             stackPage(state: state, child: const PrivacyScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.desires,
+        pageBuilder: (context, state) =>
+            stackPage(state: state, child: const DesiresSettingsScreen()),
       ),
       GoRoute(
         path: AppRoutes.notifications,

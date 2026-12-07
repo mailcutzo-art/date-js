@@ -254,9 +254,9 @@ void main() {
   });
 
   group('MatchOverlay', () {
-    Future<MatchChoice?> open(WidgetTester tester, String tap) async {
+    Future<MatchResult?> open(WidgetTester tester, String tap) async {
       useGoldenViewport(tester);
-      MatchChoice? result;
+      MatchResult? result;
       await tester.pumpWidget(
         meltApp(
           Builder(
@@ -273,18 +273,31 @@ void main() {
       );
       await tester.tap(find.text('open'));
       await tester.pump(const Duration(milliseconds: 1600));
-      expect(find.text('It\'s a match!'), findsOneWidget);
+      expect(find.text('It\'s a match'), findsOneWidget);
       await tester.tap(find.text(tap));
       await tester.pumpAndSettle();
       return result;
     }
 
     testWidgets('Send a message resolves to message', (tester) async {
-      expect(await open(tester, 'Send a message'), MatchChoice.message);
+      final result = await open(tester, 'Send a message');
+      expect(result?.choice, MatchChoice.message);
+      expect(result?.opener, isNull);
     });
 
-    testWidgets('Keep swiping resolves to keepSwiping', (tester) async {
-      expect(await open(tester, 'Keep swiping'), MatchChoice.keepSwiping);
+    testWidgets('Keep exploring resolves to keepExploring', (tester) async {
+      final result = await open(tester, 'Keep exploring');
+      expect(result?.choice, MatchChoice.keepExploring);
+    });
+
+    testWidgets('an opener chip resolves to message with that opener', (
+      tester,
+    ) async {
+      final openers = matchOpeners(kDemoProfiles[1], kDemoProfiles[0]);
+      expect(openers, hasLength(3));
+      final result = await open(tester, openers.first);
+      expect(result?.choice, MatchChoice.message);
+      expect(result?.opener, openers.first);
     });
   });
 }

@@ -81,7 +81,9 @@ class ConversationsController extends Notifier<ConversationsState> {
           ),
         );
       case MatchCreated(:final conversation):
+        if (byId(conversation.id) != null) return;
         addMatch(conversation);
+        ref.read(lateMatchProvider.notifier).announce(conversation);
       case ConversationRemoved(:final conversationId):
         _remove(conversationId);
       case Reconnected():
@@ -115,6 +117,22 @@ class ConversationsController extends Notifier<ConversationsState> {
       if (c.other.id == profileId) return c;
     }
     return null;
+  }
+
+  /// Adds a message the server created for the user (the "you shared some desires" line).
+  void addLocal(String id, Message message) {
+    final c = byId(id);
+    if (c == null || c.messages.any((m) => m.id == message.id)) return;
+    _replace(c.copyWith(messages: [...c.messages, message]));
+  }
+
+  /// Sends the user's typing state to the other person (throttled by the chat screen).
+  void sendTyping(String id, {required bool typing}) {
+    try {
+      _repo.sendTyping(id, typing: typing);
+    } on Object {
+      // Best effort.
+    }
   }
 
   void addMatch(Conversation conversation) {
@@ -239,3 +257,18 @@ final conversationProvider = Provider.family<Conversation?, String>((ref, id) {
   }
   return null;
 });
+
+/// A match that arrived later over the live connection (someone liked back). The main shell
+/// shows a toast with a View action, not the full overlay, then clears it.
+class LateMatchController extends Notifier<Conversation?> {
+  @override
+  Conversation? build() => null;
+
+  void announce(Conversation conversation) => state = conversation;
+
+  void clear() => state = null;
+}
+
+final lateMatchProvider = NotifierProvider<LateMatchController, Conversation?>(
+  LateMatchController.new,
+);

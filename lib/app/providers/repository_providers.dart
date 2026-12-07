@@ -7,6 +7,7 @@ import '../../data/api/token_store.dart';
 import '../../data/mock/mock_repositories.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../domain/repositories/chat_repository.dart';
+import '../../domain/repositories/desires_repository.dart';
 import '../../domain/repositories/discovery_repository.dart';
 import '../../domain/repositories/profile_repository.dart';
 import 'clock_provider.dart';
@@ -45,3 +46,11 @@ final chatRepositoryProvider = Provider<ChatRepository>(
       ? ApiChatRepository(ref.watch(apiClientProvider))
       : MockChatRepository(clock: ref.watch(clockProvider)),
 );
+
+final desiresRepositoryProvider = Provider<DesiresRepository>((ref) {
+  if (useApi) return ApiDesiresRepository(ref.watch(apiClientProvider));
+  final chat = ref.watch(chatRepositoryProvider);
+  return MockDesiresRepository(
+    emit: chat is MockChatRepository ? chat.emit : null,
+  );
+});
