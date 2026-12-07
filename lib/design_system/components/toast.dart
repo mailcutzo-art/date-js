@@ -15,6 +15,15 @@ import 'melt_text.dart';
 
 enum ToastVariant { defaultVariant, destructive, success }
 
+/// A button on a toast ("View"). Tapping it runs [onPressed] and dismisses the toast.
+@immutable
+class ToastAction {
+  const ToastAction({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+}
+
 /// One toast on screen.
 @immutable
 class ToastMessage {
@@ -23,12 +32,14 @@ class ToastMessage {
     required this.title,
     this.description,
     this.variant = ToastVariant.defaultVariant,
+    this.action,
   });
 
   final int id;
   final String title;
   final String? description;
   final ToastVariant variant;
+  final ToastAction? action;
 
   @override
   String toString() => 'ToastMessage#$id($variant, $title, $description)';
@@ -54,10 +65,12 @@ class ToastController extends ChangeNotifier {
   /// Toasts on screen, oldest first.
   List<ToastMessage> get visible => List<ToastMessage>.unmodifiable(_visible);
 
+  /// Shows a toast. One with an [action] stays twice as long, so there is time to use it.
   void show(
     String title, {
     String? description,
     ToastVariant variant = ToastVariant.defaultVariant,
+    ToastAction? action,
   }) {
     if (_disposed) return;
     final duplicate = _visible.any(
@@ -69,12 +82,16 @@ class ToastController extends ChangeNotifier {
       title: title,
       description: description,
       variant: variant,
+      action: action,
     );
     _visible.add(message);
     while (_visible.length > maxVisible) {
       _remove(_visible.first.id);
     }
-    _timers[message.id] = Timer(life, () => dismiss(message.id));
+    _timers[message.id] = Timer(
+      action == null ? life : life * 2,
+      () => dismiss(message.id),
+    );
     notifyListeners();
   }
 
@@ -461,51 +478,92 @@ class ToastCard extends StatelessWidget {
       iconWidget = _PopIn(child: iconWidget);
     }
 
-    final content = Semantics(
-      container: true,
-      liveRegion: true,
-      label: announcement,
-      excludeSemantics: true,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Row(
-          children: [
-            DecoratedBox(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: tint.withValues(alpha: 0x15 / 255),
-              ),
-              child: SizedBox.square(
-                dimension: 32,
-                child: Center(child: iconWidget),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
+    final action = message.action;
+    final content = Padding(
+      padding: const EdgeInsets.all(12),
+      child: Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              container: true,
+              liveRegion: true,
+              label: announcement,
+              excludeSemantics: true,
+              child: Row(
                 children: [
-                  MeltText(
-                    message.title,
-                    variant: MeltTextVariant.toastTitle,
-                    maxLines: 3,
-                  ),
-                  if (description != null) ...[
-                    const SizedBox(height: 2),
-                    MeltText(
-                      description,
-                      variant: MeltTextVariant.toastDescription,
-                      maxLines: 5,
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: tint.withValues(alpha: 0x15 / 255),
                     ),
-                  ],
+                    child: SizedBox.square(
+                      dimension: 32,
+                      child: Center(child: iconWidget),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        MeltText(
+                          message.title,
+                          variant: MeltTextVariant.toastTitle,
+                          maxLines: 3,
+                        ),
+                        if (description != null) ...[
+                          const SizedBox(height: 2),
+                          MeltText(
+                            description,
+                            variant: MeltTextVariant.toastDescription,
+                            maxLines: 5,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
-            // Room for the close button, which is laid over it with a larger hit area.
-            const SizedBox(width: 12 + 24),
-          ],
-        ),
+          ),
+          if (action != null)
+            Semantics(
+              button: true,
+              label: action.label,
+              excludeSemantics: true,
+              onTap: () {
+                action.onPressed();
+                onClose?.call();
+              },
+              child: InkWell(
+                borderRadius: MeltRadius.mdAll,
+                onTap: () {
+                  action.onPressed();
+                  onClose?.call();
+                },
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: 48,
+                    minWidth: 48,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Center(
+                      widthFactor: 1,
+                      child: MeltText(
+                        action.label,
+                        variant: MeltTextVariant.button,
+                        color: colors.primaryText,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          // Room for the close button, which is laid over it with a larger hit area.
+          const SizedBox(width: 12 + 24),
+        ],
       ),
     );
 

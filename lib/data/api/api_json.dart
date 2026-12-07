@@ -1,5 +1,8 @@
 import '../../domain/models/conversation.dart';
+import '../../domain/models/desires.dart';
 import '../../domain/models/gender.dart';
+import '../../domain/models/geo.dart';
+import '../../domain/models/looking_for.dart';
 import '../../domain/models/message.dart';
 import '../../domain/models/preferences.dart';
 import '../../domain/models/profile.dart';
@@ -13,6 +16,16 @@ String snake(String camel) =>
 
 T _enum<T extends Enum>(List<T> values, Object? wire) =>
     values.firstWhere((v) => snake(v.name) == wire);
+
+/// Like [_enum], but null for a missing or unknown value (fields added after v0.1).
+T? _enumOrNull<T extends Enum>(List<T> values, Object? wire) {
+  for (final v in values) {
+    if (snake(v.name) == wire) return v;
+  }
+  return null;
+}
+
+List<String> _strings(Object? v) => [...?(v as List?)?.cast<String>()];
 
 String dateToJson(DateTime t) => t.toUtc().toIso8601String();
 
@@ -34,6 +47,11 @@ Json profileToJson(Profile p) => {
   'interests': p.interests,
   'verified': p.verified,
   'job': p.job,
+  'pronouns': p.pronouns,
+  'showGender': p.showGender,
+  'genderDetail': p.genderDetail,
+  'lookingFor': p.lookingFor == null ? null : snake(p.lookingFor!.name),
+  'heightCm': p.heightCm,
 };
 
 Profile profileFromJson(Json j) => Profile(
@@ -52,9 +70,14 @@ Profile profileFromJson(Json j) => Profile(
   bio: j['bio'] as String? ?? '',
   city: j['city'] as String? ?? '',
   distanceKm: (j['distanceKm'] as num?)?.toInt() ?? 0,
-  interests: [...?(j['interests'] as List?)?.cast<String>()],
+  interests: _strings(j['interests']),
   verified: j['verified'] == true,
   job: j['job'] as String?,
+  pronouns: j['pronouns'] as String?,
+  showGender: j['showGender'] != false,
+  genderDetail: j['genderDetail'] as String?,
+  lookingFor: _enumOrNull(LookingFor.values, j['lookingFor']),
+  heightCm: (j['heightCm'] as num?)?.toInt(),
 );
 
 Json preferencesToJson(Preferences p) => {
@@ -63,6 +86,7 @@ Json preferencesToJson(Preferences p) => {
   'maxAge': p.maxAge,
   'maxDistanceKm': p.maxDistanceKm,
   'verifiedOnly': p.verifiedOnly,
+  'lookingFor': [for (final l in p.lookingFor) snake(l.name)],
 };
 
 Preferences preferencesFromJson(Json j) {
@@ -76,17 +100,54 @@ Preferences preferencesFromJson(Json j) {
     maxAge: (j['maxAge'] as num?)?.toInt() ?? d.maxAge,
     maxDistanceKm: (j['maxDistanceKm'] as num?)?.toInt() ?? d.maxDistanceKm,
     verifiedOnly: j['verifiedOnly'] == true,
+    lookingFor: {
+      for (final l in (j['lookingFor'] as List?) ?? const [])
+        ?_enumOrNull(LookingFor.values, l),
+    },
   );
 }
+
+/// `Desires` on the wire. Unknown tags (an older catalogue) are dropped on read.
+Json desiresToJson(Desires d) => {
+  'tags': [...d.tags],
+  'visibility': snake(d.visibility.name),
+};
+
+Desires desiresFromJson(Json j) => Desires(
+  tags: {
+    for (final t in _strings(j['tags']))
+      if (kAllDesireTags.contains(t)) t,
+  },
+  visibility:
+      _enumOrNull(DesireVisibility.values, j['visibility']) ??
+      DesireVisibility.onlyMe,
+);
+
+/// `ConversationDesires`: what the user and one match see of each other's desires.
+Json sharedDesiresToJson(SharedDesires d) => {
+  'theirs': d.theirs,
+  'mySharedGroups': [...d.mySharedGroups],
+};
+
+SharedDesires sharedDesiresFromJson(Json? j) => j == null
+    ? const SharedDesires()
+    : SharedDesires(
+        theirs: j['theirs'] == null ? null : _strings(j['theirs']),
+        mySharedGroups: {..._strings(j['mySharedGroups'])},
+      );
 
 /// A `MessageInput`: the local id travels as `clientId`.
 Json messageToInput(Message m) => {
   'clientId': m.id,
-  'kind': m.kind.name,
+  'kind': snake(m.kind.name),
   if (m.kind == MessageKind.text) 'text': m.text,
   'imageSeed': ?m.imageSeed,
   'voiceSeconds': ?m.voiceSeconds,
+  'videoSeconds': ?m.videoSeconds,
+  if (m.kind.isMedia) 'viewOnce': m.viewOnce,
 };
+
+DateTime? _dateOrNull(Object? s) => s == null ? null : _date(s);
 
 Message messageFromJson(Json j, {required String myId}) => Message(
   id: j['id']! as String,
@@ -96,8 +157,49 @@ Message messageFromJson(Json j, {required String myId}) => Message(
   text: j['text'] as String? ?? '',
   imageSeed: (j['imageSeed'] as num?)?.toInt(),
   voiceSeconds: (j['voiceSeconds'] as num?)?.toInt(),
+  videoSeconds: (j['videoSeconds'] as num?)?.toInt(),
+  viewOnce: j['viewOnce'] == true,
+  openedAt: _dateOrNull(j['openedAt']),
   status: j['status'] == 'read' ? MessageStatus.read : MessageStatus.sent,
 );
+
+/// `OpenedMedia`: the one answer of `POST .../messages/{id}/open`.
+OpenedMedia openedMediaFromJson(Json j) => OpenedMedia(
+  kind: _enum(MessageKind.values, j['kind']),
+  seed: (j['seed']! as num).toInt(),
+  openedAt: _date(j['openedAt']),
+  videoSeconds: (j['videoSeconds'] as num?)?.toInt(),
+);
+
+Json openedMediaToJson(OpenedMedia m) => {
+  'kind': snake(m.kind.name),
+  'seed': m.seed,
+  'openedAt': dateToJson(m.openedAt),
+  'videoSeconds': ?m.videoSeconds,
+};
+
+/// `LocationUpdate`: a GPS fix. Coordinates go up once a day and never come back down.
+Json locationToJson(GeoPoint point, {bool mocked = false, double? accuracyM}) =>
+    {
+      'latitude': point.latitude,
+      'longitude': point.longitude,
+      'accuracyM': ?accuracyM,
+      'mocked': mocked,
+    };
+
+Json locationStatusToJson(LocationStatus s) => {
+  'city': s.city,
+  'updatedAt': dateToJson(s.updatedAt),
+  'nextUpdateAt': dateToJson(s.nextUpdateAt),
+};
+
+LocationStatus? locationStatusFromJson(Object? j) => j is Json
+    ? LocationStatus(
+        city: j['city']! as String,
+        updatedAt: _date(j['updatedAt']),
+        nextUpdateAt: _date(j['nextUpdateAt']),
+      )
+    : null;
 
 Conversation conversationFromJson(Json j, {required String myId}) =>
     Conversation(

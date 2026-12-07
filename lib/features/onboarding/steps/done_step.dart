@@ -3,15 +3,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers/onboarding_providers.dart';
 import '../../../design_system/design_system.dart';
-import '../../../shared/widgets/profile_avatar.dart';
-import '../../../shared/widgets/verified_badge.dart';
+import '../../../shared/widgets/profile_photo_card.dart';
 import '../setup_step_scaffold.dart';
 
-/// Last step: a recap and the way into discovery.
+/// Last step: a preview of the profile as others will see it, and the way into the feed.
 class DoneStep extends ConsumerWidget {
-  const DoneStep({required this.onFinish, this.now, super.key});
+  const DoneStep({
+    required this.onFinish,
+    this.saving = false,
+    this.now,
+    super.key,
+  });
 
   final VoidCallback onFinish;
+  final bool saving;
   final DateTime Function()? now;
 
   @override
@@ -26,41 +31,18 @@ class DoneStep extends ConsumerWidget {
         SetupStepScaffold(
           title: 'You\'re all set, ${profile.name}!',
           subtitle:
-              'Here is how your profile looks. You can change it any time.',
-          ctaLabel: 'Start discovering',
+              'This is how people will see you. You can edit it any time.',
+          ctaLabel: 'Start exploring',
+          loading: saving,
           onCta: onFinish,
-          child: Column(
-            children: [
-              Center(
-                child: ProfileAvatar(profile: profile, size: 120, ring: true),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 320),
+              child: AspectRatio(
+                aspectRatio: 3 / 4,
+                child: ProfilePhotoCard(profile: profile, interactive: false),
               ),
-              const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  MeltText(
-                    '${profile.name}, ${profile.age}',
-                    variant: MeltTextVariant.h2,
-                  ),
-                  if (profile.verified) ...[
-                    const SizedBox(width: 8),
-                    const VerifiedBadge(),
-                  ],
-                ],
-              ),
-              const SizedBox(height: 4),
-              MeltText(profile.city, variant: MeltTextVariant.muted),
-              const SizedBox(height: 16),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                alignment: WrapAlignment.center,
-                children: [
-                  for (final i in profile.interests)
-                    MeltChip(label: i, selected: true),
-                ],
-              ),
-            ],
+            ),
           ),
         ),
       ],

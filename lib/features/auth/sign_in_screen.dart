@@ -5,8 +5,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/providers/session_providers.dart';
 import '../../app/router/app_routes.dart';
+import '../../app/shell/refusals.dart';
 import '../../app/shell/root_shell.dart';
 import '../../design_system/design_system.dart';
+import '../../shared/brand/melt_drips.dart';
 
 /// Phone number entry. The "Send code" button enables at 10 digits.
 class SignInScreen extends ConsumerStatefulWidget {
@@ -42,15 +44,19 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           .read(sessionProvider.notifier)
           .requestOtp('+91${_controller.text}');
       if (mounted) await context.push(AppRoutes.otp);
-    } on Object {
+    } on Object catch (error) {
       if (mounted) {
-        ref
-            .read(toastControllerProvider)
-            .show(
-              'Could not send the code',
-              description: 'Check your connection and try again.',
-              variant: ToastVariant.destructive,
-            );
+        if (refusalMessage(error) != null) {
+          showOfflineToast(ref, error);
+        } else {
+          ref
+              .read(toastControllerProvider)
+              .show(
+                'Could not send the code',
+                description: 'Check your connection and try again.',
+                variant: ToastVariant.destructive,
+              );
+        }
       }
     } finally {
       if (mounted) setState(() => _sending = false);
@@ -65,7 +71,14 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            SubpageHeader(title: 'Sign in', onBack: context.pop),
+            MeltedHeader(
+              seed: 1,
+              child: SubpageHeader(
+                title: 'Sign in',
+                onBack: context.pop,
+                divider: false,
+              ),
+            ),
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),

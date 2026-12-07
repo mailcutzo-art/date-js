@@ -1,4 +1,5 @@
 import '../../domain/models/gender.dart';
+import '../../domain/models/looking_for.dart';
 import '../../domain/models/profile.dart';
 
 /// DEMO DATA ONLY. Fictional people; photos are generated artwork seeds, not real pictures.
@@ -21,6 +22,9 @@ const List<Profile> kDemoProfiles = [
     verified: true,
     likesYou: true,
     job: 'Product designer',
+    pronouns: 'she/her',
+    lookingFor: LookingFor.longTerm,
+    heightCm: 165,
   ),
   Profile(
     id: 'p2',
@@ -37,6 +41,8 @@ const List<Profile> kDemoProfiles = [
     interests: ['Cooking', 'Live music', 'Foodie', 'Road trips'],
     verified: true,
     job: 'Sous chef',
+    lookingFor: LookingFor.notSure,
+    heightCm: 178,
   ),
   Profile(
     id: 'p3',
@@ -55,6 +61,9 @@ const List<Profile> kDemoProfiles = [
     interests: ['Books', 'Art', 'Yoga', 'Cats'],
     likesYou: true,
     job: 'Editor',
+    pronouns: 'she/they',
+    lookingFor: LookingFor.longTerm,
+    heightCm: 160,
   ),
   Profile(
     id: 'p4',
@@ -70,6 +79,8 @@ const List<Profile> kDemoProfiles = [
     distanceKm: 9,
     interests: ['Fitness', 'Podcasts', 'Coffee', 'Board games'],
     job: 'Analyst',
+    lookingFor: LookingFor.casual,
+    heightCm: 182,
   ),
   Profile(
     id: 'p5',
@@ -88,6 +99,8 @@ const List<Profile> kDemoProfiles = [
     verified: true,
     likesYou: true,
     job: 'Physio',
+    lookingFor: LookingFor.exploring,
+    heightCm: 168,
   ),
   Profile(
     id: 'p6',
@@ -103,6 +116,8 @@ const List<Profile> kDemoProfiles = [
     distanceKm: 15,
     interests: ['Gaming', 'Movies', 'Live music', 'Foodie'],
     job: 'Game developer',
+    lookingFor: LookingFor.friends,
+    showGender: false,
   ),
   Profile(
     id: 'p7',
@@ -119,6 +134,9 @@ const List<Profile> kDemoProfiles = [
     interests: ['Hiking', 'Fitness', 'Travel', 'Coffee'],
     verified: true,
     job: 'Doctor',
+    pronouns: 'she/her',
+    lookingFor: LookingFor.longTerm,
+    heightCm: 170,
   ),
   Profile(
     id: 'p8',
@@ -135,6 +153,10 @@ const List<Profile> kDemoProfiles = [
     distanceKm: 7,
     interests: ['Live music', 'Road trips', 'Art', 'Photography'],
     job: 'DJ',
+    pronouns: 'they/them',
+    genderDetail: 'Genderfluid',
+    lookingFor: LookingFor.exploring,
+    heightCm: 175,
   ),
   Profile(
     id: 'p9',
@@ -150,6 +172,7 @@ const List<Profile> kDemoProfiles = [
     distanceKm: 2,
     interests: ['Cats', 'Art', 'Books', 'Board games'],
     job: 'Student',
+    lookingFor: LookingFor.notSure,
   ),
   Profile(
     id: 'p10',
@@ -167,6 +190,9 @@ const List<Profile> kDemoProfiles = [
     interests: ['Podcasts', 'Cooking', 'Travel', 'Dogs'],
     verified: true,
     job: 'Founder',
+    pronouns: 'he/him',
+    lookingFor: LookingFor.longTerm,
+    heightCm: 180,
   ),
   // Seeded matches: they start with a conversation and never appear in the swipe deck.
   Profile(
@@ -185,6 +211,8 @@ const List<Profile> kDemoProfiles = [
     interests: ['Hiking', 'Coffee', 'Photography'],
     verified: true,
     job: 'Architect',
+    lookingFor: LookingFor.longTerm,
+    heightCm: 163,
   ),
   Profile(
     id: 'p12',
@@ -200,8 +228,48 @@ const List<Profile> kDemoProfiles = [
     distanceKm: 8,
     interests: ['Live music', 'Cooking', 'Movies'],
     job: 'Musician',
+    lookingFor: LookingFor.casual,
+    heightCm: 176,
+  ),
+  // A fresh match nobody has written to yet: the Chats tab's "New matches" row.
+  Profile(
+    id: 'p13',
+    name: 'Noor',
+    age: 25,
+    gender: Gender.woman,
+    photos: [
+      ProfilePhoto(id: 'p13a', seed: 131),
+      ProfilePhoto(id: 'p13b', seed: 132),
+    ],
+    bio: 'Bookshop crawls, then the best chai in town.',
+    city: 'Bengaluru',
+    distanceKm: 4,
+    interests: ['Books', 'Coffee', 'Art'],
+    verified: true,
+    job: 'Editor',
+    lookingFor: LookingFor.notSure,
+    heightCm: 160,
   ),
 ];
 
 /// People the user already matched with in the demo; the deck skips them.
-const Set<String> kSeededMatchIds = {'p11', 'p12'};
+const Set<String> kSeededMatchIds = {'p11', 'p12', 'p13'};
+
+/// DEMO DATA ONLY. The bots' desires, kept apart from [kDemoProfiles] like the real model does.
+/// A bot shares all of them with a match once that match shares theirs; Tara already has.
+const Map<String, List<String>> kDemoDesires = {
+  'p1': [
+    'Slow dates',
+    'Weekend getaways',
+    'Deep conversations',
+    'Flirty banter',
+  ],
+  'p3': ['Love letters', 'Slow mornings', 'Taking it slow'],
+  'p5': ['Dancing till late', 'Spontaneous trips', 'Playful teasing'],
+  'p8': ['Late-night drives', 'Trying new things together', 'Equal partners'],
+  'p10': ['Candlelit dinners', 'Taking the lead', 'Lots of cuddling'],
+  'p11': ['Stargazing', 'Slow mornings', 'Slow dates', 'Deep conversations'],
+};
+
+/// Seeded match whose desires are already shared with the demo user.
+const String kDesiresSharedById = 'p11';

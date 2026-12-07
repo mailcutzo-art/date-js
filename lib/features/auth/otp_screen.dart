@@ -10,6 +10,7 @@ import '../../app/shell/root_shell.dart';
 import '../../design_system/design_system.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../shared/widgets/otp_field.dart';
+import '../../shared/brand/melt_drips.dart';
 
 /// Six-digit code entry with a resend countdown. A wrong code shakes the boxes.
 class OtpScreen extends ConsumerStatefulWidget {
@@ -64,10 +65,10 @@ class _OtpScreenState extends ConsumerState<OtpScreen>
     final bool ok;
     try {
       ok = await ref.read(sessionProvider.notifier).verifyOtp(code);
-    } on Object {
+    } on Object catch (error) {
       if (!mounted) return;
       setState(() => _verifying = false);
-      showOfflineToast(ref);
+      showOfflineToast(ref, error);
       return;
     }
     if (!mounted) return;
@@ -85,8 +86,8 @@ class _OtpScreenState extends ConsumerState<OtpScreen>
       await ref
           .read(sessionProvider.notifier)
           .requestOtp(ref.read(sessionProvider).phone);
-    } on Object {
-      if (mounted) showOfflineToast(ref);
+    } on Object catch (error) {
+      if (mounted) showOfflineToast(ref, error);
       return;
     }
     if (!mounted) return;
@@ -103,7 +104,14 @@ class _OtpScreenState extends ConsumerState<OtpScreen>
       body: SafeArea(
         child: Column(
           children: [
-            SubpageHeader(title: 'Verify', onBack: context.pop),
+            MeltedHeader(
+              seed: 2,
+              child: SubpageHeader(
+                title: 'Verify',
+                onBack: context.pop,
+                divider: false,
+              ),
+            ),
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(24),

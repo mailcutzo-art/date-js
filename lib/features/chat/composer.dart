@@ -9,14 +9,22 @@ import '../../design_system/design_system.dart';
 class Composer extends StatefulWidget {
   const Composer({
     required this.onSendText,
-    required this.onSendPhoto,
+    required this.onAttach,
     required this.onSendVoice,
     this.controller,
+    this.autofocus = false,
+    this.semanticLabel = 'Message',
     super.key,
   });
 
+  /// Focuses the field when the chat opens (right after a match).
+  final bool autofocus;
+  final String semanticLabel;
+
   final ValueChanged<String> onSendText;
-  final VoidCallback onSendPhoto;
+
+  /// Opens the attach sheet (photo or video, view once by default).
+  final VoidCallback onAttach;
   final ValueChanged<int> onSendVoice;
 
   /// Lets the chat prefill the field (suggested openers).
@@ -98,15 +106,17 @@ class _ComposerState extends State<Composer> {
       children: [
         CircleIconButton(
           icon: MeltIcons.image,
-          semanticLabel: 'Send a photo',
+          semanticLabel: 'Send a photo or video',
           tone: CircleButtonTone.soft,
-          onPressed: widget.onSendPhoto,
+          onPressed: widget.onAttach,
         ),
         const SizedBox(width: 8),
         Expanded(
           child: MeltTextField(
             controller: _text,
             hint: 'Message',
+            semanticLabel: widget.semanticLabel,
+            autofocus: widget.autofocus,
             minLines: 1,
             maxLines: 4,
             textCapitalization: TextCapitalization.sentences,
@@ -187,8 +197,8 @@ class _RecDotState extends State<_RecDot> with SingleTickerProviderStateMixin {
       child: Container(
         width: 10,
         height: 10,
-        decoration: const BoxDecoration(
-          color: MeltPalette.youtubeRed,
+        decoration: BoxDecoration(
+          color: context.colors.error,
           shape: BoxShape.circle,
         ),
       ),

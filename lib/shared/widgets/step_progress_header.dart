@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../../design_system/design_system.dart';
 
-/// Top bar of the multi-step setup: back button (hidden on the first step) and a progress bar.
+/// Top bar of the multi-step setup: back button (hidden on the first step), a progress bar and
+/// an "Optional" tag on steps that can be skipped.
 class StepProgressHeader extends StatelessWidget {
   const StepProgressHeader({
     required this.step,
     required this.total,
     this.onBack,
+    this.optional = false,
     super.key,
   });
 
@@ -15,15 +17,22 @@ class StepProgressHeader extends StatelessWidget {
   final int step;
   final int total;
   final VoidCallback? onBack;
+  final bool optional;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 8, 20, 0),
+      padding: const EdgeInsets.fromLTRB(
+        MeltSpace.sm,
+        MeltSpace.sm,
+        MeltSpace.xl,
+        0,
+      ),
       child: Row(
         children: [
           SizedBox(
-            width: 48,
+            width: MeltSpace.xl5,
+            height: MeltSpace.xl5,
             child: onBack == null
                 ? null
                 : CircleIconButton(
@@ -34,11 +43,11 @@ class StepProgressHeader extends StatelessWidget {
                     onPressed: onBack,
                   ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: MeltSpace.sm),
           Expanded(
             child: TweenAnimationBuilder<double>(
               tween: Tween(end: (step + 1) / total),
-              duration: MeltMotion.progress * 1.5,
+              duration: MeltMotion.of(context, MeltMotion.progress * 1.5),
               curve: MeltMotion.fastOutSlowIn,
               builder: (context, value, _) => MeltProgressBar(
                 progress: value,
@@ -47,6 +56,14 @@ class StepProgressHeader extends StatelessWidget {
               ),
             ),
           ),
+          if (optional) ...[
+            const SizedBox(width: MeltSpace.md),
+            const MeltBadge(
+              text: 'Optional',
+              variant: MeltBadgeVariant.muted,
+              small: true,
+            ),
+          ],
         ],
       ),
     );

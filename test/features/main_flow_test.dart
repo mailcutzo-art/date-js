@@ -1,6 +1,10 @@
 import 'package:date_js/app/providers/chat_providers.dart';
+import 'package:date_js/app/providers/discover_providers.dart';
 import 'package:date_js/app/providers/session_providers.dart';
 import 'package:date_js/design_system/design_system.dart';
+import 'package:date_js/domain/models/gender.dart';
+import 'package:date_js/domain/models/looking_for.dart';
+import 'package:date_js/domain/models/preferences.dart';
 import 'package:date_js/shared/widgets/main_nav_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,13 +34,17 @@ Future<void> openTab(WidgetTester tester, String label) async {
 
 void main() {
   group('Discover', () {
-    testWidgets('shows the first profile and advances on Pass', (tester) async {
+    testWidgets('shows a full card with Like, super like and ⋯', (
+      tester,
+    ) async {
       final handle = tester.ensureSemantics();
       await pumpSignedIn(tester);
       expect(find.text('Aria, 27'), findsOneWidget);
-      await tapLabel(tester, 'Pass');
-      expect(find.text('Rohan, 29'), findsOneWidget);
-      expect(find.text('Aria, 27'), findsNothing);
+      expect(find.bySemanticsLabel('Like Aria'), findsOneWidget);
+      expect(find.bySemanticsLabel('Super like Aria'), findsOneWidget);
+      expect(find.bySemanticsLabel('More options for Aria'), findsOneWidget);
+      expect(find.bySemanticsLabel('More about Aria'), findsOneWidget);
+      expect(find.text('Long-term partner'), findsWidgets);
       handle.dispose();
     });
 
@@ -45,54 +53,183 @@ void main() {
     ) async {
       final handle = tester.ensureSemantics();
       final container = await pumpSignedIn(tester);
-      await tapLabel(tester, 'Like'); // Aria likes the demo user
-      expect(find.text('It\'s a match!'), findsOneWidget);
+      await tapLabel(tester, 'Like Aria'); // Aria likes the demo user
+      expect(find.text('It\'s a match'), findsOneWidget);
       expect(find.text('You and Aria like each other.'), findsOneWidget);
       expect(
         container.read(conversationsProvider).items.map((c) => c.id),
         contains('c-p1'),
       );
 
-      await tester.tap(find.text('Keep swiping'));
+      await tester.tap(find.text('Keep exploring'));
       await tester.pumpAndSettle();
-      expect(find.text('It\'s a match!'), findsNothing);
-      expect(find.text('Rohan, 29'), findsOneWidget);
+      expect(find.text('It\'s a match'), findsNothing);
+      expect(container.read(discoverProvider).liked, contains('p1'));
+      // The feed moved on by itself; Aria's card now reads "Liked".
+      tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position
+          .jumpTo(0);
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('You liked Aria'), findsOneWidget);
       handle.dispose();
     });
 
-    testWidgets('a match can jump straight into the chat', (tester) async {
+    testWidgets(
+      'a match goes straight into the chat with the composer focused',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        await pumpSignedIn(tester);
+        await tapLabel(tester, 'Like Aria');
+        await tester.tap(find.text('Send a message'));
+        await tester.pumpAndSettle();
+        expect(find.text('You matched with Aria'), findsOneWidget);
+        final field = tester.widget<EditableText>(find.byType(EditableText));
+        expect(field.focusNode.hasFocus, isTrue);
+        handle.dispose();
+      },
+    );
+
+    testWidgets('an opener from the overlay fills the composer, unsent', (
+      tester,
+    ) async {
       final handle = tester.ensureSemantics();
-      await pumpSignedIn(tester);
-      await tapLabel(tester, 'Like');
-      await tester.tap(find.text('Send a message'));
+      final container = await pumpSignedIn(tester);
+      await tapLabel(tester, 'Like Aria');
+      final opener = find.byWidgetPredicate(
+        (w) =>
+            w is MeltPressable &&
+            (w.semanticLabel?.startsWith('Use opener:') ?? false),
+      );
+      expect(opener, findsNWidgets(3));
+      final label = tester.widget<MeltPressable>(opener.first).semanticLabel!;
+      final text = label.substring('Use opener: '.length);
+      await tester.tap(opener.first);
       await tester.pumpAndSettle();
-      expect(find.text('You matched with Aria'), findsOneWidget);
+      final field = tester.widget<EditableText>(find.byType(EditableText));
+      expect(field.controller.text, text);
+      expect(
+        container.read(conversationProvider('c-p1'))!.hasMessages,
+        isFalse,
+      );
       handle.dispose();
     });
 
-    testWidgets('liking someone who has not liked you back does not match', (
+    testWidgets('a like without a like back turns Liked and moves on', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      final container = await pumpSignedIn(tester);
+      final feed = find.byType(Scrollable).first;
+      // Scroll past Aria: nothing is recorded, and Rohan is on top.
+      await tester.drag(feed, const Offset(0, -500));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.bySemanticsLabel('Like Rohan'));
+      await tester.pumpAndSettle();
+      await tapLabel(tester, 'Like Rohan'); // Rohan has not liked the user
+      expect(find.text('It\'s a match'), findsNothing);
+      expect(container.read(discoverProvider).liked, {'p2'});
+      final position = tester.state<ScrollableState>(feed).position;
+      expect(position.pixels, greaterThan(500), reason: 'scrolled on');
+      handle.dispose();
+    });
+
+    testWidgets('scrolling past records nothing and ranks them later', (
+      tester,
+    ) async {
+      final container = await pumpSignedIn(tester);
+      final first = container.read(discoverProvider).deck.first.id;
+      final feed = find.byType(Scrollable).first;
+      await tester.drag(feed, const Offset(0, -900));
+      await tester.pumpAndSettle();
+      final reload = container.read(discoverProvider.notifier).load();
+      await tester.pumpAndSettle();
+      await reload;
+      final deck = container.read(discoverProvider).deck;
+      expect(deck.map((p) => p.id), contains(first), reason: 'not a pass');
+      expect(deck.first.id, isNot(first), reason: 'unseen people first');
+    });
+
+    testWidgets('the name opens the full profile and back returns', (
       tester,
     ) async {
       final handle = tester.ensureSemantics();
       await pumpSignedIn(tester);
-      await tapLabel(tester, 'Pass'); // Aria
-      await tapLabel(tester, 'Like'); // Rohan: likesYou false
-      expect(find.text('It\'s a match!'), findsNothing);
-      expect(find.text('Meera, 25'), findsOneWidget);
-      handle.dispose();
-    });
-
-    testWidgets('the info button opens the full profile and back returns', (
-      tester,
-    ) async {
-      final handle = tester.ensureSemantics();
-      await pumpSignedIn(tester);
-      await tapLabel(tester, 'View Aria\'s profile');
+      await tapLabel(tester, 'Open Aria\'s full profile');
       expect(find.text('ABOUT'), findsOneWidget);
       expect(find.textContaining('Sunday market regular'), findsOneWidget);
-      expect(find.text('Hiking'), findsOneWidget);
+      expect(find.bySemanticsLabel('Like Aria'), findsOneWidget);
       await tapLabel(tester, 'Back');
       expect(find.text('Aria, 27'), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('swiping a card sideways shows the details, back returns', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      final container = await pumpSignedIn(tester);
+      await tester.drag(find.text('Aria, 27'), const Offset(-400, 0));
+      await tester.pumpAndSettle();
+      expect(find.text('BASICS'), findsOneWidget);
+      expect(find.text('ABOUT'), findsOneWidget);
+      expect(container.read(feedHintSeenProvider), isTrue, reason: 'hint used');
+      expect(find.bySemanticsLabel('More about Aria'), findsNothing);
+      // The panel scrolls on its own; its Like works too.
+      expect(find.bySemanticsLabel('Like Aria'), findsOneWidget);
+      await tapLabel(tester, 'Back to Aria\'s photos');
+      expect(find.text('BASICS'), findsNothing);
+      handle.dispose();
+    });
+
+    testWidgets('a vertical drag on a card still scrolls the feed', (
+      tester,
+    ) async {
+      await pumpSignedIn(tester);
+      final feed = find.byType(Scrollable).first;
+      await tester.drag(find.text('Aria, 27'), const Offset(-20, -400));
+      await tester.pumpAndSettle();
+      // Everything past the drag slop moved the feed.
+      expect(
+        tester.state<ScrollableState>(feed).position.pixels,
+        greaterThan(350),
+      );
+      expect(find.text('BASICS'), findsNothing, reason: 'no page change');
+    });
+
+    testWidgets('Not for me sends a real pass: they never come back', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      final container = await pumpSignedIn(tester);
+      await tapLabel(tester, 'More options for Aria');
+      await tester.tap(find.text('Not for me'));
+      await tester.pumpAndSettle();
+      expect(find.text('Aria, 27'), findsNothing);
+      expect(find.text('You won\'t see Aria again.'), findsOneWidget);
+      final reload = container.read(discoverProvider.notifier).load();
+      await tester.pumpAndSettle();
+      await reload;
+      expect(
+        container.read(discoverProvider).deck.map((p) => p.id),
+        isNot(contains('p1')),
+      );
+      await tester.pump(const Duration(seconds: 4));
+      handle.dispose();
+    });
+
+    testWidgets('Block from the ⋯ menu removes them from the feed', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpSignedIn(tester);
+      await tapLabel(tester, 'More options for Aria');
+      await tester.tap(find.text('Block'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Block').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Aria, 27'), findsNothing);
+      await tester.pump(const Duration(seconds: 4));
       handle.dispose();
     });
 
@@ -100,25 +237,35 @@ void main() {
       tester,
     ) async {
       final handle = tester.ensureSemantics();
-      await pumpSignedIn(tester);
-      await tapLabel(tester, 'Super like'); // Aria: matches, overlay
-      await tester.tap(find.text('Keep swiping'));
+      final container = await pumpSignedIn(tester);
+      expect(
+        find.bySemanticsLabel('1 of 1 super likes left today'),
+        findsOneWidget,
+      );
+      await tapLabel(tester, 'Super like Aria'); // Aria: matches, overlay
+      await tester.tap(find.text('Keep exploring'));
       await tester.pumpAndSettle();
-      await tapLabel(tester, 'Super like'); // Rohan: limit reached
+      expect(container.read(discoverProvider).superLikesUsed, 1);
+      expect(
+        find.bySemanticsLabel('0 of 1 super likes left today'),
+        findsOneWidget,
+      );
+      await tapLabel(tester, 'Super like Rohan'); // limit reached
       expect(find.text('Out of Super Likes'), findsOneWidget);
-      expect(find.text('Rohan, 29'), findsOneWidget, reason: 'card put back');
+      expect(container.read(discoverProvider).liked, isNot(contains('p2')));
       handle.dispose();
     });
 
-    testWidgets('filters narrow the deck', (tester) async {
+    testWidgets('filters narrow the feed', (tester) async {
       final handle = tester.ensureSemantics();
       await pumpSignedIn(tester);
       await tapLabel(tester, 'Filters');
       // Show only men.
-      await tester.tap(find.widgetWithText(MeltChip, 'Woman'));
+      await tester.tap(find.widgetWithText(MeltChip, 'Women'));
       await tester.pump();
-      await tester.tap(find.widgetWithText(MeltChip, 'Non-binary'));
+      await tester.tap(find.widgetWithText(MeltChip, 'Non-binary people'));
       await tester.pump();
+      await tester.ensureVisible(find.text('Apply'));
       await tester.tap(find.text('Apply'));
       await tester.pumpAndSettle();
       expect(find.text('Rohan, 29'), findsOneWidget);
@@ -126,13 +273,36 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('verified-only is a Premium filter', (tester) async {
+    testWidgets('filters can narrow by what people are looking for', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      final container = await pumpSignedIn(tester);
+      await tapLabel(tester, 'Filters');
+      await tester.ensureVisible(find.widgetWithText(MeltChip, 'New friends'));
+      await tester.tap(find.widgetWithText(MeltChip, 'New friends'));
+      await tester.pump();
+      await tester.ensureVisible(find.text('Apply'));
+      await tester.tap(find.text('Apply'));
+      await tester.pumpAndSettle();
+      final deck = container.read(discoverProvider).deck;
+      expect(deck, isNotEmpty);
+      expect(deck.every((p) => p.lookingFor == LookingFor.friends), isTrue);
+      handle.dispose();
+    });
+
+    testWidgets('verified-only is locked until verified or Premium', (
+      tester,
+    ) async {
       final handle = tester.ensureSemantics();
       await pumpSignedIn(tester);
       await tapLabel(tester, 'Filters');
+      await tester.ensureVisible(
+        find.bySemanticsLabel('Verified profiles only').last,
+      );
       await tester.tap(find.bySemanticsLabel('Verified profiles only').last);
       await tester.pumpAndSettle();
-      expect(find.text('Verified-only is a Premium filter'), findsOneWidget);
+      expect(find.text('Verified-only needs a badge'), findsOneWidget);
       handle.dispose();
     });
 
@@ -147,42 +317,37 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('That\'s everyone for now'), findsOneWidget);
       expect(find.text('Change filters'), findsOneWidget);
-      // The header snaps back on the way up and the first person is still there.
-      await tester.scrollUntilVisible(
-        find.text('Aria, 27'),
-        -400,
-        scrollable: find.byType(Scrollable).first,
-      );
+      tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position
+          .jumpTo(0);
       await tester.pumpAndSettle();
-      expect(find.text('Melt'), findsOneWidget);
+      expect(find.text('Aria, 27'), findsOneWidget);
+      expect(find.text('Melt'), findsOneWidget, reason: 'fixed header');
     });
 
-    testWidgets('swiping a card left passes and right likes', (tester) async {
-      await pumpSignedIn(tester);
-      await tester.drag(find.text('Aria, 27'), const Offset(-500, 0));
+    testWidgets('an empty feed offers Widen filters and Check back later', (
+      tester,
+    ) async {
+      final container = await pumpSignedIn(tester);
+      container
+          .read(sessionProvider.notifier)
+          .updatePreferences(
+            const Preferences(
+              interestedIn: {Gender.nonBinary},
+              minAge: 70,
+              maxAge: 80,
+            ),
+          );
       await tester.pumpAndSettle();
-      expect(find.text('Aria, 27'), findsNothing);
-      expect(find.text('It\'s a match!'), findsNothing);
-
-      await tester.drag(find.text('Rohan, 29'), const Offset(500, 0));
-      await tester.pumpAndSettle();
-      expect(find.text('Rohan, 29'), findsNothing);
-      expect(find.text('It\'s a match!'), findsNothing, reason: 'no like back');
-      expect(find.text('Meera, 25'), findsOneWidget);
-    });
-
-    testWidgets('an empty deck offers to adjust the filters', (tester) async {
-      final handle = tester.ensureSemantics();
-      await pumpSignedIn(tester);
-      for (var i = 0; i < 10; i++) {
-        if (find.text('You\'ve seen everyone nearby').evaluate().isNotEmpty) {
-          break;
-        }
-        await tapLabel(tester, 'Pass');
-      }
       expect(find.text('You\'ve seen everyone nearby'), findsOneWidget);
-      expect(find.text('Adjust filters'), findsOneWidget);
-      handle.dispose();
+      expect(find.text('Check back later'), findsOneWidget);
+      await tester.tap(find.text('Widen filters'));
+      await tester.pumpAndSettle();
+      final prefs = container.read(preferencesProvider);
+      expect(prefs.minAge, 65);
+      expect(prefs.maxDistanceKm, 100);
+      await tester.pump(const Duration(seconds: 4));
     });
   });
 
@@ -247,7 +412,7 @@ void main() {
       await openTab(tester, 'Chats');
       await tester.tap(find.text('Vikram'));
       await tester.pumpAndSettle();
-      await tapLabel(tester, 'Chat options');
+      await tapLabel(tester, 'Chat options for Vikram');
       await tester.tap(find.text('Block'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Block').last);
@@ -263,7 +428,7 @@ void main() {
       await openTab(tester, 'Chats');
       await tester.tap(find.text('Vikram'));
       await tester.pumpAndSettle();
-      await tapLabel(tester, 'Chat options');
+      await tapLabel(tester, 'Chat options for Vikram');
       await tester.tap(find.text('Report'));
       await tester.pumpAndSettle();
       expect(find.text('Report Vikram'), findsOneWidget);

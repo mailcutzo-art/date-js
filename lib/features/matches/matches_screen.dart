@@ -41,9 +41,12 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(20, 12, 20, 12),
-              child: MeltText('Matches', variant: MeltTextVariant.h2),
+            const MeltedHeader(
+              seed: 4,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(20, 12, 20, 12),
+                child: MeltText('Matches', variant: MeltTextVariant.h2),
+              ),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),

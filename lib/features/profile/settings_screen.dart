@@ -11,6 +11,7 @@ import '../../app/router/app_router.dart' show kShowcaseEnabled;
 import '../../core/config/app_info.dart';
 import '../../design_system/design_system.dart';
 import '../../shared/widgets/settings_tile.dart';
+import '../../shared/brand/melt_drips.dart';
 
 /// Account settings: contact info, notification and privacy entry points, theme, sign out and
 /// delete.
@@ -45,8 +46,8 @@ class SettingsScreen extends ConsumerWidget {
     ref.read(onboardingProvider.notifier).reset();
     try {
       await ref.read(sessionProvider.notifier).deleteAccount();
-    } on Object {
-      if (context.mounted) showOfflineToast(ref);
+    } on Object catch (error) {
+      if (context.mounted) showOfflineToast(ref, error);
     }
   }
 
@@ -58,7 +59,14 @@ class SettingsScreen extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
-            SubpageHeader(title: 'Settings', onBack: context.pop),
+            MeltedHeader(
+              seed: 9,
+              child: SubpageHeader(
+                title: 'Settings',
+                onBack: context.pop,
+                divider: false,
+              ),
+            ),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),

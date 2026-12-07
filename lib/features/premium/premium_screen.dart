@@ -88,56 +88,73 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen>
       body: SafeArea(
         child: Column(
           children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                child: CircleIconButton(
-                  icon: MeltIcons.close,
-                  semanticLabel: 'Close',
-                  tone: CircleButtonTone.soft,
-                  diameter: 40,
-                  onPressed: context.pop,
+            MeltedHeader(
+              seed: 11,
+              strength: 1.6,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+                  child: CircleIconButton(
+                    icon: MeltIcons.close,
+                    semanticLabel: 'Close',
+                    tone: CircleButtonTone.soft,
+                    diameter: 40,
+                    onPressed: context.pop,
+                  ),
                 ),
               ),
             ),
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-                children: [
-                  _Hero(glow: _glow),
-                  const SizedBox(height: 20),
-                  MeltText(
-                    premium ? 'Premium is active' : 'Go Premium',
-                    variant: MeltTextVariant.h1,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 6),
-                  const MeltText(
-                    'Meet people faster, with more control.',
-                    variant: MeltTextVariant.muted,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 16),
-                  const _Benefit(MeltIcons.heart, 'See everyone who likes you'),
-                  const _Benefit(MeltIcons.gem, '5 Super Likes every day'),
-                  const _Benefit(
-                    MeltIcons.checkCircle,
-                    'Filter to verified profiles only',
-                  ),
-                  const _Benefit(MeltIcons.eyeOff, 'Incognito mode'),
-                  if (!premium) ...[
-                    const SizedBox(height: 24),
-                    for (var i = 0; i < _plans.length; i++) ...[
-                      _PlanCard(
-                        plan: _plans[i],
-                        selected: i == _selected,
-                        onTap: () => setState(() => _selected = i),
-                      ),
-                      const SizedBox(height: 10),
+              // The list fades out under the buttons instead of being cut off.
+              child: ShaderMask(
+                blendMode: BlendMode.dstIn,
+                shaderCallback: (rect) => const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.black, Colors.black, Colors.transparent],
+                  stops: [0, 0.93, 1],
+                ).createShader(rect),
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+                  children: [
+                    _Hero(glow: _glow),
+                    const SizedBox(height: 20),
+                    MeltText(
+                      premium ? 'Premium is active' : 'Go Premium',
+                      variant: MeltTextVariant.h1,
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 6),
+                    const MeltText(
+                      'Meet people faster, with more control.',
+                      variant: MeltTextVariant.muted,
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
+                    const _Benefit(
+                      MeltIcons.heart,
+                      'See everyone who likes you',
+                    ),
+                    const _Benefit(MeltIcons.gem, '5 Super Likes every day'),
+                    const _Benefit(
+                      MeltIcons.checkCircle,
+                      'Filter to verified profiles only',
+                    ),
+                    const _Benefit(MeltIcons.eyeOff, 'Incognito mode'),
+                    if (!premium) ...[
+                      const SizedBox(height: 24),
+                      for (var i = 0; i < _plans.length; i++) ...[
+                        _PlanCard(
+                          plan: _plans[i],
+                          selected: i == _selected,
+                          onTap: () => setState(() => _selected = i),
+                        ),
+                        const SizedBox(height: 10),
+                      ],
                     ],
                   ],
-                ],
+                ),
               ),
             ),
             Padding(
@@ -194,53 +211,82 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen>
   }
 }
 
-/// Poster hero: rippling brand waves, a crown on a cream starburst and "Date like a queen".
-/// The waves slowly breathe (the starburst scales) unless animations are turned off.
+/// Poster hero: layered bands of brand colour, each melting into the next and all melting off the bottom of the card in heavy drips, a
+/// crown on a cream starburst and "Date like a queen". The drips slowly stretch and the
+/// starburst breathes, unless animations are turned off.
 class _Hero extends StatelessWidget {
   const _Hero({required this.glow});
 
   final Animation<double> glow;
 
+  /// The poster itself; the drips hang [_drip] below it.
+  static const double _poster = 188;
+  static const double _drip = 52;
+
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: MeltRadius.xxlAll,
-      child: SizedBox(
-        height: 236,
-        child: Stack(
-          children: [
-            const Positioned.fill(
-              child: WavyBackdrop(seed: 5, focus: Alignment(0.6, 0.3)),
-            ),
-            Positioned(
-              right: -18,
-              bottom: -26,
-              child: AnimatedBuilder(
-                animation: glow,
-                builder: (context, child) => Transform.scale(
-                  scale: 1 + 0.06 * Curves.easeInOut.transform(glow.value),
-                  child: child,
-                ),
-                child: const Starburst(
-                  size: 170,
-                  child: CrownDoodle(size: 78, angle: -0.1),
+    const total = _poster + _drip;
+    return SizedBox(
+      height: total,
+      child: AnimatedBuilder(
+        animation: glow,
+        builder: (context, _) {
+          final t = Curves.easeInOut.transform(glow.value);
+          final stretch = 0.86 + 0.14 * t;
+          return Stack(
+            children: [
+              Positioned.fill(
+                child: ClipRRect(
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(MeltRadius.xxl),
+                  ),
+                  child: ClipPath(
+                    clipper: MeltDripClipper(
+                      seed: 7,
+                      drips: 5,
+                      baseline: _poster / total,
+                      stretch: stretch,
+                    ),
+                    child: MeltedLayers(seed: 5, stretch: stretch),
+                  ),
                 ),
               ),
-            ),
-            const Positioned(
-              left: 18,
-              top: 26,
-              child: PosterTitle(
-                lines: [
-                  PosterLine('Date like a', scale: 0.55),
-                  PosterLine('queen', scale: 1.2),
-                ],
-                size: 46,
-                align: CrossAxisAlignment.start,
+              Positioned.fill(
+                child: MeltDrips(
+                  color: Colors.transparent,
+                  gloss: Colors.white.withValues(alpha: 0.28),
+                  seed: 7,
+                  drips: 5,
+                  baseline: _poster / total,
+                  stretch: stretch,
+                ),
               ),
-            ),
-          ],
-        ),
+              Positioned(
+                right: -14,
+                top: 30,
+                child: Transform.scale(
+                  scale: 1 + 0.06 * t,
+                  child: const Starburst(
+                    size: 156,
+                    child: CrownDoodle(size: 72, angle: -0.1),
+                  ),
+                ),
+              ),
+              const Positioned(
+                left: 18,
+                top: 26,
+                child: PosterTitle(
+                  lines: [
+                    PosterLine('Date like a', scale: 0.55),
+                    PosterLine('queen', scale: 1.2),
+                  ],
+                  size: 46,
+                  align: CrossAxisAlignment.start,
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -261,13 +307,16 @@ class _Benefit extends StatelessWidget {
           Container(
             width: 36,
             height: 36,
-            decoration: BoxDecoration(
-              color: MeltPalette.nightInk,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: MeltPalette.cream, width: 1.5),
+            decoration: ShapeDecoration(
+              color: context.colors.ink,
+              shape: const MeltShapeBorder(MeltShape.organicPebble),
             ),
             alignment: Alignment.center,
-            child: MeltIcon(icon, size: 18, color: MeltPalette.cream),
+            child: MeltIcon(
+              icon,
+              size: 18,
+              color: context.colors.inkForeground,
+            ),
           ),
           const SizedBox(width: 14),
           Expanded(child: MeltText(text, variant: MeltTextVariant.p)),

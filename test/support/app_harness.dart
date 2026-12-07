@@ -5,9 +5,13 @@ import 'package:date_js/app/providers/clock_provider.dart';
 import 'package:date_js/app/providers/onboarding_providers.dart';
 import 'package:date_js/app/providers/repository_providers.dart';
 import 'package:date_js/app/providers/session_providers.dart';
+import 'package:date_js/app/providers/theme_providers.dart';
+import 'package:date_js/data/device/location_service.dart';
 import 'package:date_js/data/mock/mock_repositories.dart';
+import 'package:date_js/domain/models/geo.dart';
 import 'package:date_js/domain/models/gender.dart';
 import 'package:date_js/domain/models/profile.dart';
+import 'package:date_js/domain/security/guardrails.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -49,34 +53,67 @@ class SeededDraft extends OnboardingController {
   OnboardingDraft build() => _initial;
 }
 
+class FixedThemeMode extends ThemeModeController {
+  FixedThemeMode(this._mode);
+
+  final ThemeMode _mode;
+
+  @override
+  ThemeMode build() => _mode;
+}
+
 SessionState signedIn({bool premium = false}) =>
     SessionState(stage: AuthStage.signedIn, me: kTestMe, premium: premium);
 
-/// The whole app with zero-latency demo repositories.
+/// The whole app with zero-latency demo repositories. [themeMode] defaults to the app's own
+/// default (dark); pass [ThemeMode.light] to see the light theme.
 Widget testApp({
   SessionState? session,
   OnboardingDraft? draft,
+  ThemeMode? themeMode,
   List<Override> overrides = const [],
 }) {
   return ProviderScope(
     overrides: [
       authRepositoryProvider.overrideWithValue(
-        MockAuthRepository(latency: Duration.zero),
+        MockAuthRepository(
+          latency: Duration.zero,
+          guard: Guardrails(clock: () => kTestNow),
+        ),
       ),
       discoveryRepositoryProvider.overrideWithValue(
-        MockDiscoveryRepository(latency: Duration.zero),
+        MockDiscoveryRepository(
+          latency: Duration.zero,
+          guard: Guardrails(clock: () => kTestNow),
+        ),
       ),
       profileRepositoryProvider.overrideWithValue(
-        MockProfileRepository(latency: Duration.zero),
+        MockProfileRepository(
+          latency: Duration.zero,
+          guard: Guardrails(clock: () => kTestNow),
+        ),
       ),
       clockProvider.overrideWithValue(() => kTestNow),
+      locationServiceProvider.overrideWithValue(
+        const FixedLocationService(LocationReading(GeoPoint(12.97, 77.59))),
+      ),
       chatRepositoryProvider.overrideWithValue(
         MockChatRepository(latency: Duration.zero, clock: () => kTestNow),
       ),
+      desiresRepositoryProvider.overrideWith((ref) {
+        final chat = ref.watch(chatRepositoryProvider);
+        return MockDesiresRepository(
+          latency: Duration.zero,
+          emit: chat is MockChatRepository ? chat.emit : null,
+          clock: () => kTestNow,
+        );
+      }),
       if (session != null)
         sessionProvider.overrideWith(() => SeededSession(session)),
       if (draft != null)
         onboardingProvider.overrideWith(() => SeededDraft(draft)),
+      if (themeMode != null)
+        themeModeProvider.overrideWith(() => FixedThemeMode(themeMode)),
       ...overrides,
     ],
     child: const DateJsApp(),

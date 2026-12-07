@@ -7,9 +7,7 @@ import '../../../shared/widgets/photos_grid.dart';
 import '../setup_step_scaffold.dart';
 import 'photo_source_sheet.dart';
 
-const int kMinPhotos = 2;
-
-/// Step 3: at least [kMinPhotos] photos.
+/// Step 9: 2 to 6 photos. The first is the cover; long-press and drag to reorder.
 class PhotosStep extends ConsumerWidget {
   const PhotosStep({required this.onNext, super.key});
 
@@ -17,20 +15,24 @@ class PhotosStep extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final seeds = ref.watch(onboardingProvider).photoSeeds;
+    final seeds = ref.watch(onboardingProvider.select((d) => d.photoSeeds));
     final notifier = ref.read(onboardingProvider.notifier);
+    final missing = kMinPhotos - seeds.length;
     return SetupStepScaffold(
       title: 'Add your photos',
       subtitle:
-          'Pick at least $kMinPhotos. Your first photo is the one people see first.',
-      ctaEnabled: seeds.length >= kMinPhotos,
+          'Add $kMinPhotos to $kMaxPhotos. The first one is your cover; hold and drag '
+          'to reorder.',
+      ctaEnabled: missing <= 0,
       onCta: onNext,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           PhotosGrid(
             seeds: seeds,
+            maxPhotos: kMaxPhotos,
             onAdd: () async {
+              if (seeds.length >= kMaxPhotos) return;
               final seed = await showPhotoSourceSheet(context, seeds.length);
               if (seed == null) return;
               notifier.update(
@@ -40,11 +42,15 @@ class PhotosStep extends ConsumerWidget {
             onRemove: (i) => notifier.update(
               (d) => d.copyWith(photoSeeds: [...d.photoSeeds]..removeAt(i)),
             ),
+            onReorder: (from, to) => notifier.update(
+              (d) =>
+                  d.copyWith(photoSeeds: reorderSeeds(d.photoSeeds, from, to)),
+            ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: MeltSpace.s14),
           MeltText(
-            '${seeds.length} of 6 added'
-            '${seeds.length < kMinPhotos ? '  ·  ${kMinPhotos - seeds.length} more needed' : ''}',
+            '${seeds.length} of $kMaxPhotos added'
+            '${missing > 0 ? '  ·  $missing more needed' : ''}',
             variant: MeltTextVariant.muted,
           ),
         ],

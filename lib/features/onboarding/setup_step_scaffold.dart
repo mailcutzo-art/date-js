@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../design_system/design_system.dart';
 
-/// Shared layout of every setup step: scrolling title + content, and a pinned bottom bar with
-/// the main button (and an optional skip). The bar rides above the keyboard.
+/// Shared layout of every setup step: one headline (headlineLarge) and one muted helper line
+/// over the step's content, and a pinned bottom bar with the one primary button (plus Skip on
+/// optional steps). The bar rides above the keyboard.
 class SetupStepScaffold extends StatelessWidget {
   const SetupStepScaffold({
     required this.title,
@@ -15,6 +16,7 @@ class SetupStepScaffold extends StatelessWidget {
     this.onCta,
     this.secondaryLabel,
     this.onSecondary,
+    this.titleStyle = MeltTextVariant.headlineLarge,
     super.key,
   });
 
@@ -28,6 +30,9 @@ class SetupStepScaffold extends StatelessWidget {
   final String? secondaryLabel;
   final VoidCallback? onSecondary;
 
+  /// The consent screen uses the romantic serif instead.
+  final MeltTextVariant titleStyle;
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -35,7 +40,12 @@ class SetupStepScaffold extends StatelessWidget {
         Expanded(
           child: SingleChildScrollView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+            padding: const EdgeInsets.fromLTRB(
+              MeltSpace.xl2,
+              MeltSpace.xl2,
+              MeltSpace.xl2,
+              MeltSpace.lg,
+            ),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(
@@ -44,12 +54,15 @@ class SetupStepScaffold extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    MeltText(title, variant: MeltTextVariant.h1),
+                    Semantics(
+                      header: true,
+                      child: MeltText(title, variant: titleStyle),
+                    ),
                     if (subtitle != null) ...[
-                      const SizedBox(height: 8),
+                      const SizedBox(height: MeltSpace.sm),
                       MeltText(subtitle!, variant: MeltTextVariant.muted),
                     ],
-                    const SizedBox(height: 28),
+                    const SizedBox(height: MeltSpace.xl2),
                     child,
                   ],
                 ),
@@ -58,7 +71,12 @@ class SetupStepScaffold extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+          padding: const EdgeInsets.fromLTRB(
+            MeltSpace.xl2,
+            MeltSpace.sm,
+            MeltSpace.xl2,
+            MeltSpace.lg,
+          ),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: MeltSpace.columnMax),
@@ -73,7 +91,7 @@ class SetupStepScaffold extends StatelessWidget {
                     onPressed: ctaEnabled ? onCta : null,
                   ),
                   if (secondaryLabel != null) ...[
-                    const SizedBox(height: 4),
+                    const SizedBox(height: MeltSpace.xs),
                     MeltButton(
                       label: secondaryLabel,
                       variant: MeltButtonVariant.ghost,

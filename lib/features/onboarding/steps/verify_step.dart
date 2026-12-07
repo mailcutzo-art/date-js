@@ -5,12 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers/onboarding_providers.dart';
 import '../../../design_system/design_system.dart';
-import '../../../shared/brand_colors.dart';
 import '../setup_step_scaffold.dart';
 
 enum _Phase { idle, scanning, done }
 
-/// Step 6 (optional): selfie verification. The demo build only plays the scan animation and
+/// Step 12 (optional): selfie verification. The demo build only plays the scan animation and
 /// marks the profile verified; a real build hands the camera frame to the verification service.
 class VerifyStep extends ConsumerStatefulWidget {
   const VerifyStep({required this.onNext, super.key});
@@ -46,7 +45,7 @@ class _VerifyStepState extends ConsumerState<VerifyStep>
     setState(() => _phase = _Phase.done);
     ref
         .read(onboardingProvider.notifier)
-        .update((d) => d.copyWith(verified: true));
+        .update((d) => d.copyWith(verified: true, verifyAnswered: true));
     MeltHapticsScope.of(context).play(MeltHaptic.success);
   }
 
@@ -63,13 +62,18 @@ class _VerifyStepState extends ConsumerState<VerifyStep>
     return SetupStepScaffold(
       title: 'Get verified',
       subtitle:
-          'A quick selfie shows you are really you. Verified profiles get a blue tick '
-          'and more matches.',
+          'A quick selfie shows you are really you. Verified profiles get a badge and '
+          'can use the "Verified only" filter.',
       ctaLabel: done ? 'Continue' : 'Start verification',
       loading: scanning,
       onCta: done ? widget.onNext : _start,
-      secondaryLabel: done || scanning ? null : 'Skip for now',
-      onSecondary: widget.onNext,
+      secondaryLabel: done || scanning ? null : 'Skip',
+      onSecondary: () {
+        ref
+            .read(onboardingProvider.notifier)
+            .update((d) => d.copyWith(verifyAnswered: true));
+        widget.onNext();
+      },
       child: Center(
         child: SizedBox.square(
           dimension: 220,
@@ -79,7 +83,7 @@ class _VerifyStepState extends ConsumerState<VerifyStep>
               painter: _ScanRingPainter(
                 progress: scanning ? _c.value : (done ? 1 : 0),
                 track: colors.border,
-                color: done ? MeltPalette.success : colors.brandText,
+                color: done ? colors.success : colors.primaryText,
                 spinning: scanning,
               ),
               child: Center(
@@ -89,7 +93,7 @@ class _VerifyStepState extends ConsumerState<VerifyStep>
                     done ? MeltIcons.checkCircle : MeltIcons.userCircle,
                     key: ValueKey(done),
                     size: 84,
-                    color: done ? MeltPalette.success : colors.mutedForeground,
+                    color: done ? colors.success : colors.mutedForeground,
                     strokeWidth: 1.4,
                   ),
                 ),

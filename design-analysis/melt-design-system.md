@@ -113,6 +113,24 @@ them with no extra code, and `phase` (0..1) gives a subtle same-shape morph for 
 
 Text fields, lists, settings rows, dialogs and chat bubbles keep plain rounded rectangles.
 
+## The melting motif
+
+The brand's signature: colour that melts off an edge in drips with round, heavy tips
+(`lib/shared/brand/melt_drips.dart`). One path builder, `meltDripPath(size, seed, drips,
+baseline, stretch)`, draws every drip, so they all match. The same seed always gives the same
+drips.
+
+| Piece | Where |
+|---|---|
+| `MeltedHeader` | The header of every page: Discover, Matches, Chats, Profile, chat, setup, sign-in, OTP, settings, privacy, notifications, edit profile, desires, Premium. The band is the header's background (status bar included) and its drips hang just below it. Primary at 34% (dark) / 16% (light). The paywall uses `strength: 1.6`. Headers on it turn off their hairline (`SubpageHeader(divider: false)`). |
+| `MeltedLayers` | Poster art: bands of Wine, Royal Purple and Deep Purple, each melting into the next. Used for the Premium hero and the Premium card on Profile. |
+| `MeltDripClipper` | Makes artwork melt off its lower edge (the Premium hero and the Profile card). |
+| `MeltDrips` | A painted band of drips: Wine on the match celebration, and on the welcome panel where the art melts onto the black. |
+
+Motion: drips run down once when a header appears, and the paywall's drips slowly stretch.
+Under reduced motion they are drawn already in place. All of it is decorative and hidden from
+screen readers.
+
 ## Components changed in phases 3–4
 
 * `MeltButton`: sizes are now 36 / 48 / 56 (compact / secondary / primary) and 48 for icons;

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/models/conversation.dart';
 import '../../domain/models/message.dart';
 import '../../domain/models/report_reason.dart';
+import '../../data/api/api_client.dart';
 import '../../domain/repositories/chat_repository.dart';
 import 'repository_providers.dart';
 import 'session_providers.dart';
@@ -81,7 +82,15 @@ class ConversationsController extends Notifier<ConversationsState> {
           ),
         );
       case MatchCreated(:final conversation):
+        if (byId(conversation.id) != null) return;
         addMatch(conversation);
+        ref.read(lateMatchProvider.notifier).announce(conversation);
+      case MessageOpened(
+        :final conversationId,
+        :final messageId,
+        :final openedAt,
+      ):
+        _markOpened(conversationId, messageId, openedAt);
       case ConversationRemoved(:final conversationId):
         _remove(conversationId);
       case Reconnected():
@@ -117,6 +126,22 @@ class ConversationsController extends Notifier<ConversationsState> {
     return null;
   }
 
+  /// Adds a message the server created for the user (the "you shared some desires" line).
+  void addLocal(String id, Message message) {
+    final c = byId(id);
+    if (c == null || c.messages.any((m) => m.id == message.id)) return;
+    _replace(c.copyWith(messages: [...c.messages, message]));
+  }
+
+  /// Sends the user's typing state to the other person (throttled by the chat screen).
+  void sendTyping(String id, {required bool typing}) {
+    try {
+      _repo.sendTyping(id, typing: typing);
+    } on Object {
+      // Best effort.
+    }
+  }
+
   void addMatch(Conversation conversation) {
     if (byId(conversation.id) != null) return;
     _set([conversation, ...state.items]);
@@ -150,16 +175,64 @@ class ConversationsController extends Notifier<ConversationsState> {
     ),
   );
 
-  Future<void> sendImage(String id, int seed) => _send(
+  /// Photos are view once unless the user turned it off in the attach sheet.
+  Future<void> sendImage(String id, int seed, {bool viewOnce = true}) => _send(
     id,
     Message(
       id: 'o-${_nextId++}',
       fromMe: true,
       kind: MessageKind.image,
       imageSeed: seed,
+      viewOnce: viewOnce,
       sentAt: DateTime.now(),
     ),
   );
+
+  Future<void> sendVideo(
+    String id,
+    int seed,
+    int seconds, {
+    bool viewOnce = true,
+  }) => _send(
+    id,
+    Message(
+      id: 'o-${_nextId++}',
+      fromMe: true,
+      kind: MessageKind.video,
+      imageSeed: seed,
+      videoSeconds: seconds,
+      viewOnce: viewOnce,
+      sentAt: DateTime.now(),
+    ),
+  );
+
+  /// Opens a received view-once photo or video: the media comes back once and the message
+  /// shows "Opened" from then on. Throws `already_opened` when it was opened elsewhere.
+  Future<OpenedMedia> openMedia(String id, String messageId) async {
+    try {
+      final media = await _repo.openMedia(id, messageId);
+      _markOpened(id, messageId, media.openedAt);
+      return media;
+    } on ApiException catch (e) {
+      if (e.code == 'already_opened') {
+        _markOpened(id, messageId, DateTime.now());
+      }
+      rethrow;
+    }
+  }
+
+  void _markOpened(String id, String messageId, DateTime at) {
+    final c = ref.mounted ? byId(id) : null;
+    if (c == null) return;
+    _replace(
+      c.copyWith(
+        messages: [
+          for (final m in c.messages)
+            m.id == messageId && !m.opened ? m.copyWith(openedAt: at) : m,
+        ],
+      ),
+    );
+  }
 
   Future<void> sendVoice(String id, int seconds) => _send(
     id,
@@ -239,3 +312,18 @@ final conversationProvider = Provider.family<Conversation?, String>((ref, id) {
   }
   return null;
 });
+
+/// A match that arrived later over the live connection (someone liked back). The main shell
+/// shows a toast with a View action, not the full overlay, then clears it.
+class LateMatchController extends Notifier<Conversation?> {
+  @override
+  Conversation? build() => null;
+
+  void announce(Conversation conversation) => state = conversation;
+
+  void clear() => state = null;
+}
+
+final lateMatchProvider = NotifierProvider<LateMatchController, Conversation?>(
+  LateMatchController.new,
+);

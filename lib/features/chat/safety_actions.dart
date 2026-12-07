@@ -55,8 +55,8 @@ abstract final class SafetyActions {
     if (reason == null || !context.mounted) return false;
     try {
       await ref.read(chatRepositoryProvider).report(profile.id, reason);
-    } on Object {
-      if (context.mounted) showOfflineToast(ref);
+    } on Object catch (error) {
+      if (context.mounted) showOfflineToast(ref, error);
       return false;
     }
     ref
@@ -92,8 +92,8 @@ abstract final class SafetyActions {
       } else {
         await ref.read(chatRepositoryProvider).block(profile.id);
       }
-    } on Object {
-      if (context.mounted) showOfflineToast(ref);
+    } on Object catch (error) {
+      if (context.mounted) showOfflineToast(ref, error);
       return false;
     }
     ref.read(discoverProvider.notifier).hide(profile.id);
@@ -118,8 +118,8 @@ abstract final class SafetyActions {
     final conversation = chats.byProfile(profile.id);
     try {
       if (conversation != null) await chats.unmatch(conversation.id);
-    } on Object {
-      if (context.mounted) showOfflineToast(ref);
+    } on Object catch (error) {
+      if (context.mounted) showOfflineToast(ref, error);
       return false;
     }
     ref.read(toastControllerProvider).show('Unmatched');

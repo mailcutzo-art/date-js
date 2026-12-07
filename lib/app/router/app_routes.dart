@@ -16,13 +16,26 @@ abstract final class AppRoutes {
   static const String me = '/me';
 
   // Pushed on top of the tabs
-  static String chat(String id) => '/chats/$id';
+  /// A conversation. [focus] opens it with the composer focused (after a match); [draft]
+  /// prefills the composer (a suggested opener), unsent.
+  static String chat(String id, {bool focus = false, String? draft}) {
+    final query = {
+      if (focus) 'focus': '1',
+      if (draft != null && draft.isNotEmpty) 'draft': draft,
+    };
+    final path = '/chats/$id';
+    return query.isEmpty
+        ? path
+        : Uri(path: path, queryParameters: query).toString();
+  }
+
   static const String chatPattern = '/chats/:id';
   static String profile(String id) => '/profile/$id';
   static const String profilePattern = '/profile/:id';
   static const String editProfile = '/me/edit';
   static const String settings = '/me/settings';
   static const String privacy = '/me/privacy';
+  static const String desires = '/me/privacy/desires';
   static const String notifications = '/me/notifications';
   static const String premium = '/premium';
 

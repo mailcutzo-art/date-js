@@ -4,6 +4,8 @@ import 'dart:io';
 import 'dart:math';
 
 import '../../domain/models/conversation.dart';
+import '../../domain/models/desires.dart';
+import '../../domain/models/geo.dart';
 import '../../domain/models/message.dart';
 import '../../domain/models/preferences.dart';
 import '../../domain/models/profile.dart';
@@ -11,8 +13,10 @@ import '../../domain/models/report_reason.dart';
 import '../../domain/models/swipe.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../domain/repositories/chat_repository.dart';
+import '../../domain/repositories/desires_repository.dart';
 import '../../domain/repositories/discovery_repository.dart';
 import '../../domain/repositories/profile_repository.dart';
+import '../../domain/repositories/security_repository.dart';
 import 'api_client.dart';
 import 'api_json.dart';
 
@@ -104,6 +108,7 @@ class ApiProfileRepository implements ProfileRepository {
     final profile = profileToJson(me)
       ..remove('id')
       ..remove('age')
+      ..remove('city') // set by the server from the shared location
       ..remove('distanceKm');
     if (birthday != null) {
       profile['birthday'] = dateToJson(birthday).substring(0, 10);
@@ -122,8 +127,17 @@ class ApiProfileRepository implements ProfileRepository {
       me: profileFromJson(j['profile']! as Json),
       preferences: preferencesFromJson(j['preferences']! as Json),
       premium: j['premium'] == true,
+      location: locationStatusFromJson(j['location']),
     );
   }
+
+  @override
+  Future<LocationStatus> updateLocation(
+    GeoPoint point, {
+    bool mocked = false,
+  }) async => locationStatusFromJson(
+    await _api.put('/me/location', locationToJson(point, mocked: mocked)),
+  )!;
 
   @override
   Future<void> deleteAccount() async {
@@ -221,6 +235,33 @@ class ApiChatRepository implements ChatRepository {
       _api.post('${_path(conversationId)}/read');
 
   @override
+  Future<OpenedMedia> openMedia(
+    String conversationId,
+    String messageId,
+  ) async => openedMediaFromJson(
+    await _api.post(
+      '${_path(conversationId)}/messages/'
+      '${Uri.encodeComponent(messageId)}/open',
+    ) as Json,
+  );
+
+  /// The socket [events] holds open, used to send client frames.
+  WebSocket? _socket;
+
+  @override
+  void sendTyping(String conversationId, {required bool typing}) {
+    final ws = _socket;
+    if (ws == null || ws.readyState != WebSocket.open) return;
+    ws.add(
+      jsonEncode({
+        'type': 'typing',
+        'conversationId': conversationId,
+        'typing': typing,
+      }),
+    );
+  }
+
+  @override
   Future<void> report(String profileId, ReportReason reason) => _api.post(
     '/reports',
     {'profileId': profileId, 'reason': snake(reason.name)},
@@ -252,10 +293,12 @@ class ApiChatRepository implements ChatRepository {
           final ws = socket = await WebSocket.connect(
             _api.realtimeUri().toString(),
             headers: {
+              ...await _api.deviceHeaders(),
               HttpHeaders.authorizationHeader: 'Bearer ${session.accessToken}',
             },
           );
           if (closed) return unawaited(ws.close());
+          _socket = ws;
           if (connectedBefore) out.add(const Reconnected());
           connectedBefore = true;
           delay = const Duration(seconds: 1);
@@ -294,6 +337,7 @@ class ApiChatRepository implements ChatRepository {
       onListen: () => unawaited(connect()),
       onCancel: () {
         closed = true;
+        _socket = null;
         return socket?.close();
       },
     );
@@ -313,7 +357,76 @@ class ApiChatRepository implements ChatRepository {
         conversationFromJson(j['conversation']! as Json, myId: myId),
       ),
       'conversation.removed' => ConversationRemoved(id),
+      'message.opened' => MessageOpened(
+        id,
+        j['messageId']! as String,
+        DateTime.parse(j['openedAt']! as String).toLocal(),
+      ),
       _ => null, // events this app version does not know
     };
+  }
+}
+
+class ApiDesiresRepository implements DesiresRepository {
+  ApiDesiresRepository(this._api);
+
+  final ApiClient _api;
+
+  String _path(String conversationId) =>
+      '/conversations/${Uri.encodeComponent(conversationId)}';
+
+  Future<String> _myId() async => (await _api.session())?.userId ?? '';
+
+  @override
+  Future<Desires> fetchMine() async =>
+      desiresFromJson(await _api.get('/me/desires') as Json);
+
+  @override
+  Future<Desires> saveMine(Desires desires) async => desiresFromJson(
+    await _api.put('/me/desires', desiresToJson(desires)) as Json,
+  );
+
+  @override
+  Future<void> deleteMine() => _api.delete('/me/desires');
+
+  @override
+  Future<SharedDesires> forConversation(String conversationId) async {
+    final json = await _api.get(_path(conversationId)) as Json;
+    return sharedDesiresFromJson(json['desires'] as Json?);
+  }
+
+  @override
+  Future<ShareOutcome> share(
+    String conversationId,
+    Set<String> groupIds,
+  ) async {
+    final json = await _api.put('${_path(conversationId)}/desires', {
+      'groups': [...groupIds],
+    }) as Json;
+    final message = json['message'] as Json?;
+    return ShareOutcome(
+      desires: sharedDesiresFromJson(json['desires'] as Json?),
+      message: message == null
+          ? null
+          : messageFromJson(message, myId: await _myId()),
+    );
+  }
+}
+
+class ApiSecurityRepository implements SecurityRepository {
+  ApiSecurityRepository(this._api);
+
+  final ApiClient _api;
+
+  @override
+  Future<void> report(SecurityEventType type, {String? screen}) async {
+    try {
+      await _api.post('/security/events', {
+        'type': snake(type.name),
+        'screen': ?screen,
+      });
+    } on Object {
+      // Best effort: offline or refused, the user is never blocked by a report.
+    }
   }
 }
