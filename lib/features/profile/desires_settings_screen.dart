@@ -7,6 +7,7 @@ import '../../app/shell/root_shell.dart';
 import '../../design_system/design_system.dart';
 import '../../domain/models/desires.dart';
 import '../../shared/widgets/desire_pickers.dart';
+import '../../shared/brand/melt_drips.dart';
 
 /// Me → Privacy → Desires: edit the chips, change who can see them, or delete them all.
 /// Edits stay local until Save; a failed save keeps them and shows the offline toast.
@@ -81,7 +82,14 @@ class _DesiresSettingsScreenState extends ConsumerState<DesiresSettingsScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            SubpageHeader(title: 'Desires', onBack: context.pop),
+            MeltedHeader(
+              seed: 8,
+              child: SubpageHeader(
+                title: 'Desires',
+                onBack: context.pop,
+                divider: false,
+              ),
+            ),
             Expanded(
               child: switch (saved) {
                 AsyncData(:final value) => _editor(value),
@@ -154,9 +162,8 @@ class _DesiresSettingsScreenState extends ConsumerState<DesiresSettingsScreen> {
                     setState(() => _edit = d.copyWith(visibility: v)),
               ),
               const SizedBox(height: MeltSpace.xl),
-              const SectionLabel('Your desires'),
-              const SizedBox(height: MeltSpace.s10),
               DesireChipPicker(
+                title: 'Your desires',
                 selected: d.tags,
                 onToggle: (t) => setState(
                   () => _edit = d.copyWith(tags: toggleDesire(d.tags, t)),

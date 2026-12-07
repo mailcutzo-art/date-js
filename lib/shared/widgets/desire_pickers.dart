@@ -10,24 +10,34 @@ class DesireChipPicker extends StatelessWidget {
   const DesireChipPicker({
     required this.selected,
     required this.onToggle,
+    this.title,
     super.key,
   });
 
   final Set<String> selected;
   final ValueChanged<String> onToggle;
 
+  /// A section label shown on the same line as the counter.
+  final String? title;
+
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Align(
-          alignment: Alignment.centerRight,
-          child: MeltText(
-            '${selected.length}/$kMaxDesires',
-            variant: MeltTextVariant.small,
-            semanticsLabel: '${selected.length} of $kMaxDesires picked',
-          ),
+        Row(
+          children: [
+            if (title != null)
+              Expanded(child: SectionLabel(title!))
+            else
+              const Spacer(),
+            MeltText(
+              '${selected.length}/$kMaxDesires',
+              variant: MeltTextVariant.small,
+              color: context.colors.textSecondary,
+              semanticsLabel: '${selected.length} of $kMaxDesires picked',
+            ),
+          ],
         ),
         const SizedBox(height: MeltSpace.sm),
         GroupedChipPicker(
@@ -62,6 +72,11 @@ class DesireVisibilityPicker extends StatelessWidget {
           ChoiceCard(
             label: v.label,
             description: v.description,
+            icon: switch (v) {
+              DesireVisibility.onlyMe => MeltIcons.lock,
+              DesireVisibility.matches => MeltIcons.users,
+              DesireVisibility.chosen => MeltIcons.chat,
+            },
             selected: value == v,
             onTap: () => onChanged(v),
           ),

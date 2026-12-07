@@ -342,14 +342,6 @@ class _DetailsPanel extends StatelessWidget {
   }
 }
 
-/// "You both like Hiking and Coffee." for the [shared] interests.
-String bothLike(Set<String> shared) {
-  final list = shared.toList();
-  if (list.length == 1) return 'You both like ${list.first}.';
-  final head = list.take(list.length - 1).join(', ');
-  return 'You both like $head and ${list.last}.';
-}
-
 /// The "Basics" rows (height, job, gender and pronouns if shown, looking for).
 List<Widget> basicsSection(BuildContext context, Profile p) {
   final facts = <(MeltIcons, String)>[

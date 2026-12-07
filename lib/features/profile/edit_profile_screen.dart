@@ -14,6 +14,7 @@ import '../../shared/widgets/interest_chips.dart';
 import '../../shared/widgets/photos_grid.dart';
 import '../onboarding/steps/about_step.dart' show kMinHeightCm, kMaxHeightCm;
 import '../onboarding/steps/photo_source_sheet.dart';
+import '../../shared/brand/melt_drips.dart';
 
 /// Edit photos (drag to reorder), bio, job, height, pronouns, "Looking for" and interests.
 /// Save is disabled until the rules of setup hold again (2+ photos, 3–10 interests, a valid
@@ -133,13 +134,17 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            SubpageHeader(
-              title: 'Edit profile',
-              onBack: context.pop,
-              trailing: MeltButton(
-                label: 'Save',
-                size: MeltButtonSize.sm,
-                onPressed: _valid && _changed ? _save : null,
+            MeltedHeader(
+              seed: 6,
+              child: SubpageHeader(
+                title: 'Edit profile',
+                onBack: context.pop,
+                trailing: MeltButton(
+                  label: 'Save',
+                  size: MeltButtonSize.sm,
+                  onPressed: _valid && _changed ? _save : null,
+                ),
+                divider: false,
               ),
             ),
             Expanded(

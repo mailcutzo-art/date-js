@@ -5,6 +5,7 @@ import '../../../app/providers/onboarding_providers.dart';
 import '../../../design_system/design_system.dart';
 import '../../../domain/models/looking_for.dart';
 import '../../../shared/widgets/choice_card.dart';
+import '../../../shared/widgets/looking_for_badge.dart';
 import '../setup_step_scaffold.dart';
 
 /// Step 5: what the user is here for. Shown on their profile as a small badge.
@@ -26,6 +27,7 @@ class LookingForStep extends ConsumerWidget {
           for (final l in LookingFor.values) ...[
             ChoiceCard(
               label: l.label,
+              icon: lookingForIcon(l),
               selected: value == l,
               onTap: () => ref
                   .read(onboardingProvider.notifier)

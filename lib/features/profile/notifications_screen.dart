@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/providers/settings_providers.dart';
 import '../../design_system/design_system.dart';
 import '../../shared/widgets/settings_tile.dart';
+import '../../shared/brand/melt_drips.dart';
 
 /// Which events send a push notification.
 class NotificationsScreen extends ConsumerWidget {
@@ -19,7 +20,14 @@ class NotificationsScreen extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
-            SubpageHeader(title: 'Notifications', onBack: context.pop),
+            MeltedHeader(
+              seed: 7,
+              child: SubpageHeader(
+                title: 'Notifications',
+                onBack: context.pop,
+                divider: false,
+              ),
+            ),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),

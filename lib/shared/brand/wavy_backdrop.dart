@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../design_system/design_system.dart';
+import 'melt_drips.dart';
 
 /// Pattern of a [WavyBackdrop].
 enum WavyStyle {
@@ -246,6 +247,7 @@ class InkPanel extends StatelessWidget {
     this.amplitude = 14,
     this.seed = 0,
     this.color = MeltPalette.nightInk,
+    this.drip,
     super.key,
   });
 
@@ -254,15 +256,41 @@ class InkPanel extends StatelessWidget {
   final int seed;
   final Color color;
 
+  /// When set, the art above seems to melt onto the panel: drips of this colour hang from
+  /// its wavy top edge.
+  final Color? drip;
+
+  static const double _dripRoom = 30;
+
   @override
   Widget build(BuildContext context) {
+    final drip = this.drip;
     return ClipPath(
       clipper: WavyEdgeClipper(amplitude: amplitude, seed: seed),
       child: ColoredBox(
         color: color,
-        child: Padding(
-          padding: EdgeInsets.only(top: amplitude * 2),
-          child: child,
+        child: Stack(
+          children: [
+            if (drip != null)
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: amplitude * 2 + _dripRoom,
+                child: MeltDrips(
+                  color: drip,
+                  seed: seed + 17,
+                  drips: 7,
+                  baseline: (amplitude * 2) / (amplitude * 2 + _dripRoom),
+                ),
+              ),
+            Padding(
+              padding: EdgeInsets.only(
+                top: amplitude * 2 + (drip == null ? 0 : _dripRoom - 8),
+              ),
+              child: child,
+            ),
+          ],
         ),
       ),
     );

@@ -7,6 +7,7 @@ import '../../app/providers/session_providers.dart';
 import '../../app/router/app_routes.dart';
 import '../../app/shell/root_shell.dart';
 import '../../design_system/design_system.dart';
+import '../../shared/brand/melt_drips.dart';
 
 /// Phone number entry. The "Send code" button enables at 10 digits.
 class SignInScreen extends ConsumerStatefulWidget {
@@ -65,7 +66,14 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            SubpageHeader(title: 'Sign in', onBack: context.pop),
+            MeltedHeader(
+              seed: 1,
+              child: SubpageHeader(
+                title: 'Sign in',
+                onBack: context.pop,
+                divider: false,
+              ),
+            ),
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),

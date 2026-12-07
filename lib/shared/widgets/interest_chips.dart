@@ -189,3 +189,11 @@ class CreamChip extends StatelessWidget {
     );
   }
 }
+
+/// "You both like Hiking and Coffee." for the [shared] interests.
+String bothLike(Set<String> shared) {
+  final list = shared.toList();
+  if (list.length == 1) return 'You both like ${list.first}.';
+  final head = list.take(list.length - 1).join(', ');
+  return 'You both like $head and ${list.last}.';
+}

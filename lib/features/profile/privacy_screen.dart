@@ -9,6 +9,7 @@ import '../../app/providers/settings_providers.dart';
 import '../../design_system/design_system.dart';
 import '../../shared/widgets/settings_tile.dart';
 import '../premium/premium_prompt.dart';
+import '../../shared/brand/melt_drips.dart';
 
 /// What others can see, plus safety tips.
 class PrivacyScreen extends ConsumerWidget {
@@ -25,7 +26,14 @@ class PrivacyScreen extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
-            SubpageHeader(title: 'Privacy and safety', onBack: context.pop),
+            MeltedHeader(
+              seed: 5,
+              child: SubpageHeader(
+                title: 'Privacy and safety',
+                onBack: context.pop,
+                divider: false,
+              ),
+            ),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),

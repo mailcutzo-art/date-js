@@ -34,7 +34,7 @@ void main() {
           'welcome',
           brightness: brightness,
           setUp: () async {
-            await tester.pumpWidget(testApp());
+            await tester.pumpWidget(testApp(themeMode: ThemeMode.system));
             await tester.pump(const Duration(seconds: 2));
             await tester.pumpAndSettle();
           },
@@ -48,7 +48,7 @@ void main() {
           'sign_in',
           brightness: brightness,
           setUp: () async {
-            await tester.pumpWidget(testApp());
+            await tester.pumpWidget(testApp(themeMode: ThemeMode.system));
             await tester.pump(const Duration(seconds: 2));
             await tester.pumpAndSettle();
             await tester.tap(find.text('Continue with phone'));
@@ -69,6 +69,7 @@ void main() {
             final now = DateTime.now();
             await tester.pumpWidget(
               testApp(
+                themeMode: ThemeMode.system,
                 session: const SessionState(stage: AuthStage.onboarding),
                 draft: OnboardingDraft(
                   name: 'Sam',
@@ -94,6 +95,7 @@ void main() {
             final now = DateTime.now();
             await tester.pumpWidget(
               testApp(
+                themeMode: ThemeMode.system,
                 session: const SessionState(stage: AuthStage.onboarding),
                 draft: OnboardingDraft(
                   name: 'Sam',
@@ -118,7 +120,9 @@ void main() {
           'discover',
           brightness: brightness,
           setUp: () async {
-            await tester.pumpWidget(testApp(session: signedIn()));
+            await tester.pumpWidget(
+              testApp(themeMode: ThemeMode.system, session: signedIn()),
+            );
             await tester.pumpAndSettle();
           },
         );
@@ -132,7 +136,9 @@ void main() {
           'profile_detail',
           brightness: brightness,
           setUp: () async {
-            await tester.pumpWidget(testApp(session: signedIn()));
+            await tester.pumpWidget(
+              testApp(themeMode: ThemeMode.system, session: signedIn()),
+            );
             await tester.pumpAndSettle();
             await tester.tap(
               find.bySemanticsLabel('Open Aria\'s full profile'),
@@ -150,7 +156,9 @@ void main() {
           'discover_details',
           brightness: brightness,
           setUp: () async {
-            await tester.pumpWidget(testApp(session: signedIn()));
+            await tester.pumpWidget(
+              testApp(themeMode: ThemeMode.system, session: signedIn()),
+            );
             await tester.pumpAndSettle();
             await tester.drag(find.text('Aria, 27'), const Offset(-400, 0));
             await tester.pumpAndSettle();
@@ -166,7 +174,9 @@ void main() {
           'match',
           brightness: brightness,
           setUp: () async {
-            await tester.pumpWidget(testApp(session: signedIn()));
+            await tester.pumpWidget(
+              testApp(themeMode: ThemeMode.system, session: signedIn()),
+            );
             await tester.pumpAndSettle();
             await tester.tap(find.bySemanticsLabel('Like Aria'));
             await tester.pumpAndSettle();
@@ -182,7 +192,9 @@ void main() {
           'desires_settings',
           brightness: brightness,
           setUp: () async {
-            await tester.pumpWidget(testApp(session: signedIn()));
+            await tester.pumpWidget(
+              testApp(themeMode: ThemeMode.system, session: signedIn()),
+            );
             await tester.pumpAndSettle();
             await tester.tap(find.byKey(const ValueKey('nav-Profile')));
             await tester.pumpAndSettle();
@@ -203,7 +215,9 @@ void main() {
           'matches',
           brightness: brightness,
           setUp: () async {
-            await tester.pumpWidget(testApp(session: signedIn()));
+            await tester.pumpWidget(
+              testApp(themeMode: ThemeMode.system, session: signedIn()),
+            );
             await tester.pumpAndSettle();
             await tester.tap(find.byKey(const ValueKey('nav-Matches')));
             await tester.pumpAndSettle();
@@ -218,7 +232,9 @@ void main() {
           'chats',
           brightness: brightness,
           setUp: () async {
-            await tester.pumpWidget(testApp(session: signedIn()));
+            await tester.pumpWidget(
+              testApp(themeMode: ThemeMode.system, session: signedIn()),
+            );
             await tester.pumpAndSettle();
             await tester.tap(find.byKey(const ValueKey('nav-Chats')));
             await tester.pumpAndSettle();
@@ -233,7 +249,9 @@ void main() {
           'chat',
           brightness: brightness,
           setUp: () async {
-            await tester.pumpWidget(testApp(session: signedIn()));
+            await tester.pumpWidget(
+              testApp(themeMode: ThemeMode.system, session: signedIn()),
+            );
             await tester.pumpAndSettle();
             await tester.tap(find.byKey(const ValueKey('nav-Chats')));
             await tester.pumpAndSettle();
@@ -250,7 +268,9 @@ void main() {
           'me',
           brightness: brightness,
           setUp: () async {
-            await tester.pumpWidget(testApp(session: signedIn()));
+            await tester.pumpWidget(
+              testApp(themeMode: ThemeMode.system, session: signedIn()),
+            );
             await tester.pumpAndSettle();
             await tester.tap(find.byKey(const ValueKey('nav-Profile')));
             await tester.pumpAndSettle();
@@ -265,7 +285,9 @@ void main() {
           'premium',
           brightness: brightness,
           setUp: () async {
-            await tester.pumpWidget(testApp(session: signedIn()));
+            await tester.pumpWidget(
+              testApp(themeMode: ThemeMode.system, session: signedIn()),
+            );
             await tester.pumpAndSettle();
             await tester.tap(find.byKey(const ValueKey('nav-Profile')));
             await tester.pumpAndSettle();

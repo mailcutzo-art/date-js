@@ -61,6 +61,8 @@ void main() {
         await tester.tap(find.bySemanticsLabel('Close').first);
         await tester.pumpAndSettle();
 
+        await tester.ensureVisible(find.text('Privacy and safety').last);
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Privacy and safety').last);
         await tester.pumpAndSettle();
         await tester.scrollUntilVisible(
@@ -87,6 +89,8 @@ void main() {
           'Privacy and safety',
           'Settings',
         ]) {
+          await tester.ensureVisible(find.text(label).last);
+          await tester.pumpAndSettle();
           await tester.tap(find.text(label).last);
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull, reason: label);

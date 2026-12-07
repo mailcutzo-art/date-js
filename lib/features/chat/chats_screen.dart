@@ -10,6 +10,7 @@ import '../../design_system/design_system.dart';
 import '../../domain/models/conversation.dart';
 import '../../domain/models/message.dart';
 import '../../shared/widgets/profile_avatar.dart';
+import '../../shared/brand/melt_drips.dart';
 
 /// Chats tab: a row of new matches to say hello to, then the conversations, latest first.
 class ChatsScreen extends ConsumerWidget {
@@ -29,50 +30,66 @@ class ChatsScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: context.colors.background,
       body: SafeArea(
-        child: state.loading && state.items.isEmpty
-            ? const _ListSkeleton()
-            : state.items.isEmpty
-            ? EmptyState(
-                icon: MeltIcons.chat,
-                title: 'No conversations yet',
-                body: 'Match with someone and your chats will appear here.',
-                actionLabel: 'Go to Discover',
-                onAction: () => context.go(AppRoutes.discover),
-              )
-            : ListView(
-                padding: const EdgeInsets.only(bottom: 24),
-                children: [
-                  const Padding(
-                    padding: EdgeInsets.fromLTRB(20, 12, 20, 12),
-                    child: MeltText('Messages', variant: MeltTextVariant.h2),
-                  ),
-                  if (fresh.isNotEmpty) ...[
-                    const Padding(
-                      padding: EdgeInsets.fromLTRB(20, 0, 20, 10),
-                      child: SectionLabel('New matches'),
-                    ),
-                    SizedBox(
-                      height: 100,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        itemCount: fresh.length,
-                        separatorBuilder: (_, _) => const SizedBox(width: 16),
-                        itemBuilder: (context, i) =>
-                            _NewMatch(conversation: fresh[i]),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                  ],
-                  if (active.isNotEmpty) ...[
-                    const Padding(
-                      padding: EdgeInsets.fromLTRB(20, 0, 20, 4),
-                      child: SectionLabel('Conversations'),
-                    ),
-                    for (final c in active) _ConversationTile(conversation: c),
-                  ],
-                ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const MeltedHeader(
+              seed: 12,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(20, 12, 20, 12),
+                child: MeltText('Messages', variant: MeltTextVariant.h2),
               ),
+            ),
+            Expanded(
+              child: state.loading && state.items.isEmpty
+                  ? const _ListSkeleton()
+                  : state.items.isEmpty
+                  ? EmptyState(
+                      icon: MeltIcons.chat,
+                      title: 'No conversations yet',
+                      body:
+                          'Match with someone and your chats will appear here.',
+                      actionLabel: 'Go to Discover',
+                      onAction: () => context.go(AppRoutes.discover),
+                    )
+                  : ListView(
+                      padding: const EdgeInsets.only(bottom: 24),
+                      children: [
+                        const SizedBox(height: MeltSpace.lg),
+                        if (fresh.isNotEmpty) ...[
+                          const Padding(
+                            padding: EdgeInsets.fromLTRB(20, 0, 20, 10),
+                            child: SectionLabel('New matches'),
+                          ),
+                          // Sized by its content, so a large text size never clips the names.
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                for (final (i, c) in fresh.indexed) ...[
+                                  if (i > 0) const SizedBox(width: 16),
+                                  _NewMatch(conversation: c),
+                                ],
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                        ],
+                        if (active.isNotEmpty) ...[
+                          const Padding(
+                            padding: EdgeInsets.fromLTRB(20, 0, 20, 4),
+                            child: SectionLabel('Conversations'),
+                          ),
+                          for (final c in active)
+                            _ConversationTile(conversation: c),
+                        ],
+                      ],
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }

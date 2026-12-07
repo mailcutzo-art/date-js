@@ -75,6 +75,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
               data: MeltThemeData.dark,
               child: InkPanel(
                 amplitude: _wave,
+                drip: MeltPalette.deepPurple,
                 child: SafeArea(
                   top: false,
                   child: Padding(

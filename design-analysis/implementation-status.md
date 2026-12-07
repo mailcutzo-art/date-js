@@ -38,7 +38,9 @@ Branch `claude/laughing-gates-xvlmzx` (app flow from `app-flow-prompt.md`). Flut
 | Safety: report (reasons), block, unmatch | Working |
 | Profile tab, edit profile, settings, privacy, notifications | Working |
 | Premium paywall (plans, benefits, locks across the app) | UI + demo unlock only |
-| Dark and light themes, reduced-motion support, screen-reader labels | Working |
+| Melting brand motif: melted header bands on every page, melting Premium poster and card, melting welcome panel and match celebration (`shared/brand/melt_drips.dart`) | Working |
+| Profile strength card on Profile; New matches row in Chats; "You matched with…" header at the top of each chat | Working |
+| Dark and light themes (golden screenshots now render both), reduced-motion support, screen-reader labels | Working |
 
 ## Awaiting a backend or native integration (demo stand-ins are marked in code)
 

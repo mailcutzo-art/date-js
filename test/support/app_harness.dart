@@ -5,6 +5,7 @@ import 'package:date_js/app/providers/clock_provider.dart';
 import 'package:date_js/app/providers/onboarding_providers.dart';
 import 'package:date_js/app/providers/repository_providers.dart';
 import 'package:date_js/app/providers/session_providers.dart';
+import 'package:date_js/app/providers/theme_providers.dart';
 import 'package:date_js/data/mock/mock_repositories.dart';
 import 'package:date_js/domain/models/gender.dart';
 import 'package:date_js/domain/models/profile.dart';
@@ -49,13 +50,24 @@ class SeededDraft extends OnboardingController {
   OnboardingDraft build() => _initial;
 }
 
+class FixedThemeMode extends ThemeModeController {
+  FixedThemeMode(this._mode);
+
+  final ThemeMode _mode;
+
+  @override
+  ThemeMode build() => _mode;
+}
+
 SessionState signedIn({bool premium = false}) =>
     SessionState(stage: AuthStage.signedIn, me: kTestMe, premium: premium);
 
-/// The whole app with zero-latency demo repositories.
+/// The whole app with zero-latency demo repositories. [themeMode] defaults to the app's own
+/// default (dark); pass [ThemeMode.light] to see the light theme.
 Widget testApp({
   SessionState? session,
   OnboardingDraft? draft,
+  ThemeMode? themeMode,
   List<Override> overrides = const [],
 }) {
   return ProviderScope(
@@ -85,6 +97,8 @@ Widget testApp({
         sessionProvider.overrideWith(() => SeededSession(session)),
       if (draft != null)
         onboardingProvider.overrideWith(() => SeededDraft(draft)),
+      if (themeMode != null)
+        themeModeProvider.overrideWith(() => FixedThemeMode(themeMode)),
       ...overrides,
     ],
     child: const DateJsApp(),

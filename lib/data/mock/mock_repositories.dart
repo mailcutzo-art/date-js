@@ -152,7 +152,14 @@ class MockChatRepository implements ChatRepository {
     final now = _clock();
     final tara = kDemoProfiles[10]; // Tara
     final vikram = kDemoProfiles[11]; // Vikram
+    final noor = kDemoProfiles[12]; // Noor, no messages yet
     return [
+      Conversation(
+        id: 'c-${noor.id}',
+        other: noor,
+        matchedAt: now.subtract(const Duration(hours: 2)),
+        messages: const [],
+      ),
       Conversation(
         id: 'c-${tara.id}',
         other: tara,

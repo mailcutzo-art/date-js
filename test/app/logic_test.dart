@@ -8,8 +8,10 @@ import 'package:date_js/domain/models/desires.dart';
 import 'package:date_js/domain/models/gender.dart';
 import 'package:date_js/domain/models/looking_for.dart';
 import 'package:date_js/domain/models/profile.dart';
+import 'package:date_js/shared/brand/melt_drips.dart';
 import 'package:date_js/shared/widgets/match_overlay.dart';
 import 'package:fake_async/fake_async.dart';
+import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -188,5 +190,35 @@ void main() {
     expect(nameError('Jo-Ann Lee'), isNull);
     expect(nameError('J0'), isNotNull);
     expect(nameError('A' * 31), isNotNull);
+  });
+
+  test('meltDripPath: stays in its box, drips below the band, same seed same shape', () {
+    const size = Size(400, 100);
+    final path = meltDripPath(size, seed: 3, drips: 5, baseline: 0.4);
+    final bounds = path.getBounds();
+    expect(bounds.left, greaterThanOrEqualTo(-0.5));
+    expect(bounds.right, lessThanOrEqualTo(400.5));
+    expect(bounds.top, 0);
+    expect(bounds.bottom, lessThanOrEqualTo(100.5));
+    expect(
+      bounds.bottom,
+      greaterThan(60),
+      reason: 'drips hang well below the band',
+    );
+    expect(
+      path.contains(const Offset(200, 20)),
+      isTrue,
+      reason: 'band is solid',
+    );
+    final again = meltDripPath(size, seed: 3, drips: 5, baseline: 0.4);
+    expect(again.getBounds(), bounds);
+    final shorter = meltDripPath(
+      size,
+      seed: 3,
+      drips: 5,
+      baseline: 0.4,
+      stretch: 0.5,
+    );
+    expect(shorter.getBounds().bottom, lessThan(bounds.bottom));
   });
 }

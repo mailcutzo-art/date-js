@@ -3,6 +3,15 @@ import 'package:flutter/material.dart';
 import '../../design_system/design_system.dart';
 import '../../domain/models/looking_for.dart';
 
+/// One icon per intention, so the badge reads at a glance (hearts are kept for likes).
+MeltIcons lookingForIcon(LookingFor value) => switch (value) {
+  LookingFor.longTerm => MeltIcons.gem,
+  LookingFor.casual => MeltIcons.emoji,
+  LookingFor.friends => MeltIcons.users,
+  LookingFor.notSure => MeltIcons.hourglass,
+  LookingFor.exploring => MeltIcons.discover,
+};
+
 /// The small "Looking for" badge on cards and profiles.
 class LookingForBadge extends StatelessWidget {
   const LookingForBadge({required this.value, super.key});
@@ -28,7 +37,7 @@ class LookingForBadge extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               MeltIcon(
-                MeltIcons.search,
+                lookingForIcon(value),
                 size: MeltIconSize.xs,
                 color: colors.onLightAccent,
               ),

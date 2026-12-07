@@ -13,6 +13,7 @@ import '../../core/utils/typing_throttle.dart';
 import '../../design_system/design_system.dart';
 import '../../domain/models/conversation.dart';
 import '../../domain/models/message.dart';
+import '../../shared/widgets/interest_chips.dart';
 import '../../shared/widgets/match_overlay.dart';
 import '../../shared/widgets/message_bubble.dart';
 import '../../shared/widgets/profile_avatar.dart';
@@ -21,6 +22,7 @@ import '../../shared/widgets/verified_badge.dart';
 import 'composer.dart';
 import 'desires_sheets.dart';
 import 'safety_actions.dart';
+import '../../shared/brand/melt_drips.dart';
 
 /// One conversation: header with the ⋯ menu (View profile, Share desires, Unmatch, Report,
 /// Block), the messages split by day separators (newest at the bottom) and the composer. A
@@ -190,7 +192,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         bottom: false,
         child: Column(
           children: [
-            _Header(conversation: c, onMenu: () => _menu(c)),
+            MeltedHeader(
+              seed: 13,
+              child: _Header(conversation: c, onMenu: () => _menu(c)),
+            ),
             if (inCommon != null && inCommon > 0)
               _InCommonHint(count: inCommon, onTap: () => _openTheirs(c)),
             Expanded(
@@ -203,8 +208,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         MeltSpace.lg,
                         MeltSpace.md,
                       ),
-                      itemCount: messages.length + (c.typing ? 1 : 0),
+                      // The match header sits at the far (top) end of the history.
+                      itemCount: messages.length + (c.typing ? 1 : 0) + 1,
                       itemBuilder: (context, i) {
+                        if (i == messages.length + (c.typing ? 1 : 0)) {
+                          return _MatchHeader(conversation: c, now: now);
+                        }
                         if (c.typing && i == 0) {
                           return const Padding(
                             padding: EdgeInsets.only(top: MeltSpace.s6),
@@ -306,6 +315,55 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 }
 
 typedef SharedDesiresView = ({List<String> theirs, Set<String> common});
+
+/// The top of every conversation: who this is and why you matched, so a short chat does not
+/// open on a blank screen.
+class _MatchHeader extends ConsumerWidget {
+  const _MatchHeader({required this.conversation, required this.now});
+
+  final Conversation conversation;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = context.colors;
+    final other = conversation.other;
+    final mine = ref.watch(sessionProvider).me?.interests ?? const <String>[];
+    final shared = other.interests.where(mine.contains).toSet();
+    final day = formatDayLabel(conversation.matchedAt, now);
+    final when = day == 'Today' || day == 'Yesterday'
+        ? day.toLowerCase()
+        : 'on $day';
+    return Padding(
+      padding: const EdgeInsets.only(top: MeltSpace.xl, bottom: MeltSpace.md),
+      child: Semantics(
+        container: true,
+        child: Column(
+          children: [
+            ExcludeSemantics(
+              child: ProfileAvatar(profile: other, size: 72, ring: true),
+            ),
+            const SizedBox(height: MeltSpace.md),
+            MeltText(
+              'You matched with ${other.name}',
+              variant: MeltTextVariant.romantic,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: MeltSpace.xs),
+            MeltText(
+              shared.isEmpty
+                  ? 'Matched $when.'
+                  : 'Matched $when. ${bothLike(shared)}',
+              variant: MeltTextVariant.small,
+              color: colors.textSecondary,
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 /// A centred date between two days of messages.
 class _DaySeparator extends StatelessWidget {

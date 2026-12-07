@@ -8,7 +8,8 @@ import 'melt_text.dart';
 
 /// Header of detail / profile screens: a 36dp circular back button (muted fill while pressed),
 /// a 17/600 one-line [title] with an optional 12sp muted one-line [subtitle], then the
-/// [trailing] widget or a 36dp spacer. A hairline border closes the header.
+/// [trailing] widget or a 36dp spacer. A hairline border closes the header unless [divider]
+/// is off.
 ///
 /// [onBack] null hides the back button (its slot stays, so titles line up across screens).
 /// The back button is announced as a button named [backLabel]; the title block is a heading.
@@ -20,7 +21,11 @@ class SubpageHeader extends StatelessWidget {
     this.onBack,
     this.backLabel = 'Back',
     this.trailing,
+    this.divider = true,
   });
+
+  /// The hairline under the header. Turn it off when the header sits on its own background.
+  final bool divider;
 
   final String title;
   final String? subtitle;
@@ -36,9 +41,14 @@ class SubpageHeader extends StatelessWidget {
     final colors = context.colors;
     return DecoratedBox(
       decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: colors.border, width: hairline(context)),
-        ),
+        border: divider
+            ? Border(
+                bottom: BorderSide(
+                  color: colors.border,
+                  width: hairline(context),
+                ),
+              )
+            : null,
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),

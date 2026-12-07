@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../design_system/design_system.dart';
+import '../brand/melt_drips.dart';
 import '../../domain/models/profile.dart';
 import 'profile_avatar.dart';
 
@@ -129,102 +130,130 @@ class _MatchOverlayState extends State<MatchOverlay>
           final colors = context.colors;
           return Material(
             color: colors.primaryDeep,
-            child: SafeArea(
-              child: Stack(
-                children: [
-                  if (!reduced)
-                    const Positioned.fill(
-                      child: IgnorePointer(child: Confetti(trigger: 1)),
+            child: Stack(
+              children: [
+                // Wine melting down from the top: the celebration's melted frame.
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: 190,
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0.3, end: 1),
+                    duration: MeltMotion.of(
+                      context,
+                      const Duration(milliseconds: 1600),
                     ),
-                  Center(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(MeltSpace.xl2),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          maxWidth: MeltSpace.columnMax,
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            _Bloom(
-                              me: widget.me,
-                              other: widget.other,
-                              slide: slide,
-                              pop: pop,
-                            ),
-                            const SizedBox(height: MeltSpace.xl2),
-                            FadeTransition(
-                              opacity: fade,
-                              child: Column(
-                                children: [
-                                  Semantics(
-                                    header: true,
-                                    liveRegion: true,
-                                    child: MeltText(
-                                      'It\'s a match',
-                                      variant: MeltTextVariant.romantic,
-                                      color: colors.foreground,
-                                      textAlign: TextAlign.center,
-                                    ),
-                                  ),
-                                  const SizedBox(height: MeltSpace.sm),
-                                  MeltText(
-                                    'You and ${widget.other.name} like each other.',
-                                    variant: MeltTextVariant.bodyLarge,
-                                    color: colors.textSecondary,
-                                    textAlign: TextAlign.center,
-                                  ),
-                                  const SizedBox(height: MeltSpace.xl),
-                                  const SectionLabel('Say something'),
-                                  const SizedBox(height: MeltSpace.s10),
-                                  Wrap(
-                                    alignment: WrapAlignment.center,
-                                    spacing: MeltSpace.sm,
-                                    runSpacing: MeltSpace.sm,
-                                    children: [
-                                      for (final o in openers)
-                                        _OpenerChip(
-                                          text: o,
-                                          onTap: () => _close(
-                                            MatchResult(
-                                              MatchChoice.message,
-                                              opener: o,
-                                            ),
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: MeltSpace.xl2),
-                                  MeltButton(
-                                    label: 'Send a message',
-                                    expand: true,
-                                    size: MeltButtonSize.lg,
-                                    onPressed: () => _close(
-                                      const MatchResult(MatchChoice.message),
-                                    ),
-                                  ),
-                                  const SizedBox(height: MeltSpace.md),
-                                  MeltButton(
-                                    label: 'Keep exploring',
-                                    variant: MeltButtonVariant.ghost,
-                                    expand: true,
-                                    size: MeltButtonSize.lg,
-                                    onPressed: () => _close(
-                                      const MatchResult(
-                                        MatchChoice.keepExploring,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                    curve: Curves.easeOutCubic,
+                    builder: (context, stretch, _) => MeltDrips(
+                      color: colors.wine.withValues(alpha: 0.55),
+                      seed: 23,
+                      drips: 6,
+                      baseline: 0.2,
+                      stretch: stretch,
                     ),
                   ),
-                ],
-              ),
+                ),
+                SafeArea(
+                  child: Stack(
+                    children: [
+                      if (!reduced)
+                        const Positioned.fill(
+                          child: IgnorePointer(child: Confetti(trigger: 1)),
+                        ),
+                      Center(
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.all(MeltSpace.xl2),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              maxWidth: MeltSpace.columnMax,
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                _Bloom(
+                                  me: widget.me,
+                                  other: widget.other,
+                                  slide: slide,
+                                  pop: pop,
+                                ),
+                                const SizedBox(height: MeltSpace.xl2),
+                                FadeTransition(
+                                  opacity: fade,
+                                  child: Column(
+                                    children: [
+                                      Semantics(
+                                        header: true,
+                                        liveRegion: true,
+                                        child: MeltText(
+                                          'It\'s a match',
+                                          variant: MeltTextVariant.romantic,
+                                          color: colors.foreground,
+                                          textAlign: TextAlign.center,
+                                        ),
+                                      ),
+                                      const SizedBox(height: MeltSpace.sm),
+                                      MeltText(
+                                        'You and ${widget.other.name} like each other.',
+                                        variant: MeltTextVariant.bodyLarge,
+                                        color: colors.textSecondary,
+                                        textAlign: TextAlign.center,
+                                      ),
+                                      const SizedBox(height: MeltSpace.xl),
+                                      const SectionLabel('Say something'),
+                                      const SizedBox(height: MeltSpace.s10),
+                                      Wrap(
+                                        alignment: WrapAlignment.center,
+                                        spacing: MeltSpace.sm,
+                                        runSpacing: MeltSpace.sm,
+                                        children: [
+                                          for (final o in openers)
+                                            _OpenerChip(
+                                              text: o,
+                                              onTap: () => _close(
+                                                MatchResult(
+                                                  MatchChoice.message,
+                                                  opener: o,
+                                                ),
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: MeltSpace.xl2),
+                                      MeltButton(
+                                        label: 'Send a message',
+                                        expand: true,
+                                        size: MeltButtonSize.lg,
+                                        onPressed: () => _close(
+                                          const MatchResult(
+                                            MatchChoice.message,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: MeltSpace.md),
+                                      MeltButton(
+                                        label: 'Keep exploring',
+                                        variant: MeltButtonVariant.ghost,
+                                        expand: true,
+                                        size: MeltButtonSize.lg,
+                                        onPressed: () => _close(
+                                          const MatchResult(
+                                            MatchChoice.keepExploring,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           );
         },

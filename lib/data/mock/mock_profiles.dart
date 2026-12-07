@@ -231,10 +231,29 @@ const List<Profile> kDemoProfiles = [
     lookingFor: LookingFor.casual,
     heightCm: 176,
   ),
+  // A fresh match nobody has written to yet: the Chats tab's "New matches" row.
+  Profile(
+    id: 'p13',
+    name: 'Noor',
+    age: 25,
+    gender: Gender.woman,
+    photos: [
+      ProfilePhoto(id: 'p13a', seed: 131),
+      ProfilePhoto(id: 'p13b', seed: 132),
+    ],
+    bio: 'Bookshop crawls, then the best chai in town.',
+    city: 'Bengaluru',
+    distanceKm: 4,
+    interests: ['Books', 'Coffee', 'Art'],
+    verified: true,
+    job: 'Editor',
+    lookingFor: LookingFor.notSure,
+    heightCm: 160,
+  ),
 ];
 
 /// People the user already matched with in the demo; the deck skips them.
-const Set<String> kSeededMatchIds = {'p11', 'p12'};
+const Set<String> kSeededMatchIds = {'p11', 'p12', 'p13'};
 
 /// DEMO DATA ONLY. The bots' desires, kept apart from [kDemoProfiles] like the real model does.
 /// A bot shares all of them with a match once that match shares theirs; Tara already has.

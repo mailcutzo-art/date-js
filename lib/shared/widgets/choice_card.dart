@@ -11,8 +11,12 @@ class ChoiceCard extends StatelessWidget {
     required this.onTap,
     this.description,
     this.multiple = false,
+    this.icon,
     super.key,
   });
+
+  /// Optional leading icon, in a soft circle.
+  final MeltIcons? icon;
 
   final String label;
   final String? description;
@@ -52,6 +56,25 @@ class ChoiceCard extends StatelessWidget {
           ),
           child: Row(
             children: [
+              if (icon != null) ...[
+                Container(
+                  width: 40,
+                  height: 40,
+                  alignment: Alignment.center,
+                  decoration: ShapeDecoration(
+                    color: selected
+                        ? colors.primary.withValues(alpha: 0.16)
+                        : colors.surfaceElevated,
+                    shape: const MeltShapeBorder(MeltShape.organicPebble),
+                  ),
+                  child: MeltIcon(
+                    icon!,
+                    size: MeltIconSize.lg,
+                    color: selected ? colors.primaryText : colors.foreground,
+                  ),
+                ),
+                const SizedBox(width: MeltSpace.md),
+              ],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

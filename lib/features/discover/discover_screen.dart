@@ -20,6 +20,7 @@ import '../chat/safety_actions.dart';
 import '../premium/premium_prompt.dart';
 import 'feed_card.dart';
 import 'filters_sheet.dart';
+import '../../shared/brand/melt_drips.dart';
 
 /// Share of the viewport one feed card takes; the next card peeks in below it.
 const double kFeedCardFraction = 0.88;
@@ -258,7 +259,10 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
         bottom: false,
         child: Column(
           children: [
-            _Header(state: state, onFilters: _openFilters),
+            MeltedHeader(
+              seed: 0,
+              child: _Header(state: state, onFilters: _openFilters),
+            ),
             if (state.offline)
               const OfflineBanner(
                 message: 'You\'re offline. Likes will fail until you\'re back.',
@@ -391,23 +395,7 @@ class _Header extends ConsumerWidget {
           ),
           const Spacer(),
           if (state.deck.isNotEmpty) ...[
-            MeltIcon(
-              MeltIcons.spark,
-              size: MeltIconSize.md,
-              color: context.colors.foreground,
-            ),
-            const SizedBox(width: MeltSpace.xs),
-            SizedBox(
-              width: math.max(24, limit * 12),
-              child: UsageMeter(
-                fraction: limit == 0 ? 0 : left / limit,
-                segments: limit,
-                tone: MeltTone.ice,
-                height: 16,
-                gap: 3,
-                semanticLabel: '$left of $limit super likes left today',
-              ),
-            ),
+            _SuperLikesLeft(left: left, limit: limit),
             const SizedBox(width: MeltSpace.sm),
           ],
           CircleIconButton(
@@ -417,6 +405,51 @@ class _Header extends ConsumerWidget {
             onPressed: onFilters,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// "✦ 1 left": today's Super Likes, a Denim spark (discovery) on a soft pill.
+class _SuperLikesLeft extends StatelessWidget {
+  const _SuperLikesLeft({required this.left, required this.limit});
+
+  final int left;
+  final int limit;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final out = left == 0;
+    return Semantics(
+      container: true,
+      label: '$left of $limit super likes left today',
+      child: ExcludeSemantics(
+        child: Container(
+          height: 36,
+          padding: const EdgeInsets.symmetric(horizontal: MeltSpace.md),
+          decoration: ShapeDecoration(
+            color: colors.surfaceElevated,
+            shape: const MeltShapeBorder(MeltShape.organicPill),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              MeltIcon(
+                MeltIcons.spark,
+                size: MeltIconSize.sm,
+                color: out ? colors.textMuted : colors.denimText,
+              ),
+              const SizedBox(width: MeltSpace.xs),
+              MeltText(
+                out ? 'None left' : '$left left',
+                variant: MeltTextVariant.buttonSmall,
+                color: out ? colors.textSecondary : colors.foreground,
+                maxLines: 1,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

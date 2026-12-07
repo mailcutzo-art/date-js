@@ -19,6 +19,7 @@ import 'steps/looking_for_step.dart';
 import 'steps/name_step.dart';
 import 'steps/photos_step.dart';
 import 'steps/verify_step.dart';
+import '../../shared/brand/melt_drips.dart';
 
 /// Thirteen-step profile setup in one screen ([SetupStep]). Steps slide horizontally and are not
 /// swipeable; the system back button walks one step back before it leaves the screen. Setup
@@ -121,11 +122,14 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         body: SafeArea(
           child: Column(
             children: [
-              StepProgressHeader(
-                step: _step,
-                total: SetupScreen.stepCount,
-                optional: step.optional,
-                onBack: _step == 0 ? null : () => _go(_step - 1),
+              MeltedHeader(
+                seed: 14,
+                child: StepProgressHeader(
+                  step: _step,
+                  total: SetupScreen.stepCount,
+                  optional: step.optional,
+                  onBack: _step == 0 ? null : () => _go(_step - 1),
+                ),
               ),
               Expanded(
                 child: PageView(
