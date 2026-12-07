@@ -27,7 +27,7 @@ class StepProgressHeader extends StatelessWidget {
             child: onBack == null
                 ? null
                 : CircleIconButton(
-                    icon: SynkIcons.arrowLeft,
+                    icon: MeltIcons.arrowLeft,
                     semanticLabel: 'Back',
                     tone: CircleButtonTone.soft,
                     diameter: 40,
@@ -38,9 +38,9 @@ class StepProgressHeader extends StatelessWidget {
           Expanded(
             child: TweenAnimationBuilder<double>(
               tween: Tween(end: (step + 1) / total),
-              duration: SynkMotion.progress * 1.5,
-              curve: SynkMotion.fastOutSlowIn,
-              builder: (context, value, _) => SynkProgressBar(
+              duration: MeltMotion.progress * 1.5,
+              curve: MeltMotion.fastOutSlowIn,
+              builder: (context, value, _) => MeltProgressBar(
                 progress: value,
                 height: 6,
                 semanticLabel: 'Step ${step + 1} of $total',

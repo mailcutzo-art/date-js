@@ -4,14 +4,14 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 
-import '../icons/synk_icon.dart';
-import '../tokens/synk_motion.dart';
-import '../tokens/synk_palette.dart';
-import '../tokens/synk_radius.dart';
-import '../tokens/synk_spacing.dart';
-import '../tokens/synk_theme.dart';
-import '../tokens/synk_typography.dart';
-import 'synk_text.dart';
+import '../icons/melt_icon.dart';
+import '../tokens/melt_motion.dart';
+import '../tokens/melt_palette.dart';
+import '../tokens/melt_radius.dart';
+import '../tokens/melt_spacing.dart';
+import '../tokens/melt_theme.dart';
+import '../tokens/melt_typography.dart';
+import 'melt_text.dart';
 
 enum ToastVariant { defaultVariant, destructive, success }
 
@@ -40,7 +40,7 @@ class ToastMessage {
 /// [maxVisible] stay on screen (the oldest is evicted); each toast dismisses itself after
 /// [life]. Dispose the controller to cancel the pending timers.
 class ToastController extends ChangeNotifier {
-  ToastController({this.life = SynkMotion.toastLife, this.maxVisible = 3})
+  ToastController({this.life = MeltMotion.toastLife, this.maxVisible = 3})
     : assert(maxVisible > 0, 'maxVisible must be positive');
 
   final Duration life;
@@ -283,13 +283,13 @@ class _ToastTileState extends State<_ToastTile> with TickerProviderStateMixin {
   /// 0 to 1 over 220 ms: slides in from above.
   late final AnimationController _enter = AnimationController(
     vsync: this,
-    duration: SynkMotion.toastIn,
+    duration: MeltMotion.toastIn,
   );
 
   /// 0 to 1 over 180 ms: fades out.
   late final AnimationController _exit = AnimationController(
     vsync: this,
-    duration: SynkMotion.toastOut,
+    duration: MeltMotion.toastOut,
   );
 
   /// Vertical drag offset in dp (negative is up).
@@ -329,8 +329,8 @@ class _ToastTileState extends State<_ToastTile> with TickerProviderStateMixin {
       unawaited(
         _drag.animateTo(
           -_enterOffset,
-          duration: SynkMotion.toastOut,
-          curve: SynkMotion.fastOutSlowIn,
+          duration: MeltMotion.toastOut,
+          curve: MeltMotion.fastOutSlowIn,
         ),
       );
     }
@@ -385,14 +385,14 @@ class _ToastTileState extends State<_ToastTile> with TickerProviderStateMixin {
         animation: Listenable.merge([_enter, _exit, _drag]),
         child: card,
         builder: (context, child) {
-          final enter = SynkMotion.popover.transform(_enter.value);
-          final exit = SynkMotion.fastOutSlowIn.transform(_exit.value);
+          final enter = MeltMotion.popover.transform(_enter.value);
+          final exit = MeltMotion.fastOutSlowIn.transform(_exit.value);
           final drag = _drag.value;
           final alpha =
               enter * (1 + drag / _fadeDistance).clamp(0.0, 1.0) * (1 - exit);
           // The space the toast takes collapses during the last part of the fade so the
           // toasts below glide up instead of jumping.
-          final collapse = SynkMotion.fastOutSlowIn.transform(
+          final collapse = MeltMotion.fastOutSlowIn.transform(
             ((_exit.value - 0.6) / 0.4).clamp(0.0, 1.0),
           );
           return Align(
@@ -441,13 +441,13 @@ class ToastCard extends StatelessWidget {
     final colors = context.colors;
     final (icon, tint, spoken) = switch (message.variant) {
       ToastVariant.destructive => (
-        SynkIcons.alert,
+        MeltIcons.alert,
         colors.destructive,
         'Error',
       ),
-      ToastVariant.success => (SynkIcons.check, SynkPalette.success, 'Success'),
+      ToastVariant.success => (MeltIcons.check, MeltPalette.success, 'Success'),
       ToastVariant.defaultVariant => (
-        SynkIcons.info,
+        MeltIcons.info,
         // The dark theme's primary is too dim for an icon on the dark card.
         colors.primaryText,
         null,
@@ -456,7 +456,7 @@ class ToastCard extends StatelessWidget {
     final description = message.description;
     final announcement = [?spoken, message.title, ?description].join('. ');
 
-    Widget iconWidget = SynkIcon(icon, size: SynkIconSize.base, color: tint);
+    Widget iconWidget = MeltIcon(icon, size: MeltIconSize.base, color: tint);
     if (message.variant == ToastVariant.success && animateIcon) {
       iconWidget = _PopIn(child: iconWidget);
     }
@@ -486,16 +486,16 @@ class ToastCard extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SynkText(
+                  MeltText(
                     message.title,
-                    variant: SynkTextVariant.toastTitle,
+                    variant: MeltTextVariant.toastTitle,
                     maxLines: 3,
                   ),
                   if (description != null) ...[
                     const SizedBox(height: 2),
-                    SynkText(
+                    MeltText(
                       description,
-                      variant: SynkTextVariant.toastDescription,
+                      variant: MeltTextVariant.toastDescription,
                       maxLines: 5,
                     ),
                   ],
@@ -531,9 +531,9 @@ class ToastCard extends StatelessWidget {
               dimension: 24,
               child: Padding(
                 padding: const EdgeInsets.all(4),
-                child: SynkIcon(
-                  SynkIcons.close,
-                  size: SynkIconSize.md,
+                child: MeltIcon(
+                  MeltIcons.close,
+                  size: MeltIconSize.md,
                   color: colors.mutedForeground,
                 ),
               ),
@@ -544,13 +544,13 @@ class ToastCard extends StatelessWidget {
     );
 
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: SynkSpace.toastMax),
+      constraints: const BoxConstraints(maxWidth: MeltSpace.toastMax),
       child: SizedBox(
         width: double.infinity,
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: colors.card,
-            borderRadius: SynkRadius.mdAll,
+            borderRadius: MeltRadius.mdAll,
             border: Border.all(color: colors.border),
             boxShadow: [
               BoxShadow(
@@ -595,13 +595,13 @@ class _PopInState extends State<_PopIn> with SingleTickerProviderStateMixin {
           .animateTo(
             1.18,
             duration: const Duration(milliseconds: 110),
-            curve: SynkMotion.fastOutSlowIn,
+            curve: MeltMotion.fastOutSlowIn,
           )
           .then<void>((_) {
             if (!mounted) return;
             unawaited(
               _scale.animateWith(
-                SpringSimulation(SynkMotion.iconPop, 1.18, 1, 0),
+                SpringSimulation(MeltMotion.iconPop, 1.18, 1, 0),
               ),
             );
           }),

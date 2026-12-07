@@ -1,5 +1,5 @@
 name: date_js
-description: "date-js - Flutter app (dating app in the making), built on the Synk design system."
+description: "Melt - dating app, built on the Melt design system (theme: Royal Mischief)."
 publish_to: 'none'
 version: 0.1.0+1
 
@@ -19,6 +19,8 @@ dependencies:
   cached_network_image: ^4.0.4
   haptic_feedback: ^0.8.0
   path_parsing: ^1.1.0
+  shared_preferences: ^2.5.6
+  flutter_secure_storage: ^11.2.0
 
 dev_dependencies:
   flutter_test:
@@ -29,23 +31,15 @@ flutter:
   uses-material-design: true
 
   fonts:
-    - family: Manrope
+    # Variable fonts (SIL OFL 1.1): one file per family, weights picked through the `wght` axis.
+    - family: PlusJakartaSans
       fonts:
-        - asset: assets/fonts/manrope/Manrope_300Light.ttf
-          weight: 300
-        - asset: assets/fonts/manrope/Manrope_400Regular.ttf
-          weight: 400
-        - asset: assets/fonts/manrope/Manrope_500Medium.ttf
-          weight: 500
-        - asset: assets/fonts/manrope/Manrope_600SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/manrope/Manrope_700Bold.ttf
-          weight: 700
-        - asset: assets/fonts/manrope/Manrope_800ExtraBold.ttf
-          weight: 800
-    - family: PermanentMarker
+        - asset: assets/fonts/plus_jakarta_sans/PlusJakartaSans.ttf
+    - family: BricolageGrotesque
       fonts:
-        - asset: assets/fonts/permanent_marker/PermanentMarker-Regular.ttf
-    - family: YoungSerif
+        - asset: assets/fonts/bricolage_grotesque/BricolageGrotesque.ttf
+    - family: InstrumentSerif
       fonts:
-        - asset: assets/fonts/young_serif/YoungSerif-Regular.ttf
+        - asset: assets/fonts/instrument_serif/InstrumentSerif-Regular.ttf
+        - asset: assets/fonts/instrument_serif/InstrumentSerif-Italic.ttf
+          style: italic

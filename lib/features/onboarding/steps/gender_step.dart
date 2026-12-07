@@ -43,7 +43,7 @@ class GenderStep extends ConsumerWidget {
             runSpacing: 8,
             children: [
               for (final g in Gender.values)
-                SynkChip(
+                MeltChip(
                   label: g.label,
                   selected: draft.interestedIn.contains(g),
                   onTap: () => notifier.update((d) {
@@ -77,18 +77,18 @@ class _ChoiceCard extends StatelessWidget {
     return Semantics(
       selected: selected,
       inMutuallyExclusiveGroup: true,
-      child: SynkPressable(
+      child: MeltPressable(
         onTap: onTap,
         semanticLabel: label,
         selected: selected,
         child: AnimatedContainer(
-          duration: SynkMotion.progress,
+          duration: MeltMotion.progress,
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
           decoration: BoxDecoration(
             color: selected
                 ? colors.primary.withValues(alpha: 0.08)
                 : colors.card,
-            borderRadius: SynkRadius.lgAll,
+            borderRadius: MeltRadius.lgAll,
             border: Border.all(
               color: selected ? colors.brandText : colors.border,
               width: selected ? 2 : 1,
@@ -96,9 +96,9 @@ class _ChoiceCard extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Expanded(child: SynkText(label, variant: SynkTextVariant.large)),
+              Expanded(child: MeltText(label, variant: MeltTextVariant.large)),
               if (selected)
-                SynkIcon(SynkIcons.checkCircle, color: colors.brandText),
+                MeltIcon(MeltIcons.checkCircle, color: colors.brandText),
             ],
           ),
         ),

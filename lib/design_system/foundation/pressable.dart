@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../tokens/melt_motion.dart';
 import 'tap_target.dart';
 
 /// Tap target with Android-parity press feedback: the child dims while pressed
 /// (`pressableOpacity`), an optional hit slop enlarges the touch area and the
 /// semantics expose a button with an optional label.
-class SynkPressable extends StatefulWidget {
-  const SynkPressable({
+class MeltPressable extends StatefulWidget {
+  const MeltPressable({
     required this.child,
     this.onTap,
     this.onLongPress,
@@ -16,6 +17,7 @@ class SynkPressable extends StatefulWidget {
     this.semanticLabel,
     this.selected,
     this.behavior = HitTestBehavior.opaque,
+    this.pressedScale = 1,
     super.key,
   });
 
@@ -29,11 +31,14 @@ class SynkPressable extends StatefulWidget {
   final bool? selected;
   final HitTestBehavior behavior;
 
+  /// Scale while pressed (buttons use `MeltMotion.pressedScale` for a gentle squeeze).
+  final double pressedScale;
+
   @override
-  State<SynkPressable> createState() => _SynkPressableState();
+  State<MeltPressable> createState() => _MeltPressableState();
 }
 
-class _SynkPressableState extends State<SynkPressable> {
+class _MeltPressableState extends State<MeltPressable> {
   bool _pressed = false;
 
   bool get _active =>
@@ -45,10 +50,18 @@ class _SynkPressableState extends State<SynkPressable> {
 
   @override
   Widget build(BuildContext context) {
+    final pressed = _pressed && _active;
     Widget result = AnimatedOpacity(
-      opacity: _pressed && _active ? widget.pressedOpacity : 1,
+      opacity: pressed ? widget.pressedOpacity : 1,
       duration: const Duration(milliseconds: 80),
-      child: widget.child,
+      child: widget.pressedScale == 1
+          ? widget.child
+          : AnimatedScale(
+              scale: pressed ? widget.pressedScale : 1,
+              duration: MeltMotion.of(context, MeltMotion.button),
+              curve: MeltMotion.melt,
+              child: widget.child,
+            ),
     );
     if (widget.hitSlop != EdgeInsets.zero) {
       result = Padding(padding: widget.hitSlop, child: result);

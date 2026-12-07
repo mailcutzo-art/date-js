@@ -4,12 +4,16 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/providers/onboarding_providers.dart';
 import '../../app/providers/session_providers.dart';
+import '../../app/shell/root_shell.dart';
+import '../../app/providers/theme_providers.dart';
 import '../../app/router/app_routes.dart';
+import '../../app/router/app_router.dart' show kShowcaseEnabled;
 import '../../core/config/app_info.dart';
 import '../../design_system/design_system.dart';
 import '../../shared/widgets/settings_tile.dart';
 
-/// Account settings: contact info, notification and privacy entry points, sign out and delete.
+/// Account settings: contact info, notification and privacy entry points, theme, sign out and
+/// delete.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -24,7 +28,7 @@ class SettingsScreen extends ConsumerWidget {
     );
     if (!ok) return;
     ref.read(onboardingProvider.notifier).reset();
-    ref.read(sessionProvider.notifier).signOut();
+    await ref.read(sessionProvider.notifier).signOut();
   }
 
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
@@ -38,9 +42,12 @@ class SettingsScreen extends ConsumerWidget {
       confirmLabel: 'Delete account',
     );
     if (!ok) return;
-    // Demo build: signing out stands in for the delete-account API call.
     ref.read(onboardingProvider.notifier).reset();
-    ref.read(sessionProvider.notifier).signOut();
+    try {
+      await ref.read(sessionProvider.notifier).deleteAccount();
+    } on Object {
+      if (context.mounted) showOfflineToast(ref);
+    }
   }
 
   @override
@@ -60,14 +67,14 @@ class SettingsScreen extends ConsumerWidget {
                     title: 'Account',
                     children: [
                       SettingsTile(
-                        icon: SynkIcons.mail,
+                        icon: MeltIcons.mail,
                         title: 'Phone number',
                         subtitle: session.phone.isEmpty
                             ? 'Signed in with Google'
                             : session.phone,
                       ),
                       SettingsTile(
-                        icon: SynkIcons.crown,
+                        icon: MeltIcons.crown,
                         title: 'Premium',
                         subtitle: session.premium
                             ? 'Active (demo)'
@@ -81,12 +88,12 @@ class SettingsScreen extends ConsumerWidget {
                     title: 'Preferences',
                     children: [
                       SettingsTile(
-                        icon: SynkIcons.chat,
+                        icon: MeltIcons.chat,
                         title: 'Notifications',
                         onTap: () => context.push(AppRoutes.notifications),
                       ),
                       SettingsTile(
-                        icon: SynkIcons.lock,
+                        icon: MeltIcons.lock,
                         title: 'Privacy and safety',
                         onTap: () => context.push(AppRoutes.privacy),
                       ),
@@ -94,15 +101,45 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 24),
                   SettingsSection(
+                    title: 'Appearance',
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.all(MeltSpace.md),
+                        child: MeltSegmentedTabs<ThemeMode>(
+                          options: const [
+                            MeltTabOption(value: ThemeMode.dark, label: 'Dark'),
+                            MeltTabOption(
+                              value: ThemeMode.light,
+                              label: 'Light',
+                            ),
+                            MeltTabOption(
+                              value: ThemeMode.system,
+                              label: 'System',
+                            ),
+                          ],
+                          selected: ref.watch(themeModeProvider),
+                          onChanged: ref.read(themeModeProvider.notifier).set,
+                        ),
+                      ),
+                      if (kShowcaseEnabled)
+                        SettingsTile(
+                          icon: MeltIcons.spark,
+                          title: 'Design system (internal)',
+                          onTap: () => context.push(AppRoutes.designSystem),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  SettingsSection(
                     title: 'Session',
                     children: [
                       SettingsTile(
-                        icon: SynkIcons.signOut,
+                        icon: MeltIcons.signOut,
                         title: 'Sign out',
                         onTap: () => _signOut(context, ref),
                       ),
                       SettingsTile(
-                        icon: SynkIcons.trash,
+                        icon: MeltIcons.trash,
                         title: 'Delete account',
                         destructive: true,
                         onTap: () => _delete(context, ref),
@@ -111,9 +148,9 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 24),
                   const Center(
-                    child: SynkText(
+                    child: MeltText(
                       '$kAppName demo build',
-                      variant: SynkTextVariant.listDescription,
+                      variant: MeltTextVariant.listDescription,
                     ),
                   ),
                 ],

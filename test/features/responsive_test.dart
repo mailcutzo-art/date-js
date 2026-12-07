@@ -101,7 +101,7 @@ void main() {
           isNull,
           reason: 'sign in, keyboard-like input',
         );
-        await tester.tap(find.widgetWithText(SynkButton, 'Send code'));
+        await tester.tap(find.widgetWithText(MeltButton, 'Send code'));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull, reason: 'otp');
       });
@@ -132,7 +132,7 @@ void main() {
         await tester.pumpAndSettle();
         for (var step = 0; step < 5; step++) {
           expect(tester.takeException(), isNull, reason: 'setup step $step');
-          await tester.tap(find.widgetWithText(SynkButton, 'Continue'));
+          await tester.tap(find.widgetWithText(MeltButton, 'Continue'));
           await tester.pumpAndSettle();
         }
         expect(tester.takeException(), isNull, reason: 'verification step');

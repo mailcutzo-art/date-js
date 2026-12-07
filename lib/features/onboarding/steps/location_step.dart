@@ -29,7 +29,7 @@ class _LocationStepState extends ConsumerState<LocationStep> {
   }
 
   Future<void> _useLocation() async {
-    final allowed = await showSynkBottomSheet<bool>(
+    final allowed = await showMeltBottomSheet<bool>(
       context,
       builder: (context) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -44,15 +44,15 @@ class _LocationStepState extends ConsumerState<LocationStep> {
             ],
           ),
           const SizedBox(height: 16),
-          SynkButton(
+          MeltButton(
             label: 'Allow while using the app',
             expand: true,
             onPressed: () => Navigator.of(context).pop(true),
           ),
           const SizedBox(height: 8),
-          SynkButton(
+          MeltButton(
             label: 'Not now',
-            variant: SynkButtonVariant.ghost,
+            variant: MeltButtonVariant.ghost,
             expand: true,
             onPressed: () => Navigator.of(context).pop(false),
           ),
@@ -77,18 +77,18 @@ class _LocationStepState extends ConsumerState<LocationStep> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SynkButton(
+          MeltButton(
             label: 'Use my location',
-            leadingIcon: SynkIcons.pin,
-            variant: SynkButtonVariant.secondary,
+            leadingIcon: MeltIcons.pin,
+            variant: MeltButtonVariant.secondary,
             expand: true,
-            size: SynkButtonSize.lg,
+            size: MeltButtonSize.lg,
             onPressed: _useLocation,
           ),
           const SizedBox(height: 24),
           const SectionLabel('Or type your city'),
           const SizedBox(height: 8),
-          SynkTextField(
+          MeltTextField(
             controller: _city,
             hint: 'City',
             textCapitalization: TextCapitalization.words,

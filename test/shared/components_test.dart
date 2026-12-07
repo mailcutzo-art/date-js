@@ -13,7 +13,7 @@ import 'package:date_js/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../support/synk_test_harness.dart';
+import '../support/melt_test_harness.dart';
 
 void main() {
   group('OtpField', () {
@@ -21,7 +21,7 @@ void main() {
       useGoldenViewport(tester);
       String? done;
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           Padding(
             padding: const EdgeInsets.all(24),
             child: OtpField(onCompleted: (c) => done = c),
@@ -41,7 +41,7 @@ void main() {
     testWidgets('ignores anything that is not a digit', (tester) async {
       useGoldenViewport(tester);
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           Padding(
             padding: const EdgeInsets.all(24),
             child: OtpField(onCompleted: (_) {}),
@@ -61,7 +61,7 @@ void main() {
     testWidgets('text bubble shows the text and the time', (tester) async {
       useGoldenViewport(tester);
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           MessageBubble(
             showTime: true,
             message: Message(
@@ -84,7 +84,7 @@ void main() {
         useGoldenViewport(tester);
         for (final status in MessageStatus.values) {
           await tester.pumpWidget(
-            synkApp(
+            meltApp(
               MessageBubble(
                 message: Message(
                   id: '1',
@@ -97,7 +97,7 @@ void main() {
               ),
             ),
           );
-          expect(find.byType(SynkIcon), findsOneWidget, reason: '$status');
+          expect(find.byType(MeltIcon), findsOneWidget, reason: '$status');
         }
       },
     );
@@ -105,7 +105,7 @@ void main() {
     testWidgets('voice note toggles between play and pause', (tester) async {
       useGoldenViewport(tester);
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           MessageBubble(
             message: Message(
               id: 'v',
@@ -118,16 +118,16 @@ void main() {
         ),
       );
       expect(find.text('0:12'), findsOneWidget);
-      await tester.tap(find.byType(SynkPressable));
+      await tester.tap(find.byType(MeltPressable));
       await tester.pump(const Duration(seconds: 1));
-      await tester.tap(find.byType(SynkPressable));
+      await tester.tap(find.byType(MeltPressable));
       await tester.pump();
     });
 
     testWidgets('image bubble renders generated artwork', (tester) async {
       useGoldenViewport(tester);
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           MessageBubble(
             message: Message(
               id: 'i',
@@ -145,7 +145,7 @@ void main() {
 
   testWidgets('TypingIndicator animates three dots', (tester) async {
     useGoldenViewport(tester);
-    await tester.pumpWidget(synkApp(const TypingIndicator()));
+    await tester.pumpWidget(meltApp(const TypingIndicator()));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byType(TypingIndicator), findsOneWidget);
   });
@@ -156,16 +156,16 @@ void main() {
     useGoldenViewport(tester);
     var tapped = -1;
     await tester.pumpWidget(
-      synkApp(
+      meltApp(
         Align(
           alignment: Alignment.bottomCenter,
           child: MainNavBar(
             currentIndex: 0,
             onTap: (i) => tapped = i,
             items: const [
-              NavItem(icon: SynkIcons.discover, label: 'Discover'),
-              NavItem(icon: SynkIcons.cards, label: 'Matches'),
-              NavItem(icon: SynkIcons.chats, label: 'Chats', badge: 3),
+              NavItem(icon: MeltIcons.discover, label: 'Discover'),
+              NavItem(icon: MeltIcons.cards, label: 'Matches'),
+              NavItem(icon: MeltIcons.chats, label: 'Chats', badge: 3),
             ],
           ),
         ),
@@ -183,7 +183,7 @@ void main() {
     var added = 0;
     int? removed;
     await tester.pumpWidget(
-      synkApp(
+      meltApp(
         Padding(
           padding: const EdgeInsets.all(16),
           child: PhotosGrid(
@@ -209,7 +209,7 @@ void main() {
       useGoldenViewport(tester);
       String? toggled;
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           InterestChips(
             interests: const ['Coffee', 'Hiking'],
             selected: const {'Coffee'},
@@ -222,7 +222,7 @@ void main() {
 
       toggled = null;
       await tester.pumpWidget(
-        synkApp(const InterestChips(interests: ['Coffee', 'Hiking'])),
+        meltApp(const InterestChips(interests: ['Coffee', 'Hiking'])),
       );
       await tester.tap(find.text('Hiking'));
       expect(toggled, isNull);
@@ -234,12 +234,12 @@ void main() {
   ) async {
     useGoldenViewport(tester);
     await tester.pumpWidget(
-      synkApp(const StepProgressHeader(step: 0, total: 7)),
+      meltApp(const StepProgressHeader(step: 0, total: 7)),
     );
     expect(find.byType(CircleIconButton), findsNothing);
     var back = 0;
     await tester.pumpWidget(
-      synkApp(StepProgressHeader(step: 2, total: 7, onBack: () => back++)),
+      meltApp(StepProgressHeader(step: 2, total: 7, onBack: () => back++)),
     );
     await tester.tap(find.byType(CircleIconButton));
     expect(back, 1);
@@ -248,7 +248,7 @@ void main() {
   testWidgets('VerifiedBadge is announced to screen readers', (tester) async {
     useGoldenViewport(tester);
     final handle = tester.ensureSemantics();
-    await tester.pumpWidget(synkApp(const VerifiedBadge()));
+    await tester.pumpWidget(meltApp(const VerifiedBadge()));
     expect(find.bySemanticsLabel('Verified profile'), findsOneWidget);
     handle.dispose();
   });
@@ -258,7 +258,7 @@ void main() {
       useGoldenViewport(tester);
       MatchChoice? result;
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           Builder(
             builder: (context) => ElevatedButton(
               onPressed: () async => result = await showMatchOverlay(

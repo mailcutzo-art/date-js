@@ -65,7 +65,7 @@ class ProfileDetailScreen extends ConsumerWidget {
                 height: height,
                 child: ClipRRect(
                   borderRadius: const BorderRadius.vertical(
-                    bottom: Radius.circular(SynkRadius.xxl),
+                    bottom: Radius.circular(MeltRadius.xxl),
                   ),
                   child: PhotoCarousel(photos: profile.photos),
                 ),
@@ -82,7 +82,7 @@ class ProfileDetailScreen extends ConsumerWidget {
               child: Row(
                 children: [
                   CircleIconButton(
-                    icon: SynkIcons.arrowLeft,
+                    icon: MeltIcons.arrowLeft,
                     semanticLabel: 'Back',
                     tone: CircleButtonTone.ink,
                     onPressed: context.pop,
@@ -90,7 +90,7 @@ class ProfileDetailScreen extends ConsumerWidget {
                   const Spacer(),
                   if (!isMe)
                     CircleIconButton(
-                      icon: SynkIcons.more,
+                      icon: MeltIcons.more,
                       semanticLabel: 'More options',
                       tone: CircleButtonTone.ink,
                       onPressed: () => _more(context, ref, profile),
@@ -153,34 +153,33 @@ class ProfileDetailScreen extends ConsumerWidget {
     Profile profile,
   ) async {
     final matched =
-        ref.read(conversationsProvider.notifier).byId('c-${profile.id}') !=
-        null;
-    final choice = await showSynkBottomSheet<String>(
+        ref.read(conversationsProvider.notifier).byProfile(profile.id) != null;
+    final choice = await showMeltBottomSheet<String>(
       context,
       builder: (sheet) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SheetHeader(children: [SheetTitle(profile.name)]),
           const SizedBox(height: 8),
-          SynkButton(
+          MeltButton(
             label: 'Report',
-            variant: SynkButtonVariant.secondary,
-            leadingIcon: SynkIcons.alert,
+            variant: MeltButtonVariant.secondary,
+            leadingIcon: MeltIcons.alert,
             onPressed: () => Navigator.of(sheet).pop('report'),
           ),
           const SizedBox(height: 8),
-          SynkButton(
+          MeltButton(
             label: 'Block',
-            variant: SynkButtonVariant.secondary,
-            leadingIcon: SynkIcons.blocked,
+            variant: MeltButtonVariant.secondary,
+            leadingIcon: MeltIcons.blocked,
             onPressed: () => Navigator.of(sheet).pop('block'),
           ),
           if (matched) ...[
             const SizedBox(height: 8),
-            SynkButton(
+            MeltButton(
               label: 'Unmatch',
-              variant: SynkButtonVariant.destructive,
-              leadingIcon: SynkIcons.userMinus,
+              variant: MeltButtonVariant.destructive,
+              leadingIcon: MeltIcons.userMinus,
               onPressed: () => Navigator.of(sheet).pop('unmatch'),
             ),
           ],
@@ -215,9 +214,9 @@ class _Facts extends StatelessWidget {
         Row(
           children: [
             Flexible(
-              child: SynkText(
+              child: MeltText(
                 '${profile.name}, ${profile.age}',
-                variant: SynkTextVariant.h1,
+                variant: MeltTextVariant.h1,
                 maxLines: 1,
               ),
             ),
@@ -229,9 +228,9 @@ class _Facts extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         if (profile.job != null)
-          _Fact(icon: SynkIcons.user, text: profile.job!),
+          _Fact(icon: MeltIcons.user, text: profile.job!),
         _Fact(
-          icon: SynkIcons.pin,
+          icon: MeltIcons.pin,
           text:
               '${profile.city.isEmpty ? 'Nearby' : profile.city}'
               '${profile.distanceKm > 0 ? '  ·  ${profile.distanceKm} km away' : ''}',
@@ -247,9 +246,9 @@ class _Facts extends StatelessWidget {
           InterestChips(interests: profile.interests, highlight: shared),
           if (shared.isNotEmpty) ...[
             const SizedBox(height: 10),
-            SynkText(
+            MeltText(
               'You both like ${shared.length == 1 ? shared.first : '${shared.length} of these'}.',
-              variant: SynkTextVariant.small,
+              variant: MeltTextVariant.small,
               color: colors.brandText,
             ),
           ],
@@ -262,7 +261,7 @@ class _Facts extends StatelessWidget {
 class _Fact extends StatelessWidget {
   const _Fact({required this.icon, required this.text});
 
-  final SynkIcons icon;
+  final MeltIcons icon;
   final String text;
 
   @override
@@ -271,9 +270,9 @@ class _Fact extends StatelessWidget {
       padding: const EdgeInsets.only(top: 4),
       child: Row(
         children: [
-          SynkIcon(icon, size: 16, color: context.colors.mutedForeground),
+          MeltIcon(icon, size: 16, color: context.colors.mutedForeground),
           const SizedBox(width: 8),
-          Expanded(child: SynkText(text, variant: SynkTextVariant.muted)),
+          Expanded(child: MeltText(text, variant: MeltTextVariant.muted)),
         ],
       ),
     );
@@ -291,7 +290,7 @@ class _AboutPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     // Always dark: the panel colour does not change with the theme.
     return Theme(
-      data: SynkThemeData.dark,
+      data: MeltThemeData.dark,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -299,9 +298,9 @@ class _AboutPanel extends StatelessWidget {
             width: double.infinity,
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
-              color: SynkPalette.royalPurple,
+              color: MeltPalette.royalPurple,
               borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: SynkPalette.nightInk, width: 2),
+              border: Border.all(color: MeltPalette.nightInk, width: 2),
             ),
             child: IntrinsicHeight(
               child: Row(
@@ -315,17 +314,17 @@ class _AboutPanel extends StatelessWidget {
                         children: [
                           const SectionLabel('About'),
                           const SizedBox(height: 8),
-                          SynkText(
+                          MeltText(
                             bio,
-                            variant: SynkTextVariant.bio,
+                            variant: MeltTextVariant.bio,
                             color: Colors.white,
                           ),
                           if (city.isNotEmpty) ...[
                             const SizedBox(height: 8),
-                            SynkText(
+                            MeltText(
                               city,
-                              variant: SynkTextVariant.bioSmall,
-                              color: SynkPalette.cream,
+                              variant: MeltTextVariant.bioSmall,
+                              color: MeltPalette.cream,
                             ),
                           ],
                         ],
@@ -334,7 +333,7 @@ class _AboutPanel extends StatelessWidget {
                   ),
                   const SizedBox(
                     width: 18,
-                    child: ColoredBox(color: SynkPalette.flameOrange),
+                    child: ColoredBox(color: MeltPalette.flameOrange),
                   ),
                 ],
               ),

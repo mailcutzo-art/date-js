@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// Buttons are one family (`SynkButton`, `SynkIconButton`, `CircleIconButton`): every text button
+/// Buttons are one family (`MeltButton`, `MeltIconButton`, `CircleIconButton`): every text button
 /// is a full pill and every icon button a circle. Stock Material buttons bring their own corner
 /// radius and would make neighbouring buttons look unrelated, so they stay out of `lib/`.
 void main() {
@@ -20,6 +20,6 @@ void main() {
         if (stock.hasMatch(line)) offenders.add('${file.path}:${i + 1}');
       }
     }
-    expect(offenders, isEmpty, reason: 'use SynkButton / SynkIconButton');
+    expect(offenders, isEmpty, reason: 'use MeltButton / MeltIconButton');
   });
 }

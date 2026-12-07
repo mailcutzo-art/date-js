@@ -7,7 +7,7 @@ import '../../../design_system/design_system.dart';
 /// (`image_picker`).
 Future<int?> showPhotoSourceSheet(BuildContext context, int existingCount) {
   final seed = 200 + existingCount * 17 + 3;
-  return showSynkBottomSheet<int>(
+  return showMeltBottomSheet<int>(
     context,
     builder: (context) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -22,18 +22,18 @@ Future<int?> showPhotoSourceSheet(BuildContext context, int existingCount) {
           ],
         ),
         const SizedBox(height: 16),
-        SynkButton(
+        MeltButton(
           label: 'Take a photo',
-          leadingIcon: SynkIcons.camera,
-          variant: SynkButtonVariant.secondary,
+          leadingIcon: MeltIcons.camera,
+          variant: MeltButtonVariant.secondary,
           expand: true,
           onPressed: () => Navigator.of(context).pop(seed),
         ),
         const SizedBox(height: 10),
-        SynkButton(
+        MeltButton(
           label: 'Choose from gallery',
-          leadingIcon: SynkIcons.image,
-          variant: SynkButtonVariant.secondary,
+          leadingIcon: MeltIcons.image,
+          variant: MeltButtonVariant.secondary,
           expand: true,
           onPressed: () => Navigator.of(context).pop(seed),
         ),

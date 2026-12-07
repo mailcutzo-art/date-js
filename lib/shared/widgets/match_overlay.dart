@@ -49,7 +49,7 @@ class _MatchOverlayState extends State<MatchOverlay>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) SynkHapticsScope.of(context).play(SynkHaptic.success);
+      if (mounted) MeltHapticsScope.of(context).play(MeltHaptic.success);
     });
   }
 
@@ -76,7 +76,7 @@ class _MatchOverlayState extends State<MatchOverlay>
     );
     // The celebration is always on the dark brand backdrop, whatever the theme.
     return Theme(
-      data: SynkThemeData.dark,
+      data: MeltThemeData.dark,
       child: Material(
         type: MaterialType.transparency,
         child: Stack(
@@ -100,9 +100,9 @@ class _MatchOverlayState extends State<MatchOverlay>
                           opacity: fade,
                           child: Transform.rotate(
                             angle: -0.05,
-                            child: const SynkText(
+                            child: const MeltText(
                               'It\'s a match!',
-                              variant: SynkTextVariant.poster,
+                              variant: MeltTextVariant.poster,
                               color: onDark,
                               textAlign: TextAlign.center,
                             ),
@@ -117,13 +117,13 @@ class _MatchOverlayState extends State<MatchOverlay>
                               vertical: 6,
                             ),
                             decoration: BoxDecoration(
-                              color: SynkPalette.nightInk,
+                              color: MeltPalette.nightInk,
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: SynkText(
+                            child: MeltText(
                               'You and ${widget.other.name} like each other.',
-                              variant: SynkTextVariant.bio,
-                              color: SynkPalette.cream,
+                              variant: MeltTextVariant.bio,
+                              color: MeltPalette.cream,
                               textAlign: TextAlign.center,
                             ),
                           ),
@@ -169,7 +169,7 @@ class _MatchOverlayState extends State<MatchOverlay>
                                 child: const HeartSticker(
                                   size: 64,
                                   angle: -0.12,
-                                  fill: SynkPalette.hotMagenta,
+                                  fill: MeltPalette.hotMagenta,
                                 ),
                               ),
                             ],
@@ -180,20 +180,20 @@ class _MatchOverlayState extends State<MatchOverlay>
                           opacity: fade,
                           child: Column(
                             children: [
-                              SynkButton(
+                              MeltButton(
                                 label: 'Send a message',
                                 expand: true,
-                                size: SynkButtonSize.lg,
+                                size: MeltButtonSize.lg,
                                 onPressed: () =>
                                     Navigator.of(context)
                                         .pop(MatchChoice.message),
                               ),
                               const SizedBox(height: 12),
-                              SynkButton(
+                              MeltButton(
                                 label: 'Keep swiping',
-                                variant: SynkButtonVariant.secondary,
+                                variant: MeltButtonVariant.secondary,
                                 expand: true,
-                                size: SynkButtonSize.lg,
+                                size: MeltButtonSize.lg,
                                 onPressed: () =>
                                     Navigator.of(context)
                                         .pop(MatchChoice.keepSwiping),

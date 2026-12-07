@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../foundation/pressable.dart';
-import '../tokens/synk_colors.dart';
-import '../tokens/synk_radius.dart';
-import '../tokens/synk_theme.dart';
-import '../tokens/synk_typography.dart';
+import '../tokens/melt_colors.dart';
+import '../tokens/melt_radius.dart';
+import '../tokens/melt_theme.dart';
+import '../tokens/melt_typography.dart';
 import 'skeleton.dart';
-import 'synk_text.dart';
+import 'melt_text.dart';
 
 /// Small statistic tile of the groups overview ("LIFETIME WATCHED  12h 30m  Shared watch time").
 ///
@@ -14,7 +14,7 @@ import 'synk_text.dart';
 ///  * [loading]: two skeleton bars under the label;
 ///  * error: [errorText] set and no [value], shows the error (default "Unavailable") with a
 ///    ghost "Retry" button when [onRetry] is given;
-///  * content: [value] (15/700) with optional [valueTrailing] (an emoji, a [SynkBadge]) and an
+///  * content: [value] (15/700) with optional [valueTrailing] (an emoji, a [MeltBadge]) and an
 ///    optional [caption].
 ///
 /// The neutral tone is the muted/border tile of the Android app (radius 10); any pastel [tone]
@@ -30,7 +30,7 @@ class StatTile extends StatelessWidget {
     this.loading = false,
     this.errorText,
     this.onRetry,
-    this.tone = SynkTone.neutral,
+    this.tone = MeltTone.neutral,
   });
 
   final String label;
@@ -42,7 +42,7 @@ class StatTile extends StatelessWidget {
   /// Marks the error state when [value] is null. An empty string shows "Unavailable".
   final String? errorText;
   final VoidCallback? onRetry;
-  final SynkTone tone;
+  final MeltTone tone;
 
   static const String unavailable = 'Unavailable';
 
@@ -50,14 +50,14 @@ class StatTile extends StatelessWidget {
 
   /// Border at 40 % in light mode. The dark border is already translucent (8 % white); forcing it
   /// to 40 % would turn it into a bright outline, so it is used as is.
-  static Color _outline(SynkColors colors) =>
+  static Color _outline(MeltColors colors) =>
       colors.isDark ? colors.border : colors.border.withValues(alpha: 0.4);
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final pastel = tone != SynkTone.neutral;
-    final radius = BorderRadius.circular(pastel ? SynkRadius.lg : 10);
+    final pastel = tone != MeltTone.neutral;
+    final radius = BorderRadius.circular(pastel ? MeltRadius.lg : 10);
     final tile = DecoratedBox(
       decoration: BoxDecoration(
         color: pastel
@@ -73,9 +73,9 @@ class StatTile extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: 4,
           children: [
-            SynkText(
+            MeltText(
               label.toUpperCase(),
-              variant: SynkTextVariant.caption,
+              variant: MeltTextVariant.caption,
               style: const TextStyle(
                 fontSize: 9,
                 fontWeight: FontWeight.w700,
@@ -110,9 +110,9 @@ class StatTile extends StatelessWidget {
           spacing: 8,
           children: [
             Flexible(
-              child: SynkText(
+              child: MeltText(
                 message,
-                variant: SynkTextVariant.listDescription,
+                variant: MeltTextVariant.listDescription,
                 color: colors.destructive,
               ),
             ),
@@ -128,9 +128,9 @@ class StatTile extends StatelessWidget {
           spacing: 4,
           children: [
             Flexible(
-              child: SynkText(
+              child: MeltText(
                 value!,
-                variant: SynkTextVariant.buttonDefault,
+                variant: MeltTextVariant.buttonDefault,
                 style: const TextStyle(fontWeight: FontWeight.w700),
                 maxLines: 3,
               ),
@@ -139,9 +139,9 @@ class StatTile extends StatelessWidget {
           ],
         ),
       if (caption != null)
-        SynkText(
+        MeltText(
           caption!,
-          variant: SynkTextVariant.listDescription,
+          variant: MeltTextVariant.listDescription,
           maxLines: 3,
         ),
     ];
@@ -169,7 +169,7 @@ class _GhostRetry extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => SynkPressable(
+  Widget build(BuildContext context) => MeltPressable(
     onTap: onTap,
     semanticLabel: 'Retry',
     pressedOpacity: 0.6,
@@ -180,7 +180,7 @@ class _GhostRetry extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 8),
           child: ExcludeSemantics(
-            child: SynkText('Retry', variant: SynkTextVariant.buttonSmall),
+            child: MeltText('Retry', variant: MeltTextVariant.buttonSmall),
           ),
         ),
       ),

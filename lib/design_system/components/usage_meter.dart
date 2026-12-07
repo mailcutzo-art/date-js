@@ -3,16 +3,16 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../foundation/hairline.dart';
-import '../icons/synk_icon.dart';
-import '../tokens/synk_colors.dart';
-import '../tokens/synk_motion.dart';
-import '../tokens/synk_radius.dart';
-import '../tokens/synk_theme.dart';
-import '../tokens/synk_typography.dart';
+import '../icons/melt_icon.dart';
+import '../tokens/melt_colors.dart';
+import '../tokens/melt_motion.dart';
+import '../tokens/melt_radius.dart';
+import '../tokens/melt_theme.dart';
+import '../tokens/melt_typography.dart';
 import 'pastel_card.dart';
 import 'skeleton.dart';
-import 'synk_badge.dart';
-import 'synk_text.dart';
+import 'melt_badge.dart';
+import 'melt_text.dart';
 
 /// Segmented usage meter of the refreshed UI: a row of equal-width, fully rounded pills.
 /// `round(fraction * segments)` pills (clamped) are filled with the tone accent; the remaining
@@ -26,7 +26,7 @@ class UsageMeter extends StatelessWidget {
     super.key,
     required this.fraction,
     this.segments = 8,
-    this.tone = SynkTone.lavender,
+    this.tone = MeltTone.lavender,
     this.height = 40,
     this.gap = 6,
     this.semanticLabel,
@@ -38,8 +38,8 @@ class UsageMeter extends StatelessWidget {
   /// Number of pills.
   final int segments;
 
-  /// Picks the fill colour ([SynkColors.toneAccent]).
-  final SynkTone tone;
+  /// Picks the fill colour ([MeltColors.toneAccent]).
+  final MeltTone tone;
 
   /// Pill height in dp. Pill width follows from the available width.
   final double height;
@@ -78,7 +78,7 @@ class UsageMeter extends StatelessWidget {
           child: TweenAnimationBuilder<double>(
             tween: Tween<double>(begin: 0, end: target),
             duration: animate ? fillDuration : Duration.zero,
-            curve: SynkMotion.easeOutCubic,
+            curve: MeltMotion.easeOutCubic,
             builder: (context, filled, _) => CustomPaint(
               size: Size.infinite,
               painter: UsageMeterPainter(
@@ -212,19 +212,19 @@ class UsageMeterCard extends StatelessWidget {
     required this.valueText,
     this.unitText,
     required this.fraction,
-    this.tone = SynkTone.lavender,
+    this.tone = MeltTone.lavender,
     this.segments = 8,
     this.onTap,
     this.loading = false,
   });
 
   final String title;
-  final SynkIcons icon;
+  final MeltIcons icon;
   final String badgeText;
   final String valueText;
   final String? unitText;
   final double fraction;
-  final SynkTone tone;
+  final MeltTone tone;
   final int segments;
   final VoidCallback? onTap;
   final bool loading;
@@ -253,13 +253,13 @@ class UsageMeterCard extends StatelessWidget {
                 children: [
                   _IconBubble(icon: icon, tone: tone),
                   Expanded(
-                    child: SynkText(
+                    child: MeltText(
                       title,
-                      variant: SynkTextVariant.popoverTitle,
+                      variant: MeltTextVariant.popoverTitle,
                       maxLines: 2,
                     ),
                   ),
-                  SynkBadge(text: badgeText, variant: SynkBadgeVariant.ink),
+                  MeltBadge(text: badgeText, variant: MeltBadgeVariant.ink),
                 ],
               ),
               const SizedBox(height: 20),
@@ -298,7 +298,7 @@ class UsageMeterCard extends StatelessWidget {
                 child: Skeleton(width: 96, height: 14, radius: 7),
               ),
             ),
-            Skeleton(width: 76, height: 26, radius: SynkRadius.full),
+            Skeleton(width: 76, height: 26, radius: MeltRadius.full),
           ],
         ),
         const SizedBox(height: 20),
@@ -319,7 +319,7 @@ class UsageMeterCard extends StatelessWidget {
             spacing: 6,
             children: [
               for (var i = 0; i < segments; i++)
-                const Expanded(child: Skeleton(radius: SynkRadius.full)),
+                const Expanded(child: Skeleton(radius: MeltRadius.full)),
             ],
           ),
         ),
@@ -332,13 +332,13 @@ class UsageMeterCard extends StatelessWidget {
 class _IconBubble extends StatelessWidget {
   const _IconBubble({required this.icon, required this.tone});
 
-  final SynkIcons icon;
-  final SynkTone tone;
+  final MeltIcons icon;
+  final MeltTone tone;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final fill = tone == SynkTone.neutral
+    final fill = tone == MeltTone.neutral
         ? colors.muted
         : colors.isDark
         ? colors.foreground.withValues(alpha: 0.10)
@@ -348,7 +348,7 @@ class _IconBubble extends StatelessWidget {
       height: UsageMeterCard._bubble,
       alignment: Alignment.center,
       decoration: BoxDecoration(color: fill, shape: BoxShape.circle),
-      child: SynkIcon(icon, size: SynkIconSize.lg, color: colors.foreground),
+      child: MeltIcon(icon, size: MeltIconSize.lg, color: colors.foreground),
     );
   }
 }
@@ -370,9 +370,9 @@ class _ValueRow extends StatelessWidget {
       textBaseline: TextBaseline.alphabetic,
       spacing: 6,
       children: [
-        SynkText(valueText, variant: SynkTextVariant.statXl, maxLines: 1),
+        MeltText(valueText, variant: MeltTextVariant.statXl, maxLines: 1),
         if (unitText != null)
-          SynkText(unitText!, variant: SynkTextVariant.statUnit, maxLines: 1),
+          MeltText(unitText!, variant: MeltTextVariant.statUnit, maxLines: 1),
       ],
     ),
   );

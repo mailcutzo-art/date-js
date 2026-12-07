@@ -38,9 +38,9 @@ class DoneStep extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  SynkText(
+                  MeltText(
                     '${profile.name}, ${profile.age}',
-                    variant: SynkTextVariant.h2,
+                    variant: MeltTextVariant.h2,
                   ),
                   if (profile.verified) ...[
                     const SizedBox(width: 8),
@@ -49,7 +49,7 @@ class DoneStep extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 4),
-              SynkText(profile.city, variant: SynkTextVariant.muted),
+              MeltText(profile.city, variant: MeltTextVariant.muted),
               const SizedBox(height: 16),
               Wrap(
                 spacing: 8,
@@ -57,7 +57,7 @@ class DoneStep extends ConsumerWidget {
                 alignment: WrapAlignment.center,
                 children: [
                   for (final i in profile.interests)
-                    SynkChip(label: i, selected: true),
+                    MeltChip(label: i, selected: true),
                 ],
               ),
             ],

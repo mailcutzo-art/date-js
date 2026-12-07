@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../tokens/synk_theme.dart';
-import '../tokens/synk_typography.dart';
-import 'synk_bottom_sheet.dart';
-import 'synk_button.dart' show SynkButtonSpinner;
-import 'synk_text.dart';
+import '../tokens/melt_theme.dart';
+import '../tokens/melt_typography.dart';
+import 'melt_bottom_sheet.dart';
+import 'melt_button.dart' show MeltButtonSpinner;
+import 'melt_text.dart';
 
 /// Asks the user to confirm an action in a bottom sheet (spec 3.5: "Leave group?", "Remove
 /// member?", ...). Completes with `true` when confirmed and `false` when dismissed.
@@ -25,7 +25,7 @@ Future<bool> showConfirmSheet(
   Future<void> Function()? onConfirm,
 }) async {
   final busy = _BusyProbe();
-  final confirmed = await showSynkBottomSheet<bool>(
+  final confirmed = await showMeltBottomSheet<bool>(
     context,
     semanticLabel: title,
     canDismiss: () => !busy.isBusy,
@@ -102,7 +102,7 @@ class _ConfirmSheetBodyState extends State<_ConfirmSheetBody> {
         FlutterErrorDetails(
           exception: error,
           stack: stack,
-          library: 'synkly design system',
+          library: 'melt design system',
           context: ErrorDescription('while running a confirm sheet action'),
         ),
       );
@@ -206,7 +206,7 @@ class ConfirmSheetContent extends StatelessWidget {
 enum _OverlayButtonStyle { filled, destructive, outline }
 
 /// 44 dp pill button used by the overlay footers (this design-system file must not depend on
-/// `SynkButton`). Disabled and loading buttons are drawn at 50 % and ignore input.
+/// `MeltButton`). Disabled and loading buttons are drawn at 50 % and ignore input.
 class _OverlayButton extends StatelessWidget {
   const _OverlayButton({
     required this.label,
@@ -250,7 +250,7 @@ class _OverlayButton extends StatelessWidget {
           ? BorderSide.none
           : BorderSide(color: borderColor),
     );
-    final textStyle = SynkTypography.of(SynkTextVariant.buttonDefault);
+    final textStyle = MeltTypography.of(MeltTextVariant.buttonDefault);
     return Semantics(
       button: true,
       enabled: enabled,
@@ -278,7 +278,7 @@ class _OverlayButton extends StatelessWidget {
                           dimension: 20,
                           // Still with "remove animations" on, like every spinner of the app.
                           child: MediaQuery.disableAnimationsOf(context)
-                              ? SynkButtonSpinner(size: 20, color: foreground)
+                              ? MeltButtonSpinner(size: 20, color: foreground)
                               : CircularProgressIndicator(
                                   strokeWidth: 2,
                                   strokeCap: StrokeCap.round,
@@ -286,7 +286,7 @@ class _OverlayButton extends StatelessWidget {
                                   backgroundColor: Colors.transparent,
                                 ),
                         )
-                      : SynkText(
+                      : MeltText(
                           label,
                           color: foreground,
                           style: textStyle,

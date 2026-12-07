@@ -8,11 +8,11 @@ import 'package:flutter/material.dart';
 /// fading by 55 %. Drawn by a single painter that only repaints (never rebuilds).
 class DotLogo extends StatefulWidget {
   const DotLogo({
-    this.text = 'SYNKLY',
+    this.text = 'MELT',
     this.color = Colors.white,
     this.animate = true,
     this.maxWidthFraction,
-    this.semanticLabel = 'Synkly',
+    this.semanticLabel = 'Melt',
     super.key,
   });
 

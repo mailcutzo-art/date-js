@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import '../../domain/models/conversation.dart';
@@ -9,6 +10,7 @@ import '../../domain/models/swipe.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../domain/repositories/chat_repository.dart';
 import '../../domain/repositories/discovery_repository.dart';
+import '../../domain/repositories/profile_repository.dart';
 import 'mock_profiles.dart';
 
 /// DEMO IMPLEMENTATIONS. They keep everything in memory and wait [latency] to feel like a network.
@@ -17,14 +19,49 @@ class MockAuthRepository implements AuthRepository {
 
   final Duration latency;
 
+  static const _demoUser = AuthResult(userId: 'me', onboarded: false);
+
   @override
   Future<void> requestOtp(String phone) => Future<void>.delayed(latency);
 
   @override
-  Future<bool> verifyOtp(String phone, String code) async {
+  Future<AuthResult?> verifyOtp(String phone, String code) async {
     await Future<void>.delayed(latency);
-    return code == kDemoOtp;
+    return code == kDemoOtp ? _demoUser : null;
   }
+
+  @override
+  Future<AuthResult> signInWithGoogle() async => _demoUser;
+
+  /// The demo always starts signed out.
+  @override
+  Future<AuthResult?> restore() async => null;
+
+  @override
+  Future<void> signOut() async {}
+}
+
+class MockProfileRepository implements ProfileRepository {
+  MockProfileRepository({this.latency = const Duration(milliseconds: 400)});
+
+  final Duration latency;
+  Account? _account;
+
+  @override
+  Future<Account?> fetchMe() async => _account;
+
+  @override
+  Future<Account> saveMe(
+    Profile me,
+    Preferences preferences, {
+    DateTime? birthday,
+  }) async {
+    await Future<void>.delayed(latency);
+    return _account = Account(me: me, preferences: preferences);
+  }
+
+  @override
+  Future<void> deleteAccount() async => _account = null;
 }
 
 class MockDiscoveryRepository implements DiscoveryRepository {
@@ -66,7 +103,15 @@ class MockDiscoveryRepository implements DiscoveryRepository {
       _superLikesUsed++;
     }
     final liked = action != SwipeAction.pass;
-    return SwipeOutcome(matched: liked && profile.likesYou);
+    if (!liked || !profile.likesYou) return const SwipeOutcome(matched: false);
+    return SwipeOutcome(
+      matched: true,
+      conversation: Conversation(
+        id: 'c-${profile.id}',
+        other: profile,
+        matchedAt: DateTime.now(),
+      ),
+    );
   }
 }
 
@@ -151,18 +196,45 @@ class MockChatRepository implements ChatRepository {
     ];
   }
 
+  final _events = StreamController<ChatEvent>.broadcast();
+
   @override
-  Future<Message?> replyTo(Conversation conversation, Message sent) async {
-    await Future<void>.delayed(latency);
-    if (sent.kind != MessageKind.text && _random.nextBool()) return null;
-    return Message(
-      id: 'r-${DateTime.now().microsecondsSinceEpoch}',
-      fromMe: false,
-      kind: MessageKind.text,
-      text: _replies[_random.nextInt(_replies.length)],
-      sentAt: DateTime.now(),
-    );
+  Stream<ChatEvent> events() => _events.stream;
+
+  /// Accepts [message] at once; the other person "reads" it, types and (usually) answers.
+  @override
+  Future<Message> send(String conversationId, Message message) async {
+    unawaited(_answer(conversationId, message));
+    return message.copyWith(status: MessageStatus.sent);
   }
+
+  Future<void> _answer(String conversationId, Message sent) async {
+    await Future<void>.delayed(latency ~/ 3);
+    _events
+      ..add(ConversationRead(conversationId))
+      ..add(TypingChanged(conversationId, typing: true));
+    await Future<void>.delayed(latency);
+    if (sent.kind == MessageKind.text || _random.nextBool()) {
+      _events.add(
+        MessageReceived(
+          conversationId,
+          Message(
+            id: 'r-${_replyId++}',
+            fromMe: false,
+            kind: MessageKind.text,
+            text: _replies[_random.nextInt(_replies.length)],
+            sentAt: DateTime.now(),
+          ),
+        ),
+      );
+    }
+    _events.add(TypingChanged(conversationId, typing: false));
+  }
+
+  int _replyId = 0;
+
+  @override
+  Future<void> markRead(String conversationId) async {}
 
   @override
   Future<void> report(String profileId, ReportReason reason) =>
@@ -172,5 +244,6 @@ class MockChatRepository implements ChatRepository {
   Future<void> block(String profileId) => Future<void>.delayed(latency ~/ 3);
 
   @override
-  Future<void> unmatch(String profileId) => Future<void>.delayed(latency ~/ 3);
+  Future<void> unmatch(String conversationId) =>
+      Future<void>.delayed(latency ~/ 3);
 }

@@ -4,9 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/models/conversation.dart';
 import '../../domain/models/message.dart';
-import '../../domain/models/profile.dart';
 import '../../domain/models/report_reason.dart';
+import '../../domain/repositories/chat_repository.dart';
 import 'repository_providers.dart';
+import 'session_providers.dart';
 
 class ConversationsState {
   const ConversationsState({this.items = const [], this.loading = true});
@@ -18,19 +19,74 @@ class ConversationsState {
   int get unread => items.fold(0, (sum, c) => sum + c.unread);
 }
 
+/// The user's matches and messages. Loads once signed in, then follows the live event stream;
+/// signing out (or in as someone else) starts it over.
 class ConversationsController extends Notifier<ConversationsState> {
   String? _openId;
   int _nextId = 0;
 
   @override
   ConversationsState build() {
+    final signedIn = ref.watch(
+      sessionProvider.select((s) => s.stage == AuthStage.signedIn),
+    );
+    if (!signedIn) return const ConversationsState(loading: false);
+    final events = ref.read(chatRepositoryProvider).events().listen(_onEvent);
+    ref.onDispose(events.cancel);
     unawaited(Future<void>.microtask(load));
     return const ConversationsState();
   }
 
+  ChatRepository get _repo => ref.read(chatRepositoryProvider);
+
   Future<void> load() async {
-    final items = await ref.read(chatRepositoryProvider).loadConversations();
-    state = ConversationsState(items: _sorted(items), loading: false);
+    try {
+      final items = await _repo.loadConversations();
+      if (!ref.mounted) return;
+      state = ConversationsState(items: _sorted(items), loading: false);
+    } on Object {
+      // Offline: keep what is shown; the next reconnect reloads.
+      if (ref.mounted) _set(state.items);
+    }
+  }
+
+  void _onEvent(ChatEvent event) {
+    switch (event) {
+      case MessageReceived(:final conversationId, :final message):
+        final c = byId(conversationId);
+        if (c == null || c.messages.any((m) => m.id == message.id)) return;
+        final open = _openId == conversationId;
+        _replace(
+          c.copyWith(
+            messages: [...c.messages, message],
+            typing: false,
+            unread: open || message.fromMe ? c.unread : c.unread + 1,
+          ),
+        );
+        if (open && !message.fromMe) unawaited(_markReadRemote(c.id));
+      case TypingChanged(:final conversationId, :final typing):
+        final c = byId(conversationId);
+        if (c != null) _replace(c.copyWith(typing: typing));
+      case ConversationRead(:final conversationId):
+        final c = byId(conversationId);
+        if (c == null) return;
+        _replace(
+          c.copyWith(
+            messages: [
+              for (final m in c.messages)
+                m.fromMe && m.status == MessageStatus.sent
+                    ? m.copyWith(status: MessageStatus.read)
+                    : m,
+            ],
+          ),
+        );
+      case MatchCreated(:final conversation):
+        addMatch(conversation);
+      case ConversationRemoved(:final conversationId):
+        _remove(conversationId);
+      case Reconnected():
+        unawaited(load());
+    }
   }
 
   List<Conversation> _sorted(List<Conversation> items) {
@@ -40,14 +96,11 @@ class ConversationsController extends Notifier<ConversationsState> {
     return copy;
   }
 
-  void _replace(Conversation updated) {
-    state = ConversationsState(
-      items: _sorted([
-        for (final c in state.items) c.id == updated.id ? updated : c,
-      ]),
-      loading: false,
-    );
-  }
+  void _set(List<Conversation> items) =>
+      state = ConversationsState(items: _sorted(items), loading: false);
+
+  void _replace(Conversation updated) =>
+      _set([for (final c in state.items) c.id == updated.id ? updated : c]);
 
   Conversation? byId(String id) {
     for (final c in state.items) {
@@ -56,16 +109,17 @@ class ConversationsController extends Notifier<ConversationsState> {
     return null;
   }
 
-  void addMatch(Profile profile) {
-    final id = 'c-${profile.id}';
-    if (byId(id) != null) return;
-    state = ConversationsState(
-      items: _sorted([
-        Conversation(id: id, other: profile, matchedAt: DateTime.now()),
-        ...state.items,
-      ]),
-      loading: false,
-    );
+  /// The conversation with [profileId], if they are matched.
+  Conversation? byProfile(String profileId) {
+    for (final c in state.items) {
+      if (c.other.id == profileId) return c;
+    }
+    return null;
+  }
+
+  void addMatch(Conversation conversation) {
+    if (byId(conversation.id) != null) return;
+    _set([conversation, ...state.items]);
   }
 
   /// The chat screen tells the list which conversation is on screen, so replies that arrive
@@ -79,7 +133,11 @@ class ConversationsController extends Notifier<ConversationsState> {
     final c = byId(id);
     if (c == null || c.unread == 0) return;
     _replace(c.copyWith(unread: 0));
+    unawaited(_markReadRemote(id));
   }
+
+  Future<void> _markReadRemote(String id) =>
+      _repo.markRead(id).then((_) {}, onError: (Object _) {});
 
   Future<void> sendText(String id, String text) => _send(
     id,
@@ -114,66 +172,59 @@ class ConversationsController extends Notifier<ConversationsState> {
     ),
   );
 
+  /// Shows [message] at once as sending, then swaps in the server's copy. On failure the
+  /// message is taken back out and the error rethrown for the screen to report.
   Future<void> _send(String id, Message message) async {
     final conversation = byId(id);
     if (conversation == null) return;
     if (message.kind == MessageKind.text && message.text.isEmpty) return;
+    final pending = message.copyWith(status: MessageStatus.sending);
     _replace(
-      conversation.copyWith(
-        messages: [...conversation.messages, message],
-        typing: true,
-      ),
+      conversation.copyWith(messages: [...conversation.messages, pending]),
     );
-    final reply = await ref
-        .read(chatRepositoryProvider)
-        .replyTo(conversation, message);
-    final current = byId(id);
-    if (current == null) return; // unmatched or blocked while waiting
-    final messages = [
-      for (final m in current.messages)
-        m.id == message.id ? m.copyWith(status: MessageStatus.read) : m,
-      ?reply,
-    ];
-    _replace(
-      current.copyWith(
-        messages: messages,
-        typing: false,
-        unread: reply != null && _openId != id
-            ? current.unread + 1
-            : current.unread,
-      ),
-    );
+    Message? stored;
+    try {
+      stored = await _repo.send(id, message);
+    } finally {
+      final current = ref.mounted ? byId(id) : null;
+      if (current != null) {
+        _replace(
+          current.copyWith(
+            messages: [
+              for (final m in current.messages)
+                if (m.id != message.id) m else ?stored,
+            ],
+          ),
+        );
+      }
+    }
   }
 
   Future<void> report(String id, ReportReason reason) async {
     final c = byId(id);
     if (c == null) return;
-    await ref.read(chatRepositoryProvider).report(c.other.id, reason);
+    await _repo.report(c.other.id, reason);
   }
 
   Future<void> block(String id) async {
     final c = byId(id);
     if (c == null) return;
-    await ref.read(chatRepositoryProvider).block(c.other.id);
+    await _repo.block(c.other.id);
     _remove(id);
   }
 
   Future<void> unmatch(String id) async {
-    final c = byId(id);
-    if (c == null) return;
-    await ref.read(chatRepositoryProvider).unmatch(c.other.id);
+    await _repo.unmatch(id);
     _remove(id);
   }
 
-  void _remove(String id) {
-    state = ConversationsState(
-      items: [
-        for (final c in state.items)
-          if (c.id != id) c,
-      ],
-      loading: false,
-    );
-  }
+  void _remove(String id) => state = ConversationsState(
+    items: [
+      for (final c in state.items)
+        if (c.id != id) c,
+    ],
+    loading: false,
+  );
 }
 
 final conversationsProvider =

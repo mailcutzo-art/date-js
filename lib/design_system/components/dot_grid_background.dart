@@ -3,7 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
-import '../tokens/synk_theme.dart';
+import '../tokens/melt_theme.dart';
 
 /// The refreshed UI's faint dotted-grid backdrop: a regular lattice of tiny dots in the
 /// foreground colour at ~6 % opacity. Paints behind [child] (or alone, filling its parent when

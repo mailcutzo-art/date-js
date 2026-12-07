@@ -26,7 +26,7 @@ class MeScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
           children: [
-            const SynkText('Profile', variant: SynkTextVariant.h2),
+            const MeltText('Profile', variant: MeltTextVariant.h2),
             const SizedBox(height: 20),
             Center(
               child: Stack(
@@ -37,7 +37,7 @@ class MeScreen extends ConsumerWidget {
                     right: -4,
                     bottom: -4,
                     child: CircleIconButton(
-                      icon: SynkIcons.pencil,
+                      icon: MeltIcons.pencil,
                       semanticLabel: 'Edit profile',
                       diameter: 38,
                       iconSize: 17,
@@ -51,22 +51,22 @@ class MeScreen extends ConsumerWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                SynkText('${me.name}, ${me.age}', variant: SynkTextVariant.h2),
+                MeltText('${me.name}, ${me.age}', variant: MeltTextVariant.h2),
                 if (me.verified) ...[
                   const SizedBox(width: 8),
                   const VerifiedBadge(size: 20),
                 ],
                 if (session.premium) ...[
                   const SizedBox(width: 8),
-                  const SynkBadge(text: 'Premium', small: true),
+                  const MeltBadge(text: 'Premium', small: true),
                 ],
               ],
             ),
             if (me.city.isNotEmpty) ...[
               const SizedBox(height: 4),
-              SynkText(
+              MeltText(
                 me.city,
-                variant: SynkTextVariant.muted,
+                variant: MeltTextVariant.muted,
                 textAlign: TextAlign.center,
               ),
             ],
@@ -79,17 +79,17 @@ class MeScreen extends ConsumerWidget {
               title: 'Your account',
               children: [
                 SettingsTile(
-                  icon: SynkIcons.pencil,
+                  icon: MeltIcons.pencil,
                   title: 'Edit profile',
                   onTap: () => context.push(AppRoutes.editProfile),
                 ),
                 SettingsTile(
-                  icon: SynkIcons.lock,
+                  icon: MeltIcons.lock,
                   title: 'Privacy and safety',
                   onTap: () => context.push(AppRoutes.privacy),
                 ),
                 SettingsTile(
-                  icon: SynkIcons.settings,
+                  icon: MeltIcons.settings,
                   title: 'Settings',
                   onTap: () => context.push(AppRoutes.settings),
                 ),
@@ -110,11 +110,11 @@ class _PremiumCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SynkPressable(
+    return MeltPressable(
       onTap: onTap,
       semanticLabel: 'Go Premium',
       child: ClipRRect(
-        borderRadius: SynkRadius.xxlAll,
+        borderRadius: MeltRadius.xxlAll,
         child: Stack(
           children: [
             const Positioned.fill(
@@ -133,22 +133,22 @@ class _PremiumCard extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
                 decoration: BoxDecoration(
-                  color: SynkPalette.nightInk,
+                  color: MeltPalette.nightInk,
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: const Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SynkText(
+                    MeltText(
                       'Go Premium',
-                      variant: SynkTextVariant.posterSmall,
+                      variant: MeltTextVariant.posterSmall,
                       color: Colors.white,
                     ),
                     SizedBox(height: 4),
-                    SynkText(
+                    MeltText(
                       'See who likes you, get more Super Likes and browse privately.',
-                      variant: SynkTextVariant.cardDescription,
-                      color: SynkPalette.cream,
+                      variant: MeltTextVariant.cardDescription,
+                      color: MeltPalette.cream,
                       maxLines: 3,
                     ),
                   ],

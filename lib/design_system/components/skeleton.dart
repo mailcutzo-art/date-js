@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../tokens/synk_palette.dart';
+import '../tokens/melt_palette.dart';
 
-/// Flat placeholder block in [SynkPalette.skeleton]. There is deliberately no shimmer anywhere
-/// in Synkly, so a skeleton never animates.
+/// Flat placeholder block in [MeltPalette.skeleton]. There is deliberately no shimmer anywhere
+/// in Melt, so a skeleton never animates.
 ///
 /// Without an explicit [width]/[height] the block expands to the space its parent offers on that
 /// axis (and collapses to zero when that axis is unbounded), like an empty `Container`.
@@ -21,7 +21,7 @@ class Skeleton extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: SynkPalette.skeleton,
+        color: MeltPalette.skeleton,
         borderRadius: BorderRadius.circular(radius),
       ),
     ),

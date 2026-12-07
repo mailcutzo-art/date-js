@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:date_js/design_system/components/skeleton.dart';
 import 'package:date_js/design_system/components/stat_tile.dart';
-import 'package:date_js/design_system/components/synk_badge.dart';
-import 'package:date_js/design_system/components/synk_progress_bar.dart';
-import 'package:date_js/design_system/components/synk_spinner.dart';
+import 'package:date_js/design_system/components/melt_badge.dart';
+import 'package:date_js/design_system/components/melt_progress_bar.dart';
+import 'package:date_js/design_system/components/melt_spinner.dart';
 import 'package:date_js/design_system/components/usage_meter.dart';
-import 'package:date_js/design_system/icons/synk_icon.dart';
-import 'package:date_js/design_system/tokens/synk_colors.dart';
-import 'package:date_js/design_system/tokens/synk_palette.dart';
+import 'package:date_js/design_system/icons/melt_icon.dart';
+import 'package:date_js/design_system/tokens/melt_colors.dart';
+import 'package:date_js/design_system/tokens/melt_palette.dart';
 
-import '../support/synk_test_harness.dart';
+import '../support/melt_test_harness.dart';
 
 Widget _top(Widget child) => Align(alignment: Alignment.topLeft, child: child);
 
@@ -56,10 +56,10 @@ UsageMeterPainter _painter({
 
 Widget _card({
   double fraction = 0.72,
-  SynkTone tone = SynkTone.lavender,
+  MeltTone tone = MeltTone.lavender,
   bool loading = false,
   String title = 'Operations',
-  SynkIcons icon = SynkIcons.settings,
+  MeltIcons icon = MeltIcons.settings,
   String? valueText,
   String? unitText = '/ 1 000',
   VoidCallback? onTap,
@@ -82,7 +82,7 @@ void main() {
     ) async {
       for (final brightness in Brightness.values) {
         await tester.pumpWidget(
-          synkApp(
+          meltApp(
             _top(const Skeleton(width: 120, height: 16)),
             brightness: brightness,
           ),
@@ -97,7 +97,7 @@ void main() {
                     )
                     .decoration!
                 as BoxDecoration;
-        expect(box.color, SynkPalette.skeleton);
+        expect(box.color, MeltPalette.skeleton);
         expect(box.borderRadius, BorderRadius.circular(4));
         expect(tester.getSize(find.byType(Skeleton)), const Size(120, 16));
       }
@@ -105,7 +105,7 @@ void main() {
 
     testWidgets('radius is configurable', (tester) async {
       await tester.pumpWidget(
-        synkApp(_top(const Skeleton(width: 40, height: 40, radius: 20))),
+        meltApp(_top(const Skeleton(width: 40, height: 40, radius: 20))),
       );
       final box =
           tester
@@ -122,7 +122,7 @@ void main() {
 
     testWidgets('expands to the space its parent offers', (tester) async {
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _top(const SizedBox(width: 200, height: 30, child: Skeleton())),
         ),
       );
@@ -134,7 +134,7 @@ void main() {
     ) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
-        synkApp(_top(const Skeleton(width: 120, height: 16))),
+        meltApp(_top(const Skeleton(width: 120, height: 16))),
       );
       await tester.pump(const Duration(milliseconds: 100));
       expect(tester.binding.transientCallbackCount, 0);
@@ -149,7 +149,7 @@ void main() {
     });
   });
 
-  group('SynkSpinner', () {
+  group('MeltSpinner', () {
     CircularProgressIndicator indicator(WidgetTester tester) =>
         tester.widget<CircularProgressIndicator>(
           find.byType(CircularProgressIndicator),
@@ -159,43 +159,43 @@ void main() {
       'is 20dp with a 2dp round-capped stroke and transparent track',
       (tester) async {
         await tester.pumpWidget(
-          synkApp(_top(const SynkSpinner()), animations: true),
+          meltApp(_top(const MeltSpinner()), animations: true),
         );
-        expect(tester.getSize(find.byType(SynkSpinner)), const Size(20, 20));
+        expect(tester.getSize(find.byType(MeltSpinner)), const Size(20, 20));
         final spinner = indicator(tester);
         expect(spinner.strokeWidth, 2);
         expect(spinner.strokeCap, StrokeCap.round);
         expect(spinner.backgroundColor, Colors.transparent);
-        expect(spinner.color, SynkColors.light.primary);
+        expect(spinner.color, MeltColors.light.primary);
       },
     );
 
     testWidgets('takes size and colour', (tester) async {
       await tester.pumpWidget(
-        synkApp(
-          _top(const SynkSpinner(size: 32, color: Color(0xFF10B981))),
+        meltApp(
+          _top(const MeltSpinner(size: 32, color: Color(0xFF10B981))),
           brightness: Brightness.dark,
           animations: true,
         ),
       );
-      expect(tester.getSize(find.byType(SynkSpinner)), const Size(32, 32));
+      expect(tester.getSize(find.byType(MeltSpinner)), const Size(32, 32));
       expect(indicator(tester).color, const Color(0xFF10B981));
 
       await tester.pumpWidget(
-        synkApp(
-          _top(const SynkSpinner()),
+        meltApp(
+          _top(const MeltSpinner()),
           brightness: Brightness.dark,
           animations: true,
         ),
       );
-      expect(indicator(tester).color, SynkColors.dark.primary);
+      expect(indicator(tester).color, MeltColors.dark.primary);
     });
 
     testWidgets('spins and can be labelled for screen readers', (tester) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
-        synkApp(
-          _top(const SynkSpinner(semanticLabel: 'Loading')),
+        meltApp(
+          _top(const MeltSpinner(semanticLabel: 'Loading')),
           animations: true,
         ),
       );
@@ -209,10 +209,10 @@ void main() {
     });
   });
 
-  group('SynkProgressBar', () {
+  group('MeltProgressBar', () {
     Size fillSize(WidgetTester tester) => tester.getSize(
       find.descendant(
-        of: find.byType(SynkProgressBar),
+        of: find.byType(MeltProgressBar),
         matching: find.byType(FractionallySizedBox),
       ),
     );
@@ -220,23 +220,23 @@ void main() {
     testWidgets('clampProgress limits to 0..1 and treats NaN as 0', (
       tester,
     ) async {
-      expect(SynkProgressBar.clampProgress(-1), 0);
-      expect(SynkProgressBar.clampProgress(0), 0);
-      expect(SynkProgressBar.clampProgress(0.4), 0.4);
-      expect(SynkProgressBar.clampProgress(1), 1);
-      expect(SynkProgressBar.clampProgress(7), 1);
-      expect(SynkProgressBar.clampProgress(double.nan), 0);
-      expect(SynkProgressBar.clampProgress(double.infinity), 1);
-      expect(SynkProgressBar.clampProgress(double.negativeInfinity), 0);
+      expect(MeltProgressBar.clampProgress(-1), 0);
+      expect(MeltProgressBar.clampProgress(0), 0);
+      expect(MeltProgressBar.clampProgress(0.4), 0.4);
+      expect(MeltProgressBar.clampProgress(1), 1);
+      expect(MeltProgressBar.clampProgress(7), 1);
+      expect(MeltProgressBar.clampProgress(double.nan), 0);
+      expect(MeltProgressBar.clampProgress(double.infinity), 1);
+      expect(MeltProgressBar.clampProgress(double.negativeInfinity), 0);
     });
 
     testWidgets(
       'fills the matching share of the track and clamps out-of-range',
       (tester) async {
         Future<void> pumpAt(double progress) => tester.pumpWidget(
-          synkApp(
+          meltApp(
             _top(
-              SizedBox(width: 200, child: SynkProgressBar(progress: progress)),
+              SizedBox(width: 200, child: MeltProgressBar(progress: progress)),
             ),
           ),
         );
@@ -257,36 +257,36 @@ void main() {
       'is 4dp tall by default, fully rounded, muted track, primary fill',
       (tester) async {
         await tester.pumpWidget(
-          synkApp(
+          meltApp(
             _top(
-              const SizedBox(width: 200, child: SynkProgressBar(progress: 0.5)),
+              const SizedBox(width: 200, child: MeltProgressBar(progress: 0.5)),
             ),
           ),
         );
-        expect(tester.getSize(find.byType(SynkProgressBar)).height, 4);
+        expect(tester.getSize(find.byType(MeltProgressBar)).height, 4);
         final decorations = tester
             .widgetList<DecoratedBox>(
               find.descendant(
-                of: find.byType(SynkProgressBar),
+                of: find.byType(MeltProgressBar),
                 matching: find.byType(DecoratedBox),
               ),
             )
             .map((box) => box.decoration as BoxDecoration)
             .toList();
-        expect(decorations.first.color, SynkColors.light.muted);
+        expect(decorations.first.color, MeltColors.light.muted);
         expect(decorations.first.borderRadius, BorderRadius.circular(2));
-        expect(decorations.last.color, SynkColors.light.primary);
+        expect(decorations.last.color, MeltColors.light.primary);
         expect(decorations.last.borderRadius, BorderRadius.circular(2));
       },
     );
 
     testWidgets('takes colour and height', (tester) async {
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _top(
             const SizedBox(
               width: 200,
-              child: SynkProgressBar(
+              child: MeltProgressBar(
                 progress: 0.5,
                 color: Color(0xFF10B981),
                 height: 10,
@@ -295,12 +295,12 @@ void main() {
           ),
         ),
       );
-      expect(tester.getSize(find.byType(SynkProgressBar)).height, 10);
+      expect(tester.getSize(find.byType(MeltProgressBar)).height, 10);
       final fill =
           tester
                   .widgetList<DecoratedBox>(
                     find.descendant(
-                      of: find.byType(SynkProgressBar),
+                      of: find.byType(MeltProgressBar),
                       matching: find.byType(DecoratedBox),
                     ),
                   )
@@ -315,12 +315,12 @@ void main() {
       'animates changes over 200 ms and lands exactly on the target',
       (tester) async {
         Future<void> pumpAt(double progress) => tester.pumpWidget(
-          synkApp(
+          meltApp(
             _animated(
               _top(
                 SizedBox(
                   width: 200,
-                  child: SynkProgressBar(progress: progress),
+                  child: MeltProgressBar(progress: progress),
                 ),
               ),
             ),
@@ -349,9 +349,9 @@ void main() {
 
     testWidgets('jumps instantly when animations are disabled', (tester) async {
       Future<void> pumpAt(double progress) => tester.pumpWidget(
-        synkApp(
+        meltApp(
           _top(
-            SizedBox(width: 200, child: SynkProgressBar(progress: progress)),
+            SizedBox(width: 200, child: MeltProgressBar(progress: progress)),
           ),
         ),
       );
@@ -365,17 +365,17 @@ void main() {
     ) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _top(
             const SizedBox(
               width: 200,
-              child: SynkProgressBar(progress: 0.724, semanticLabel: 'Upload'),
+              child: MeltProgressBar(progress: 0.724, semanticLabel: 'Upload'),
             ),
           ),
         ),
       );
       expect(
-        tester.getSemantics(find.byType(SynkProgressBar)),
+        tester.getSemantics(find.byType(MeltProgressBar)),
         isSemantics(label: 'Upload', value: '72%'),
       );
       handle.dispose();
@@ -416,16 +416,16 @@ void main() {
           ),
           for (final value in const [0.0, 0.25, 0.5, 0.72, 1.0])
             GoldenCell(
-              'SynkProgressBar ${(value * 100).round()}%',
-              SizedBox(width: 388, child: SynkProgressBar(progress: value)),
+              'MeltProgressBar ${(value * 100).round()}%',
+              SizedBox(width: 388, child: MeltProgressBar(progress: value)),
             ),
           const GoldenCell(
             'custom colour + taller',
             SizedBox(
               width: 388,
-              child: SynkProgressBar(
+              child: MeltProgressBar(
                 progress: 0.6,
-                color: SynkPalette.success,
+                color: MeltPalette.success,
                 height: 8,
               ),
             ),
@@ -441,15 +441,15 @@ void main() {
       for (final brightness in Brightness.values) {
         useGoldenViewport(tester, size: const Size(420, 130));
         await tester.pumpWidget(
-          synkApp(
+          meltApp(
             const StateSheet(
               cells: [
-                GoldenCell('14', SynkSpinner(size: 14)),
-                GoldenCell('20 (default)', SynkSpinner()),
-                GoldenCell('28', SynkSpinner(size: 28)),
+                GoldenCell('14', MeltSpinner(size: 14)),
+                GoldenCell('20 (default)', MeltSpinner()),
+                GoldenCell('28', MeltSpinner(size: 28)),
                 GoldenCell(
                   'custom colour',
-                  SynkSpinner(size: 28, color: SynkPalette.success),
+                  MeltSpinner(size: 28, color: MeltPalette.success),
                 ),
               ],
               cellWidth: 80,
@@ -489,13 +489,13 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _top(const SizedBox(width: 300, child: UsageMeter(fraction: 0.5))),
         ),
       );
       expect(tester.getSize(find.byType(UsageMeter)), const Size(300, 40));
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _top(
             const SizedBox(
               width: 300,
@@ -512,11 +512,11 @@ void main() {
       (tester) async {
         for (final brightness in Brightness.values) {
           final colors = brightness == Brightness.dark
-              ? SynkColors.dark
-              : SynkColors.light;
-          for (final tone in SynkTone.values) {
+              ? MeltColors.dark
+              : MeltColors.light;
+          for (final tone in MeltTone.values) {
             await tester.pumpWidget(
-              synkApp(
+              meltApp(
                 _top(
                   SizedBox(
                     width: 300,
@@ -539,12 +539,12 @@ void main() {
           }
         }
         expect(
-          SynkColors.light.toneAccent(SynkTone.lavender),
-          SynkColors.light.periwinkle,
+          MeltColors.light.toneAccent(MeltTone.lavender),
+          MeltColors.light.periwinkle,
         );
         expect(
-          SynkColors.light.toneAccent(SynkTone.ice),
-          SynkColors.light.blueGrey,
+          MeltColors.light.toneAccent(MeltTone.ice),
+          MeltColors.light.blueGrey,
         );
       },
     );
@@ -553,7 +553,7 @@ void main() {
       tester,
     ) async {
       Future<void> pumpAt(double fraction) => tester.pumpWidget(
-        synkApp(
+        meltApp(
           _top(SizedBox(width: 300, child: UsageMeter(fraction: fraction))),
         ),
       );
@@ -570,7 +570,7 @@ void main() {
     ) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _top(
             const SizedBox(
               width: 300,
@@ -584,7 +584,7 @@ void main() {
         isSemantics(label: 'Storage used', value: '72%'),
       );
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _top(const SizedBox(width: 300, child: UsageMeter(fraction: 2))),
         ),
       );
@@ -599,7 +599,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _top(const SizedBox(width: 300, child: UsageMeter(fraction: 0.75))),
         ),
       );
@@ -611,7 +611,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _animated(
             _top(const SizedBox(width: 300, child: UsageMeter(fraction: 0.75))),
           ),
@@ -633,7 +633,7 @@ void main() {
       tester,
     ) async {
       Future<void> pumpAt(double fraction) => tester.pumpWidget(
-        synkApp(
+        meltApp(
           _animated(
             _top(SizedBox(width: 300, child: UsageMeter(fraction: fraction))),
           ),
@@ -802,7 +802,7 @@ void main() {
               'lavender ${(fraction * 100).round()}%',
               UsageMeter(fraction: fraction),
             ),
-          for (final tone in SynkTone.values)
+          for (final tone in MeltTone.values)
             GoldenCell(
               '${tone.name} 72%',
               UsageMeter(fraction: 0.72, tone: tone),
@@ -828,29 +828,29 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        synkApp(_top(SizedBox(width: 380, child: _card()))),
+        meltApp(_top(SizedBox(width: 380, child: _card()))),
       );
       expect(find.text('Operations'), findsOneWidget);
       expect(find.text('72% Used'), findsOneWidget);
       expect(find.text('720'), findsOneWidget);
       expect(find.text('/ 1 000'), findsOneWidget);
       expect(find.byType(UsageMeter), findsOneWidget);
-      expect(find.byType(SynkIcon), findsOneWidget);
-      final badge = tester.widget<SynkBadge>(find.byType(SynkBadge));
-      expect(badge.variant, SynkBadgeVariant.ink);
+      expect(find.byType(MeltIcon), findsOneWidget);
+      final badge = tester.widget<MeltBadge>(find.byType(MeltBadge));
+      expect(badge.variant, MeltBadgeVariant.ink);
       final value = tester.widget<Text>(find.text('720'));
       expect(value.style!.fontSize, 44, reason: 'statXl');
       expect(value.style!.fontWeight, FontWeight.w700);
       final unit = tester.widget<Text>(find.text('/ 1 000'));
       expect(unit.style!.fontSize, 14, reason: 'statUnit');
-      expect(unit.style!.color, SynkColors.light.mutedForeground);
+      expect(unit.style!.color, MeltColors.light.mutedForeground);
     });
 
     testWidgets('value and unit share a baseline and the unit is optional', (
       tester,
     ) async {
       await tester.pumpWidget(
-        synkApp(_top(SizedBox(width: 380, child: _card()))),
+        meltApp(_top(SizedBox(width: 380, child: _card()))),
       );
       final value = tester.getRect(find.text('720'));
       final unit = tester.getRect(find.text('/ 1 000'));
@@ -858,7 +858,7 @@ void main() {
       expect(unit.bottom, lessThanOrEqualTo(value.bottom));
 
       await tester.pumpWidget(
-        synkApp(_top(SizedBox(width: 380, child: _card(unitText: null)))),
+        meltApp(_top(SizedBox(width: 380, child: _card(unitText: null)))),
       );
       expect(find.text('/ 1 000'), findsNothing);
       expect(find.text('720'), findsOneWidget);
@@ -868,17 +868,17 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _top(
             const SizedBox(
               width: 380,
               child: UsageMeterCard(
                 title: 'Storage',
-                icon: SynkIcons.hardDrive,
+                icon: MeltIcons.hardDrive,
                 badgeText: '37% Used',
                 valueText: '3.7 GB',
                 fraction: 0.37,
-                tone: SynkTone.ice,
+                tone: MeltTone.ice,
                 segments: 10,
               ),
             ),
@@ -888,13 +888,13 @@ void main() {
       final meter = tester.widget<UsageMeter>(find.byType(UsageMeter));
       expect(meter.fraction, 0.37);
       expect(meter.segments, 10);
-      expect(meter.tone, SynkTone.ice);
+      expect(meter.tone, MeltTone.ice);
       expect(_painterOf(tester).filled, 4);
     });
 
     testWidgets('sits on the pastel surface of its tone', (tester) async {
       await tester.pumpWidget(
-        synkApp(_top(SizedBox(width: 380, child: _card(tone: SynkTone.blush)))),
+        meltApp(_top(SizedBox(width: 380, child: _card(tone: MeltTone.blush)))),
       );
       final surface = tester
           .widgetList<Container>(
@@ -906,7 +906,7 @@ void main() {
           .map((c) => c.decoration)
           .whereType<BoxDecoration>()
           .first;
-      expect(surface.color, SynkColors.light.blush);
+      expect(surface.color, MeltColors.light.blush);
       expect(surface.borderRadius, BorderRadius.circular(28));
     });
 
@@ -915,7 +915,7 @@ void main() {
     ) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
-        synkApp(_top(SizedBox(width: 380, child: _card()))),
+        meltApp(_top(SizedBox(width: 380, child: _card()))),
       );
       var node = tester.getSemantics(find.byType(UsageMeterCard));
       expect(node, isSemantics(label: 'Operations, 72% Used, 720 / 1 000'));
@@ -923,7 +923,7 @@ void main() {
 
       var taps = 0;
       await tester.pumpWidget(
-        synkApp(_top(SizedBox(width: 380, child: _card(onTap: () => taps++)))),
+        meltApp(_top(SizedBox(width: 380, child: _card(onTap: () => taps++)))),
       );
       node = tester.getSemantics(find.byType(UsageMeterCard));
       expect(
@@ -945,7 +945,7 @@ void main() {
         final handle = tester.ensureSemantics();
         for (final scale in [1.0, 1.3]) {
           await tester.pumpWidget(
-            synkApp(
+            meltApp(
               _top(SizedBox(width: 380, child: _card())),
               textScale: scale,
             ),
@@ -953,7 +953,7 @@ void main() {
           final loaded = tester.getSize(find.byType(UsageMeterCard));
           var taps = 0;
           await tester.pumpWidget(
-            synkApp(
+            meltApp(
               _top(
                 SizedBox(
                   width: 380,
@@ -992,7 +992,7 @@ void main() {
 
     testWidgets('loading keeps the 8-pill row of the meter', (tester) async {
       await tester.pumpWidget(
-        synkApp(_top(SizedBox(width: 380, child: _card(loading: true)))),
+        meltApp(_top(SizedBox(width: 380, child: _card(loading: true)))),
       );
       final pills = tester
           .widgetList<Skeleton>(find.byType(Skeleton))
@@ -1006,7 +1006,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _top(
             SizedBox(
               width: 220,
@@ -1026,10 +1026,10 @@ void main() {
     });
 
     for (final tone in [
-      SynkTone.lavender,
-      SynkTone.ice,
-      SynkTone.blush,
-      SynkTone.neutral,
+      MeltTone.lavender,
+      MeltTone.ice,
+      MeltTone.blush,
+      MeltTone.neutral,
     ]) {
       testWidgets('golden: ${tone.name} at 0 / 37 / 72 / 100 % and loading', (
         tester,
@@ -1044,7 +1044,7 @@ void main() {
                 fraction: 0,
                 tone: tone,
                 title: 'Watch time',
-                icon: SynkIcons.clock,
+                icon: MeltIcons.clock,
               ),
             ),
             GoldenCell(
@@ -1053,7 +1053,7 @@ void main() {
                 fraction: 0.37,
                 tone: tone,
                 title: 'Storage',
-                icon: SynkIcons.hardDrive,
+                icon: MeltIcons.hardDrive,
                 valueText: '3.7 GB',
                 unitText: '/ 10 GB',
               ),
@@ -1065,7 +1065,7 @@ void main() {
                 fraction: 1,
                 tone: tone,
                 title: 'Members',
-                icon: SynkIcons.users,
+                icon: MeltIcons.users,
                 valueText: '10',
                 unitText: '/ 10',
               ),
@@ -1088,7 +1088,7 @@ void main() {
           GoldenCell(
             'long text, ice',
             _card(
-              tone: SynkTone.ice,
+              tone: MeltTone.ice,
               title: 'Operations and monthly team activity',
               valueText: '1 234 567',
               unitText: '/ 2 000 000',
@@ -1104,10 +1104,10 @@ void main() {
 
   group('StatTile', () {
     testWidgets(
-      'shows upper-cased label, 15/700 value and 11sp muted caption',
+      'shows upper-cased label, 16/700 value and 12sp muted caption',
       (tester) async {
         await tester.pumpWidget(
-          synkApp(
+          meltApp(
             _top(
               const SizedBox(
                 width: 170,
@@ -1125,16 +1125,16 @@ void main() {
         expect(label.fontSize, 9);
         expect(label.fontWeight, FontWeight.w700);
         expect(label.letterSpacing, 0.4);
-        expect(label.color, SynkColors.light.mutedForeground);
+        expect(label.color, MeltColors.light.mutedForeground);
         final value = tester.widget<Text>(find.text('12h 30m')).style!;
-        expect(value.fontSize, 15);
+        expect(value.fontSize, 16);
         expect(value.fontWeight, FontWeight.w700);
-        expect(value.color, SynkColors.light.foreground);
+        expect(value.color, MeltColors.light.foreground);
         final caption = tester
             .widget<Text>(find.text('Shared watch time'))
             .style!;
-        expect(caption.fontSize, 11);
-        expect(caption.color, SynkColors.light.mutedForeground);
+        expect(caption.fontSize, 12);
+        expect(caption.color, MeltColors.light.mutedForeground);
       },
     );
 
@@ -1143,10 +1143,10 @@ void main() {
       (tester) async {
         for (final brightness in Brightness.values) {
           final colors = brightness == Brightness.dark
-              ? SynkColors.dark
-              : SynkColors.light;
+              ? MeltColors.dark
+              : MeltColors.light;
           await tester.pumpWidget(
-            synkApp(
+            meltApp(
               _top(
                 const SizedBox(
                   width: 170,
@@ -1196,9 +1196,9 @@ void main() {
     testWidgets('pastel tone: tone surface, radius 18, no outline', (
       tester,
     ) async {
-      for (final tone in [SynkTone.lavender, SynkTone.ice, SynkTone.blush]) {
+      for (final tone in [MeltTone.lavender, MeltTone.ice, MeltTone.blush]) {
         await tester.pumpWidget(
-          synkApp(
+          meltApp(
             _top(
               SizedBox(
                 width: 170,
@@ -1219,7 +1219,7 @@ void main() {
                     )
                     .decoration
                 as BoxDecoration;
-        expect(decoration.color, SynkColors.light.toneSurface(tone));
+        expect(decoration.color, MeltColors.light.toneSurface(tone));
         expect(decoration.borderRadius, BorderRadius.circular(18));
         expect(decoration.border, isNull);
       }
@@ -1227,7 +1227,7 @@ void main() {
 
     testWidgets('fills the width it is given', (tester) async {
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _top(
             const SizedBox(
               width: 170,
@@ -1241,7 +1241,7 @@ void main() {
 
     testWidgets('valueTrailing sits right of the value', (tester) async {
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _top(
             const SizedBox(
               width: 170,
@@ -1270,14 +1270,14 @@ void main() {
 
     testWidgets('accepts a badge as trailing content', (tester) async {
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _top(
             const SizedBox(
               width: 170,
               child: StatTile(
                 label: 'Weekly points',
                 value: '120 pts',
-                valueTrailing: SynkBadge(text: '#3', small: true),
+                valueTrailing: MeltBadge(text: '#3', small: true),
               ),
             ),
           ),
@@ -1291,7 +1291,7 @@ void main() {
       'loading shows two skeleton bars and hides value, caption and retry',
       (tester) async {
         await tester.pumpWidget(
-          synkApp(
+          meltApp(
             _top(
               SizedBox(
                 width: 170,
@@ -1332,7 +1332,7 @@ void main() {
         final handle = tester.ensureSemantics();
         var retries = 0;
         await tester.pumpWidget(
-          synkApp(
+          meltApp(
             _top(
               SizedBox(
                 width: 170,
@@ -1348,11 +1348,11 @@ void main() {
         expect(find.text('Unavailable'), findsOneWidget);
         expect(
           tester.widget<Text>(find.text('Unavailable')).style!.color,
-          SynkColors.light.destructive,
+          MeltColors.light.destructive,
         );
         expect(
           tester.widget<Text>(find.text('Unavailable')).style!.fontSize,
-          11,
+          12,
         );
         expect(find.byType(Skeleton), findsNothing);
         expect(
@@ -1369,7 +1369,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _top(
             const SizedBox(
               width: 170,
@@ -1385,7 +1385,7 @@ void main() {
 
     testWidgets('the Retry hit target is at least 36dp tall', (tester) async {
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _top(
             SizedBox(
               width: 170,
@@ -1403,7 +1403,7 @@ void main() {
 
     testWidgets('a stale value wins over the error flag', (tester) async {
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _top(
             const SizedBox(
               width: 170,
@@ -1423,7 +1423,7 @@ void main() {
     testWidgets('reads as one node when showing content', (tester) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _top(
             const SizedBox(
               width: 170,
@@ -1445,7 +1445,7 @@ void main() {
 
     testWidgets('survives text scale 1.3 in a narrow tile', (tester) async {
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _top(
             const SizedBox(
               width: 130,
@@ -1453,7 +1453,7 @@ void main() {
                 label: 'Weekly points and rank',
                 value: '1 234 pts',
                 caption: 'Watch points and chat points',
-                valueTrailing: SynkBadge(text: '#12', small: true),
+                valueTrailing: MeltBadge(text: '#12', small: true),
               ),
             ),
           ),
@@ -1462,7 +1462,7 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           _top(
             SizedBox(
               width: 130,
@@ -1489,7 +1489,7 @@ void main() {
           bool loading = false,
           String? error,
           VoidCallback? onRetry,
-          SynkTone tone = SynkTone.neutral,
+          MeltTone tone = MeltTone.neutral,
         }) => StatTile(
           label: label,
           value: value,
@@ -1520,10 +1520,10 @@ void main() {
                   label: 'Daily Streak',
                   value: '3 day',
                   caption: 'Active streak',
-                  trailing: const SynkIcon(
-                    SynkIcons.flame,
+                  trailing: const MeltIcon(
+                    MeltIcons.flame,
                     size: 14,
-                    color: SynkPalette.amber,
+                    color: MeltPalette.amber,
                   ),
                 ),
               ),
@@ -1535,7 +1535,7 @@ void main() {
                   label: 'Weekly points and rank',
                   value: '120 pts',
                   caption: '90 watch · 30 chat',
-                  trailing: const SynkBadge(text: '#3', small: true),
+                  trailing: const MeltBadge(text: '#3', small: true),
                 ),
                 tile(loading: true),
               ),
@@ -1561,16 +1561,16 @@ void main() {
             GoldenCell(
               'lavender / ice',
               pair(
-                tile(tone: SynkTone.lavender),
+                tile(tone: MeltTone.lavender),
                 tile(
-                  tone: SynkTone.ice,
+                  tone: MeltTone.ice,
                   label: 'Daily Streak',
                   value: '3 day',
                   caption: 'Active streak',
-                  trailing: const SynkIcon(
-                    SynkIcons.flame,
+                  trailing: const MeltIcon(
+                    MeltIcons.flame,
                     size: 14,
-                    color: SynkPalette.amber,
+                    color: MeltPalette.amber,
                   ),
                 ),
               ),
@@ -1579,26 +1579,26 @@ void main() {
               'blush / pastel loading',
               pair(
                 tile(
-                  tone: SynkTone.blush,
+                  tone: MeltTone.blush,
                   label: 'This Week',
                   value: '2h 5m',
                   caption: 'Mon – Sun IST',
                 ),
-                tile(tone: SynkTone.lavender, loading: true),
+                tile(tone: MeltTone.lavender, loading: true),
               ),
             ),
             GoldenCell(
               'pastel error',
               pair(
                 tile(
-                  tone: SynkTone.ice,
+                  tone: MeltTone.ice,
                   value: null,
                   caption: null,
                   error: '',
                   onRetry: () {},
                 ),
                 tile(
-                  tone: SynkTone.blush,
+                  tone: MeltTone.blush,
                   value: null,
                   caption: null,
                   error: '',

@@ -1,16 +1,20 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/providers/session_providers.dart';
 import '../../app/router/app_routes.dart';
 import '../../core/config/app_info.dart';
+import '../../core/utils/app_logger.dart';
 import '../../design_system/design_system.dart';
 import '../../shared/brand/brand.dart';
 
 /// Brand splash: the logo pops in, the name and tagline fade up, then it hands over to the
-/// welcome screen (the router sends signed-in users straight to discovery instead).
-class SplashScreen extends StatefulWidget {
+/// welcome screen. Meanwhile it restores a saved session; the router then sends signed-in
+/// users straight to discovery instead.
+class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({
     this.hold = const Duration(milliseconds: 1500),
     super.key,
@@ -19,28 +23,36 @@ class SplashScreen extends StatefulWidget {
   final Duration hold;
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen>
+class _SplashScreenState extends ConsumerState<SplashScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 900),
   )..forward();
-  Timer? _timer;
 
   @override
   void initState() {
     super.initState();
-    _timer = Timer(widget.hold, () {
-      if (mounted) context.go(AppRoutes.welcome);
-    });
+    unawaited(_start());
+  }
+
+  Future<void> _start() async {
+    final hold = Future<void>.delayed(widget.hold);
+    try {
+      await ref.read(sessionProvider.notifier).restore();
+    } on Object catch (e) {
+      // Offline or the session expired: start signed out (tokens stay for the next launch).
+      AppLogger.warning('Session restore failed: $e', tag: 'Splash');
+    }
+    await hold;
+    if (mounted) context.go(AppRoutes.welcome);
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
     _c.dispose();
     super.dispose();
   }
@@ -56,7 +68,7 @@ class _SplashScreenState extends State<SplashScreen>
       curve: const Interval(0.45, 1, curve: Curves.easeOut),
     );
     return Scaffold(
-      backgroundColor: SynkPalette.hotMagenta,
+      backgroundColor: MeltPalette.hotMagenta,
       body: Stack(
         children: [
           const Positioned.fill(
@@ -106,13 +118,13 @@ class _Tag extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       decoration: BoxDecoration(
-        color: SynkPalette.nightInk,
+        color: MeltPalette.nightInk,
         borderRadius: BorderRadius.circular(10),
       ),
-      child: SynkText(
+      child: MeltText(
         text,
-        variant: SynkTextVariant.large,
-        color: SynkPalette.cream,
+        variant: MeltTextVariant.large,
+        color: MeltPalette.cream,
       ),
     );
   }

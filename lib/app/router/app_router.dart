@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/dev/design_showcase_screen.dart';
 import '../../features/auth/otp_screen.dart';
 import '../../features/auth/sign_in_screen.dart';
 import '../../features/auth/splash_screen.dart';
@@ -23,6 +24,11 @@ import '../shell/main_shell.dart';
 import 'app_routes.dart';
 import 'redirect.dart';
 import 'transitions.dart';
+
+/// The internal design-system showcase exists in debug builds, or in any build compiled with
+/// `--dart-define=MELT_SHOWCASE=true`. Release builds leave the route out entirely.
+const bool kShowcaseEnabled =
+    kDebugMode || bool.fromEnvironment('MELT_SHOWCASE');
 
 /// The app's router: a stage machine driven by the session (signed out -> setup -> tabs), the
 /// four main tabs as an indexed stack, and detail screens pushed over the tabs.
@@ -137,6 +143,12 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) =>
             risePage(state: state, child: const PremiumScreen()),
       ),
+      if (kShowcaseEnabled)
+        GoRoute(
+          path: AppRoutes.designSystem,
+          pageBuilder: (context, state) =>
+              stackPage(state: state, child: const MeltShowcase()),
+        ),
     ],
   );
   ref.onDispose(() {

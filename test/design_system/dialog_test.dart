@@ -2,14 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:date_js/design_system/components/synk_dialog.dart';
-import 'package:date_js/design_system/components/synk_text.dart';
-import 'package:date_js/design_system/tokens/synk_colors.dart';
-import 'package:date_js/design_system/tokens/synk_palette.dart';
-import 'package:date_js/design_system/tokens/synk_theme.dart';
-import 'package:date_js/design_system/tokens/synk_typography.dart';
+import 'package:date_js/design_system/components/melt_dialog.dart';
+import 'package:date_js/design_system/components/melt_text.dart';
+import 'package:date_js/design_system/tokens/melt_colors.dart';
+import 'package:date_js/design_system/tokens/melt_palette.dart';
+import 'package:date_js/design_system/tokens/melt_theme.dart';
+import 'package:date_js/design_system/tokens/melt_typography.dart';
 
-import '../support/synk_test_harness.dart';
+import '../support/melt_test_harness.dart';
 
 const Size _screen = Size(400, 800);
 
@@ -29,7 +29,7 @@ Future<void> _pumpHost(
 }) async {
   _useViewport(tester, size: size);
   await tester.pumpWidget(
-    synkApp(
+    meltApp(
       Builder(
         builder: (context) {
           _host = context;
@@ -59,7 +59,7 @@ _Result<T> _track<T>(Future<T?> future) {
   return result;
 }
 
-final Finder _frame = find.byType(SynkDialogFrame);
+final Finder _frame = find.byType(MeltDialogFrame);
 
 Future<void> _pressBack(WidgetTester tester) async {
   await tester.binding.handlePopRoute();
@@ -86,7 +86,7 @@ Future<_Result<String>> _open(
   String? semanticLabel,
 }) async {
   final result = _track(
-    showSynkDialog<String>(
+    showMeltDialog<String>(
       _host,
       builder: builder ?? (_) => _simple(),
       dismissible: dismissible,
@@ -127,9 +127,9 @@ Widget _stubButton(String label, {double? width, bool primary = false}) =>
           ),
           child: Center(
             widthFactor: 1,
-            child: SynkText(
+            child: MeltText(
               label,
-              variant: SynkTextVariant.buttonDefault,
+              variant: MeltTextVariant.buttonDefault,
               color: primary ? colors.primaryForeground : null,
             ),
           ),
@@ -142,7 +142,7 @@ void main() {
     testWidgets('fades and scales in: alpha over 130ms, scale 0.96 to 1 on a '
         'spring', (tester) async {
       await _pumpHost(tester);
-      unawaited(showSynkDialog<void>(_host, builder: (_) => _simple()));
+      unawaited(showMeltDialog<void>(_host, builder: (_) => _simple()));
       await tester.pump();
       expect(_opacityOf(tester), 0);
       expect(_scaleOf(tester), closeTo(0.96, 0.001));
@@ -165,7 +165,7 @@ void main() {
       final barrier = tester.widget<AnimatedModalBarrier>(
         find.byType(AnimatedModalBarrier),
       );
-      expect(barrier.color.value, SynkPalette.dialogBackdrop);
+      expect(barrier.color.value, MeltPalette.dialogBackdrop);
     });
 
     testWidgets('fades and scales out: alpha over 160ms, scale to 0.97', (
@@ -390,9 +390,9 @@ void main() {
                   )
                   .decoration
               as BoxDecoration;
-      expect(decoration.color, SynkColors.dark.card);
+      expect(decoration.color, MeltColors.dark.card);
       expect(decoration.borderRadius, BorderRadius.circular(18));
-      expect(decoration.border, Border.all(color: SynkColors.dark.border));
+      expect(decoration.border, Border.all(color: MeltColors.dark.border));
     });
 
     testWidgets('content no longer sees the keyboard or the safe area', (
@@ -440,11 +440,11 @@ void main() {
         ),
       );
       final title = tester.widget<Text>(find.text('Rename group'));
-      expect(title.style!.fontSize, 19);
+      expect(title.style!.fontSize, 22);
       expect(title.style!.fontWeight, FontWeight.w600);
       expect(
         tester.widget<Text>(find.text('Muted')).style!.color,
-        SynkColors.light.mutedForeground,
+        MeltColors.light.mutedForeground,
       );
       // 6dp title/description gap.
       expect(
@@ -520,7 +520,7 @@ void main() {
 
   group('golden', () {
     Widget cell(Widget child) =>
-        SizedBox(width: 340, child: SynkDialogFrame(child: child));
+        SizedBox(width: 340, child: MeltDialogFrame(child: child));
 
     Widget field(String text, {bool placeholder = false}) => Builder(
       builder: (context) {
@@ -533,9 +533,9 @@ void main() {
             color: colors.solidInputBackground,
             borderRadius: BorderRadius.circular(8),
           ),
-          child: SynkText(
+          child: MeltText(
             text,
-            variant: SynkTextVariant.input,
+            variant: MeltTextVariant.input,
             color: placeholder ? colors.mutedForeground : null,
           ),
         );
@@ -555,7 +555,7 @@ void main() {
                   DialogTitle('Invite a member'),
                   DialogDescription(
                     "We'll email them a link. They sign up with that address, "
-                    'then accept the invite in Synkly.',
+                    'then accept the invite in Melt.',
                   ),
                 ],
               ),

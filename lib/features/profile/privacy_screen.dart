@@ -31,9 +31,9 @@ class PrivacyScreen extends ConsumerWidget {
                     title: 'What others see',
                     children: [
                       SettingsTile(
-                        icon: SynkIcons.pin,
+                        icon: MeltIcons.pin,
                         title: 'Show my distance',
-                        trailing: SynkSwitch(
+                        trailing: MeltSwitch(
                           value: s.showDistance,
                           semanticLabel: 'Show my distance',
                           onChanged: (v) => settings.update(
@@ -42,9 +42,9 @@ class PrivacyScreen extends ConsumerWidget {
                         ),
                       ),
                       SettingsTile(
-                        icon: SynkIcons.cake,
+                        icon: MeltIcons.cake,
                         title: 'Show my age',
-                        trailing: SynkSwitch(
+                        trailing: MeltSwitch(
                           value: s.showAge,
                           semanticLabel: 'Show my age',
                           onChanged: (v) =>
@@ -52,11 +52,11 @@ class PrivacyScreen extends ConsumerWidget {
                         ),
                       ),
                       SettingsTile(
-                        icon: SynkIcons.checkDouble,
+                        icon: MeltIcons.checkDouble,
                         title: 'Read receipts',
                         subtitle:
                             'Let matches see when you read their messages',
-                        trailing: SynkSwitch(
+                        trailing: MeltSwitch(
                           value: s.readReceipts,
                           semanticLabel: 'Read receipts',
                           onChanged: (v) => settings.update(
@@ -65,10 +65,10 @@ class PrivacyScreen extends ConsumerWidget {
                         ),
                       ),
                       SettingsTile(
-                        icon: SynkIcons.eyeOff,
+                        icon: MeltIcons.eyeOff,
                         title: 'Incognito mode',
                         subtitle: 'Only people you like can see you',
-                        trailing: SynkSwitch(
+                        trailing: MeltSwitch(
                           value: premium && s.incognito,
                           semanticLabel: 'Incognito mode',
                           onChanged: (v) {
@@ -90,7 +90,7 @@ class PrivacyScreen extends ConsumerWidget {
                   const SectionLabel('Stay safe'),
                   const SizedBox(height: 8),
                   const PastelCard(
-                    tone: SynkTone.ice,
+                    tone: MeltTone.ice,
                     padding: EdgeInsets.all(18),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -128,9 +128,9 @@ class _Tip extends StatelessWidget {
         children: [
           const Padding(
             padding: EdgeInsets.only(top: 3, right: 10),
-            child: SynkIcon(SynkIcons.checkCircle, size: 16),
+            child: MeltIcon(MeltIcons.checkCircle, size: 16),
           ),
-          Expanded(child: SynkText(text, variant: SynkTextVariant.small)),
+          Expanded(child: MeltText(text, variant: MeltTextVariant.small)),
         ],
       ),
     );

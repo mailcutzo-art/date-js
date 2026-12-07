@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/providers/chat_providers.dart';
 import '../../app/router/app_routes.dart';
+import '../../app/shell/root_shell.dart';
 import '../../design_system/design_system.dart';
 import '../../domain/models/conversation.dart';
 import '../../shared/widgets/message_bubble.dart';
@@ -52,39 +53,50 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     super.dispose();
   }
 
+  /// Sends; on failure says so and, for text, puts it back in the composer.
+  Future<void> _guard(Future<void> send, {String? text}) async {
+    try {
+      await send;
+    } on Object {
+      if (!mounted) return;
+      showOfflineToast(ref);
+      if (text != null && _draft.text.isEmpty) _draft.text = text;
+    }
+  }
+
   Future<void> _menu(Conversation c) async {
-    final choice = await showSynkBottomSheet<String>(
+    final choice = await showMeltBottomSheet<String>(
       context,
       builder: (sheet) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SheetHeader(children: [SheetTitle(c.other.name)]),
           const SizedBox(height: 8),
-          SynkButton(
+          MeltButton(
             label: 'View profile',
-            variant: SynkButtonVariant.secondary,
-            leadingIcon: SynkIcons.user,
+            variant: MeltButtonVariant.secondary,
+            leadingIcon: MeltIcons.user,
             onPressed: () => Navigator.of(sheet).pop('profile'),
           ),
           const SizedBox(height: 8),
-          SynkButton(
+          MeltButton(
             label: 'Report',
-            variant: SynkButtonVariant.secondary,
-            leadingIcon: SynkIcons.alert,
+            variant: MeltButtonVariant.secondary,
+            leadingIcon: MeltIcons.alert,
             onPressed: () => Navigator.of(sheet).pop('report'),
           ),
           const SizedBox(height: 8),
-          SynkButton(
+          MeltButton(
             label: 'Block',
-            variant: SynkButtonVariant.secondary,
-            leadingIcon: SynkIcons.blocked,
+            variant: MeltButtonVariant.secondary,
+            leadingIcon: MeltIcons.blocked,
             onPressed: () => Navigator.of(sheet).pop('block'),
           ),
           const SizedBox(height: 8),
-          SynkButton(
+          MeltButton(
             label: 'Unmatch',
-            variant: SynkButtonVariant.destructive,
-            leadingIcon: SynkIcons.userMinus,
+            variant: MeltButtonVariant.destructive,
+            leadingIcon: MeltIcons.userMinus,
             onPressed: () => Navigator.of(sheet).pop('unmatch'),
           ),
         ],
@@ -172,10 +184,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             ),
             Composer(
               controller: _draft,
-              onSendText: (t) => _chats.sendText(c.id, t),
+              onSendText: (t) => _guard(_chats.sendText(c.id, t), text: t),
               onSendPhoto: () =>
-                  _chats.sendImage(c.id, 300 + c.messages.length * 7),
-              onSendVoice: (s) => _chats.sendVoice(c.id, s),
+                  _guard(_chats.sendImage(c.id, 300 + c.messages.length * 7)),
+              onSendVoice: (s) => _guard(_chats.sendVoice(c.id, s)),
             ),
           ],
         ),
@@ -198,7 +210,7 @@ class _Header extends StatelessWidget {
       child: Row(
         children: [
           CircleIconButton(
-            icon: SynkIcons.arrowLeft,
+            icon: MeltIcons.arrowLeft,
             semanticLabel: 'Back',
             tone: CircleButtonTone.soft,
             diameter: 40,
@@ -206,7 +218,7 @@ class _Header extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: SynkPressable(
+            child: MeltPressable(
               semanticLabel: 'Open ${other.name}\'s profile',
               onTap: () => context.push(AppRoutes.profile(other.id)),
               child: Row(
@@ -214,9 +226,9 @@ class _Header extends StatelessWidget {
                   ProfileAvatar(profile: other, size: 40),
                   const SizedBox(width: 10),
                   Flexible(
-                    child: SynkText(
+                    child: MeltText(
                       other.name,
-                      variant: SynkTextVariant.large,
+                      variant: MeltTextVariant.large,
                       maxLines: 1,
                     ),
                   ),
@@ -229,7 +241,7 @@ class _Header extends StatelessWidget {
             ),
           ),
           CircleIconButton(
-            icon: SynkIcons.more,
+            icon: MeltIcons.more,
             semanticLabel: 'Chat options',
             tone: CircleButtonTone.soft,
             diameter: 40,
@@ -257,22 +269,22 @@ class _Intro extends StatelessWidget {
           children: [
             ProfileAvatar(profile: conversation.other, size: 96, ring: true),
             const SizedBox(height: 16),
-            SynkText(
+            MeltText(
               'You matched with ${conversation.other.name}',
-              variant: SynkTextVariant.h3,
+              variant: MeltTextVariant.h3,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 6),
-            const SynkText(
+            const MeltText(
               'Break the ice with one of these, or write your own.',
-              variant: SynkTextVariant.muted,
+              variant: MeltTextVariant.muted,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 20),
             for (final o in _openers)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: SynkChip(label: o, onTap: () => onPick(o)),
+                child: MeltChip(label: o, onTap: () => onPick(o)),
               ),
           ],
         ),

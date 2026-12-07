@@ -71,7 +71,7 @@ class _Phone extends StatelessWidget {
       height: height,
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
-        color: SynkPalette.nightInk,
+        color: MeltPalette.nightInk,
         borderRadius: BorderRadius.circular(30),
         boxShadow: const [
           BoxShadow(
@@ -102,7 +102,7 @@ class _Blob extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: SynkPalette.nightInk,
+        color: MeltPalette.nightInk,
         borderRadius: BorderRadius.all(
           Radius.elliptical(width / 2, height / 2),
         ),
@@ -126,12 +126,12 @@ class _Leg extends StatelessWidget {
         width: 74,
         height: 330,
         decoration: BoxDecoration(
-          color: SynkPalette.nightInk,
+          color: MeltPalette.nightInk,
           borderRadius: const BorderRadius.vertical(
             top: Radius.circular(18),
             bottom: Radius.circular(37),
           ),
-          border: Border.all(color: SynkPalette.cream, width: 5),
+          border: Border.all(color: MeltPalette.cream, width: 5),
         ),
       ),
     );
@@ -218,13 +218,13 @@ class _Bubble extends StatelessWidget {
         margin: const EdgeInsets.symmetric(vertical: 6),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
         decoration: BoxDecoration(
-          color: mine ? SynkPalette.nightInk : SynkPalette.cream,
+          color: mine ? MeltPalette.nightInk : MeltPalette.cream,
           borderRadius: BorderRadius.circular(14),
         ),
         child: Text(
           text,
-          style: SynkTypography.of(SynkTextVariant.small).copyWith(
-            color: mine ? Colors.white : SynkPalette.nightInk,
+          style: MeltTypography.of(MeltTextVariant.small).copyWith(
+            color: mine ? Colors.white : MeltPalette.nightInk,
             letterSpacing: 0,
           ),
         ),
@@ -263,11 +263,11 @@ class _GhostingSlide extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
                       for (final icon in const [
-                        SynkIcons.discover,
-                        SynkIcons.chats,
-                        SynkIcons.cards,
+                        MeltIcons.discover,
+                        MeltIcons.chats,
+                        MeltIcons.cards,
                       ])
-                        SynkIcon(
+                        MeltIcon(
                           icon,
                           size: 20,
                           color: const Color(0xFF9A928A),
@@ -344,12 +344,12 @@ class _PeopleSlide extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
                       for (final icon in const [
-                        SynkIcons.discover,
-                        SynkIcons.chats,
-                        SynkIcons.cards,
-                        SynkIcons.userCircle,
+                        MeltIcons.discover,
+                        MeltIcons.chats,
+                        MeltIcons.cards,
+                        MeltIcons.userCircle,
                       ])
-                        SynkIcon(
+                        MeltIcon(
                           icon,
                           size: 18,
                           color: const Color(0xFF9A928A),
@@ -383,7 +383,7 @@ class _PeopleSlide extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.only(top: 26, bottom: 6),
             decoration: const BoxDecoration(
-              color: SynkPalette.nightInk,
+              color: MeltPalette.nightInk,
               borderRadius: BorderRadius.vertical(top: Radius.circular(60)),
             ),
             child: const PosterTitle(
@@ -429,20 +429,20 @@ class _QueenSlide extends StatelessWidget {
             child: _Phone(
               width: 280,
               height: 360,
-              screen: SynkPalette.plum,
+              screen: MeltPalette.plum,
               child: Stack(
                 children: [
                   const Positioned(
                     left: 16,
                     top: 14,
-                    child: SparkleDoodle(size: 14, color: SynkPalette.cream),
+                    child: SparkleDoodle(size: 14, color: MeltPalette.cream),
                   ),
                   const Positioned(
                     left: 40,
                     top: 48,
                     child: Starburst(
                       size: 200,
-                      color: SynkPalette.hotMagenta,
+                      color: MeltPalette.hotMagenta,
                       seed: 11,
                     ),
                   ),
@@ -459,8 +459,8 @@ class _QueenSlide extends StatelessWidget {
                     bottom: 22,
                     child: Text(
                       'I\'ve been told I bring too many good vibes',
-                      style: SynkTypography.of(SynkTextVariant.bio)
-                          .copyWith(color: SynkPalette.cream, fontSize: 19),
+                      style: MeltTypography.of(MeltTextVariant.bio)
+                          .copyWith(color: MeltPalette.cream, fontSize: 19),
                     ),
                   ),
                 ],
@@ -478,16 +478,16 @@ class _KingSlide extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget square(SynkIcons icon) => Container(
+    Widget square(MeltIcons icon) => Container(
       width: 34,
       height: 34,
       decoration: BoxDecoration(
-        color: SynkPalette.nightInk,
+        color: MeltPalette.nightInk,
         borderRadius: BorderRadius.circular(9),
         border: Border.all(color: Colors.white, width: 1.5),
       ),
       alignment: Alignment.center,
-      child: SynkIcon(icon, size: 16, color: Colors.white),
+      child: MeltIcon(icon, size: 16, color: Colors.white),
     );
     return Stack(
       clipBehavior: Clip.none,
@@ -499,7 +499,7 @@ class _KingSlide extends StatelessWidget {
           child: _Phone(
             width: 320,
             height: 210,
-            screen: SynkPalette.royalPurple,
+            screen: MeltPalette.royalPurple,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -511,15 +511,15 @@ class _KingSlide extends StatelessWidget {
                       children: [
                         Text(
                           'Attracted to authenticity, creativity and imagination',
-                          style: SynkTypography.of(SynkTextVariant.bioSmall)
+                          style: MeltTypography.of(MeltTextVariant.bioSmall)
                               .copyWith(color: Colors.white),
                         ),
                         const SizedBox(height: 6),
                         Text(
                           'New York',
-                          style: SynkTypography.of(SynkTextVariant.bioSmall)
+                          style: MeltTypography.of(MeltTextVariant.bioSmall)
                               .copyWith(
-                                color: SynkPalette.cream.withValues(alpha: 0.7),
+                                color: MeltPalette.cream.withValues(alpha: 0.7),
                               ),
                         ),
                       ],
@@ -528,7 +528,7 @@ class _KingSlide extends StatelessWidget {
                 ),
                 Expanded(
                   child: ColoredBox(
-                    color: SynkPalette.flameOrange,
+                    color: MeltPalette.flameOrange,
                     child: Stack(
                       children: [
                         const Positioned(
@@ -541,9 +541,9 @@ class _KingSlide extends StatelessWidget {
                           bottom: 12,
                           child: Row(
                             children: [
-                              square(SynkIcons.gem),
+                              square(MeltIcons.gem),
                               const SizedBox(width: 8),
-                              square(SynkIcons.heart),
+                              square(MeltIcons.heart),
                             ],
                           ),
                         ),

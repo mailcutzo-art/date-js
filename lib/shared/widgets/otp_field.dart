@@ -120,7 +120,7 @@ class _Box extends StatelessWidget {
   final String char;
   final bool active;
   final bool error;
-  final SynkColors colors;
+  final MeltColors colors;
 
   @override
   Widget build(BuildContext context) {
@@ -134,11 +134,11 @@ class _Box extends StatelessWidget {
       height: 56,
       decoration: BoxDecoration(
         color: colors.solidInputBackground,
-        borderRadius: SynkRadius.mdAll,
+        borderRadius: MeltRadius.mdAll,
         border: Border.all(color: border, width: active || error ? 2 : 1),
       ),
       alignment: Alignment.center,
-      child: SynkText(char, variant: SynkTextVariant.h2),
+      child: MeltText(char, variant: MeltTextVariant.h2),
     );
   }
 }

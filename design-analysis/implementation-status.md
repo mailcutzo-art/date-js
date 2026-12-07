@@ -28,12 +28,12 @@ Branch `claude/zealous-maxwell-kmmxfk`. Flutter 3.47.6, Riverpod 3 + go_router, 
 
 | Area | State |
 |---|---|
-| Sign-in: splash, welcome, phone, OTP (resend timer, wrong-code shake), Google shortcut | Working on demo data |
-| Setup: name + age gate, gender/preferences, photos, bio + interests, location, selfie verification, done | Working on demo data |
+| Sign-in: splash (restores a saved session), welcome, phone, OTP (resend timer, wrong-code shake), Google shortcut | Working on demo data and on the API |
+| Setup: name + age gate, gender/preferences, photos, bio + interests, location, selfie verification, done (saved with `PUT /me`) | Working on demo data and on the API |
 | Discover: swipe deck (physics, stamps, haptics), action bar, filters sheet, profile detail, empty/error/loading | Working |
 | Match: overlay animation, "send a message" jump into chat | Working |
 | Matches tab (matches grid, Likes you with Premium lock) | Working |
-| Chats tab + chat (text, photo, voice note UI, typing, read ticks, openers, unread counts) | Working |
+| Chats tab + chat (text, photo, voice note UI, typing, read ticks, openers, unread counts; live over WebSocket in API mode) | Working |
 | Safety: report (reasons), block, unmatch | Working |
 | Profile tab, edit profile, settings, privacy, notifications | Working |
 | Premium paywall (plans, benefits, locks across the app) | UI + demo unlock only |
@@ -43,9 +43,9 @@ Branch `claude/zealous-maxwell-kmmxfk`. Flutter 3.47.6, Riverpod 3 + go_router, 
 
 | Need | Stand-in today | Where to plug in |
 |---|---|---|
-| Real OTP / auth | `MockAuthRepository`, code `123456` | `authRepositoryProvider` |
-| People, swipes, likes | `MockDiscoveryRepository` over `kDemoProfiles` | `discoveryRepositoryProvider` |
-| Realtime chat, reports, blocks | `MockChatRepository` (canned replies) | `chatRepositoryProvider` |
+| A production server | The app speaks the Melt API (`api/openapi.yaml` + WebSocket, `lib/data/api/`) when built with `API_BASE_URL`; `tool/fake_api_server.dart` implements it in memory. Without the define: demo repositories in `lib/data/mock/` | build the server to `api/` |
+| Google sign-in | demo: straight to setup; API mode: "not set up" toast | `google_sign_in` -> `POST /auth/google` |
+| Session expiry while open | calls fail with a toast until the user signs out (`api_client.dart` shortcut) | sign out on a refused refresh |
 | Photo picking | "Add photo" adds a generated sample (`photo_source_sheet.dart`) | `image_picker` |
 | Real photos | `PhotoArt` generated from a seed | swap `ProfilePhoto.seed` for a URL |
 | GPS location | "Use my location" fills a sample city (`location_step.dart`) | `geolocator` + geocoding |
@@ -53,6 +53,6 @@ Branch `claude/zealous-maxwell-kmmxfk`. Flutter 3.47.6, Riverpod 3 + go_router, 
 | Voice recording | Timer UI, sends a note of that length | `record` |
 | Billing | "Unlock for demo" (`premium_screen.dart`) | `in_app_purchase` |
 | Push, deep links | not started | `firebase_messaging`, `app_links` |
-| Account deletion | signs out (`settings_screen.dart`) | delete-account API |
+| Typing sent to the other person | not sent (theirs is received and shown) | `typing` socket frame |
 
 All demo data is in `lib/data/mock/`. `kAppName` (`lib/core/config/app_info.dart`) is a working name.

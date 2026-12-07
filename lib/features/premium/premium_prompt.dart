@@ -11,7 +11,7 @@ Future<void> showPremiumPrompt(
   required String title,
   required String body,
 }) async {
-  final open = await showSynkBottomSheet<bool>(
+  final open = await showMeltBottomSheet<bool>(
     context,
     builder: (sheetContext) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -21,30 +21,30 @@ Future<void> showPremiumPrompt(
             width: 56,
             height: 56,
             decoration: BoxDecoration(
-              color: SynkPalette.amber.withValues(alpha: 0.16),
+              color: MeltPalette.amber.withValues(alpha: 0.16),
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
-            child: const SynkIcon(
-              SynkIcons.crown,
+            child: const MeltIcon(
+              MeltIcons.crown,
               size: 28,
-              color: SynkPalette.amber,
+              color: MeltPalette.amber,
             ),
           ),
         ),
         const SizedBox(height: 16),
         SheetHeader(children: [SheetTitle(title), SheetDescription(body)]),
         const SizedBox(height: 18),
-        SynkButton(
+        MeltButton(
           label: 'See Premium',
           expand: true,
-          size: SynkButtonSize.lg,
+          size: MeltButtonSize.lg,
           onPressed: () => Navigator.of(sheetContext).pop(true),
         ),
         const SizedBox(height: 6),
-        SynkButton(
+        MeltButton(
           label: 'Maybe later',
-          variant: SynkButtonVariant.ghost,
+          variant: MeltButtonVariant.ghost,
           expand: true,
           onPressed: () => Navigator.of(sheetContext).pop(false),
         ),

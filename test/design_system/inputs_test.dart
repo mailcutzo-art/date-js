@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:date_js/design_system/components/synk_date_fields.dart';
-import 'package:date_js/design_system/components/synk_switch.dart';
-import 'package:date_js/design_system/components/synk_text_field.dart';
-import 'package:date_js/design_system/icons/synk_icon.dart';
-import 'package:date_js/design_system/tokens/synk_colors.dart';
-import 'package:date_js/design_system/tokens/synk_theme.dart';
+import 'package:date_js/design_system/components/melt_date_fields.dart';
+import 'package:date_js/design_system/components/melt_switch.dart';
+import 'package:date_js/design_system/components/melt_text_field.dart';
+import 'package:date_js/design_system/icons/melt_icon.dart';
+import 'package:date_js/design_system/tokens/melt_colors.dart';
+import 'package:date_js/design_system/tokens/melt_theme.dart';
 
-import '../support/synk_test_harness.dart';
+import '../support/melt_test_harness.dart';
 
 Future<void> _pump(
   WidgetTester tester,
@@ -19,7 +19,7 @@ Future<void> _pump(
 }) async {
   useGoldenViewport(tester, size: size);
   await tester.pumpWidget(
-    synkApp(
+    meltApp(
       Align(alignment: Alignment.topLeft, child: child),
       brightness: brightness,
       textScale: textScale,
@@ -31,7 +31,7 @@ Future<void> _pump(
 BoxDecoration _boxOf(WidgetTester tester) {
   final box = find
       .descendant(
-        of: find.byType(SynkTextField),
+        of: find.byType(MeltTextField),
         matching: find.byType(DecoratedBox),
       )
       .evaluate()
@@ -47,12 +47,12 @@ BoxDecoration _boxOf(WidgetTester tester) {
 Border _borderOf(WidgetTester tester) => _boxOf(tester).border! as Border;
 
 Finder _closeIcon() =>
-    find.byWidgetPredicate((w) => w is SynkIcon && w.icon == SynkIcons.close);
+    find.byWidgetPredicate((w) => w is MeltIcon && w.icon == MeltIcons.close);
 
 void main() {
-  const light = SynkColors.light;
+  const light = MeltColors.light;
 
-  group('SynkTextField', () {
+  group('MeltTextField', () {
     testWidgets('typing fires onChanged and updates the controller', (
       tester,
     ) async {
@@ -63,7 +63,7 @@ void main() {
         tester,
         SizedBox(
           width: 300,
-          child: SynkTextField(
+          child: MeltTextField(
             controller: controller,
             hint: 'Your name',
             onChanged: changes.add,
@@ -90,7 +90,7 @@ void main() {
         tester,
         SizedBox(
           width: 300,
-          child: SynkTextField(
+          child: MeltTextField(
             textInputAction: TextInputAction.done,
             onSubmitted: (v) => submitted = v,
           ),
@@ -108,7 +108,7 @@ void main() {
         tester,
         SizedBox(
           width: 300,
-          child: SynkTextField(controller: controller, maxLength: 5),
+          child: MeltTextField(controller: controller, maxLength: 5),
         ),
       );
       await tester.enterText(find.byType(TextField), 'abcdefghij');
@@ -122,7 +122,7 @@ void main() {
     testWidgets('obscureText hides the input', (tester) async {
       await _pump(
         tester,
-        const SizedBox(width: 300, child: SynkTextField(obscureText: true)),
+        const SizedBox(width: 300, child: MeltTextField(obscureText: true)),
       );
       expect(
         tester.widget<EditableText>(find.byType(EditableText)).obscureText,
@@ -131,18 +131,18 @@ void main() {
     });
 
     testWidgets('cursor is primary, text uses the input style', (tester) async {
-      await _pump(tester, const SizedBox(width: 300, child: SynkTextField()));
+      await _pump(tester, const SizedBox(width: 300, child: MeltTextField()));
       final editable = tester.widget<EditableText>(find.byType(EditableText));
       expect(editable.cursorColor, light.primary);
       expect(editable.style.fontSize, 16);
       expect(editable.style.color, light.foreground);
-      expect(editable.style.height, closeTo(22 / 16, 0.001));
+      expect(editable.style.height, closeTo(24 / 16, 0.001));
     });
 
     testWidgets('hint uses the muted foreground colour', (tester) async {
       await _pump(
         tester,
-        const SizedBox(width: 300, child: SynkTextField(hint: 'Search')),
+        const SizedBox(width: 300, child: MeltTextField(hint: 'Search')),
       );
       expect(
         tester.widget<Text>(find.text('Search')).style?.color,
@@ -150,17 +150,17 @@ void main() {
       );
     });
 
-    testWidgets('solid look: radius 8, solid fill, 1dp transparent border', (
+    testWidgets('solid look: radius 14, solid fill, 1dp transparent border', (
       tester,
     ) async {
-      await _pump(tester, const SizedBox(width: 300, child: SynkTextField()));
+      await _pump(tester, const SizedBox(width: 300, child: MeltTextField()));
       final box = _boxOf(tester);
       expect(box.color, light.solidInputBackground);
-      expect(box.borderRadius, BorderRadius.circular(8));
+      expect(box.borderRadius, BorderRadius.circular(14));
       final border = _borderOf(tester);
       expect(border.top.width, 1);
       expect(border.top.color, Colors.transparent);
-      expect(tester.getSize(find.byType(SynkTextField)).height, closeTo(48, 1));
+      expect(tester.getSize(find.byType(MeltTextField)).height, closeTo(54, 1));
     });
 
     testWidgets('glass look: radius 14, overlay fill, 2px glass border', (
@@ -170,7 +170,7 @@ void main() {
         tester,
         const SizedBox(
           width: 300,
-          child: SynkTextField(variant: SynkInputVariant.glass),
+          child: MeltTextField(variant: MeltInputVariant.glass),
         ),
       );
       final box = _boxOf(tester);
@@ -191,12 +191,12 @@ void main() {
       addTearDown(node.dispose);
       await _pump(
         tester,
-        SizedBox(width: 300, child: SynkTextField(focusNode: node)),
+        SizedBox(width: 300, child: MeltTextField(focusNode: node)),
       );
       expect(_borderOf(tester).top.color, Colors.transparent);
 
       // Left padding area, outside the editable region.
-      final topLeft = tester.getTopLeft(find.byType(SynkTextField));
+      final topLeft = tester.getTopLeft(find.byType(MeltTextField));
       await tester.tapAt(topLeft + const Offset(5, 24));
       await tester.pump();
       expect(node.hasFocus, isTrue);
@@ -213,7 +213,7 @@ void main() {
         final external = FocusNode();
         addTearDown(external.dispose);
         Widget build(FocusNode? node) =>
-            SizedBox(width: 300, child: SynkTextField(focusNode: node));
+            SizedBox(width: 300, child: MeltTextField(focusNode: node));
         await _pump(tester, build(null));
         await tester.tap(find.byType(TextField));
         await tester.pump();
@@ -234,7 +234,7 @@ void main() {
     testWidgets('autofocus focuses the field', (tester) async {
       await _pump(
         tester,
-        const SizedBox(width: 300, child: SynkTextField(autofocus: true)),
+        const SizedBox(width: 300, child: MeltTextField(autofocus: true)),
       );
       await tester.pump();
       expect(_borderOf(tester).top.color, light.solidInputFocusedBorder);
@@ -247,7 +247,7 @@ void main() {
         tester,
         const SizedBox(
           width: 300,
-          child: SynkTextField(
+          child: MeltTextField(
             errorText: 'Name is required',
             helperText: 'Shown to friends',
           ),
@@ -269,26 +269,26 @@ void main() {
         tester,
         const SizedBox(
           width: 300,
-          child: SynkTextField(errorText: 'Bad', autofocus: true),
+          child: MeltTextField(errorText: 'Bad', autofocus: true),
         ),
       );
       await tester.pump();
       expect(_borderOf(tester).top.color, light.destructive);
     });
 
-    testWidgets('helper text is muted 11sp', (tester) async {
+    testWidgets('helper text is muted 12sp', (tester) async {
       await _pump(
         tester,
         const SizedBox(
           width: 300,
-          child: SynkTextField(helperText: 'Only the day and month are shared'),
+          child: MeltTextField(helperText: 'Only the day and month are shared'),
         ),
       );
       final helper = tester.widget<Text>(
         find.text('Only the day and month are shared'),
       );
       expect(helper.style?.color, light.mutedForeground);
-      expect(helper.style?.fontSize, 11);
+      expect(helper.style?.fontSize, 12);
       expect(_borderOf(tester).top.color, Colors.transparent);
     });
 
@@ -304,20 +304,20 @@ void main() {
         tester,
         SizedBox(
           width: 300,
-          child: SynkTextField(controller: controller, hint: 'h'),
+          child: MeltTextField(controller: controller, hint: 'h'),
         ),
       );
       final enabledBox = _boxOf(tester);
       final enabledStyle = tester
           .widget<EditableText>(find.byType(EditableText))
           .style;
-      final enabledSize = tester.getSize(find.byType(SynkTextField));
+      final enabledSize = tester.getSize(find.byType(MeltTextField));
 
       await _pump(
         tester,
         SizedBox(
           width: 300,
-          child: SynkTextField(
+          child: MeltTextField(
             controller: controller,
             hint: 'h',
             enabled: false,
@@ -333,11 +333,11 @@ void main() {
         tester.widget<EditableText>(find.byType(EditableText)).style,
         enabledStyle,
       );
-      expect(tester.getSize(find.byType(SynkTextField)), enabledSize);
+      expect(tester.getSize(find.byType(MeltTextField)), enabledSize);
 
-      await tester.tap(find.byType(SynkTextField), warnIfMissed: false);
+      await tester.tap(find.byType(MeltTextField), warnIfMissed: false);
       await tester.tapAt(
-        tester.getTopLeft(find.byType(SynkTextField)) + const Offset(5, 24),
+        tester.getTopLeft(find.byType(MeltTextField)) + const Offset(5, 24),
       );
       await tester.pump();
       expect(node.hasFocus, isFalse);
@@ -353,28 +353,28 @@ void main() {
           tester,
           SizedBox(
             width: 300,
-            child: SynkTextField(
+            child: MeltTextField(
               controller: controller,
               minLines: 2,
               maxLines: 4,
             ),
           ),
         );
-        final minHeight = tester.getSize(find.byType(SynkTextField)).height;
-        expect(minHeight, closeTo(24 + 2 + 2 * 22, 1));
+        final minHeight = tester.getSize(find.byType(MeltTextField)).height;
+        expect(minHeight, closeTo(28 + 2 + 2 * 24, 1));
 
         await tester.enterText(find.byType(TextField), 'a\nb\nc');
         await tester.pump();
-        final threeLines = tester.getSize(find.byType(SynkTextField)).height;
-        expect(threeLines, closeTo(24 + 2 + 3 * 22, 1));
+        final threeLines = tester.getSize(find.byType(MeltTextField)).height;
+        expect(threeLines, closeTo(28 + 2 + 3 * 24, 1));
 
         await tester.enterText(
           find.byType(TextField),
           List.filled(10, 'x').join('\n'),
         );
         await tester.pump();
-        final capped = tester.getSize(find.byType(SynkTextField)).height;
-        expect(capped, closeTo(24 + 2 + 4 * 22, 1));
+        final capped = tester.getSize(find.byType(MeltTextField)).height;
+        expect(capped, closeTo(28 + 2 + 4 * 24, 1));
         expect(
           tester.widget<EditableText>(find.byType(EditableText)).maxLines,
           4,
@@ -387,7 +387,7 @@ void main() {
         tester,
         const SizedBox(
           width: 300,
-          child: SynkTextField(
+          child: MeltTextField(
             hint: 'Search groups',
             leading: SizedBox(key: ValueKey('lead'), width: 18, height: 18),
             trailing: SizedBox(key: ValueKey('trail'), width: 18, height: 18),
@@ -401,7 +401,7 @@ void main() {
       expect(trail.left, greaterThanOrEqualTo(field.right));
       expect(
         lead.left,
-        closeTo(tester.getTopLeft(find.byType(SynkTextField)).dx + 15, 0.5),
+        closeTo(tester.getTopLeft(find.byType(MeltTextField)).dx + 15, 0.5),
       );
     });
 
@@ -411,7 +411,7 @@ void main() {
         tester,
         const SizedBox(
           width: 300,
-          child: SynkTextField(
+          child: MeltTextField(
             hint: 'Your name',
             semanticLabel: 'Display name',
           ),
@@ -437,7 +437,7 @@ void main() {
         tester,
         const SizedBox(
           width: 300,
-          child: SynkTextField(errorText: 'Too short'),
+          child: MeltTextField(errorText: 'Too short'),
         ),
       );
       expect(
@@ -454,7 +454,7 @@ void main() {
         tester,
         SizedBox(
           width: 300,
-          child: SynkTextField(
+          child: MeltTextField(
             controller: controller,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           ),
@@ -473,15 +473,15 @@ void main() {
           width: 300,
           child: Column(
             children: [
-              SynkTextField(
+              MeltTextField(
                 hint: 'Group name that is rather long indeed',
                 leading: Icon(Icons.search, size: 18),
                 trailing: Icon(Icons.close, size: 18),
                 errorText: 'Something is wrong with this field, please check',
               ),
-              SynkTextField(
+              MeltTextField(
                 hint: 'x',
-                variant: SynkInputVariant.glass,
+                variant: MeltInputVariant.glass,
                 helperText:
                     'A helper line that wraps onto a second line for sure',
                 minLines: 3,
@@ -498,10 +498,10 @@ void main() {
     testWidgets('dark theme uses the dark tokens', (tester) async {
       await _pump(
         tester,
-        const SizedBox(width: 300, child: SynkTextField()),
+        const SizedBox(width: 300, child: MeltTextField()),
         brightness: Brightness.dark,
       );
-      expect(_boxOf(tester).color, SynkColors.dark.solidInputBackground);
+      expect(_boxOf(tester).color, MeltColors.dark.solidInputBackground);
     });
   });
 
@@ -522,19 +522,19 @@ void main() {
         'December',
       ];
       for (var m = 1; m <= 12; m++) {
-        expect(formatSynkDate(DateTime(2026, m, 5)), '5 ${months[m - 1]} 2026');
+        expect(formatMeltDate(DateTime(2026, m, 5)), '5 ${months[m - 1]} 2026');
         expect(
-          formatSynkDate(DateTime.utc(2026, m, 28)),
+          formatMeltDate(DateTime.utc(2026, m, 28)),
           '28 ${months[m - 1]} 2026',
         );
       }
-      expect(formatSynkDate(DateTime(2026, 10, 5)), '5 October 2026');
-      expect(formatSynkDate(DateTime.utc(2000, 1, 1)), '1 January 2000');
-      expect(formatSynkDate(DateTime(5, 3, 9)), '9 March 0005');
+      expect(formatMeltDate(DateTime(2026, 10, 5)), '5 October 2026');
+      expect(formatMeltDate(DateTime.utc(2000, 1, 1)), '1 January 2000');
+      expect(formatMeltDate(DateTime(5, 3, 9)), '9 March 0005');
     });
 
     test('formats times as h:mm a or HH:mm', () {
-      String f(int h, int m, {bool use24h = false}) => formatSynkTime(
+      String f(int h, int m, {bool use24h = false}) => formatMeltTime(
         TimeOfDay(hour: h, minute: m),
         use24h: use24h,
       );
@@ -549,24 +549,24 @@ void main() {
     });
 
     test('birthday range is ages 5..120 with a one day margin', () {
-      final range = SynkBirthdayField.rangeFor(DateTime(2026, 10, 5, 23, 59));
+      final range = MeltBirthdayField.rangeFor(DateTime(2026, 10, 5, 23, 59));
       expect(range.min, DateTime(1906, 10, 5));
       expect(range.max, DateTime(2021, 10, 4));
     });
 
     test('birthday range clamps Feb 29 like minusYears', () {
-      final leap = SynkBirthdayField.rangeFor(DateTime(2028, 2, 29));
+      final leap = MeltBirthdayField.rangeFor(DateTime(2028, 2, 29));
       expect(leap.min, DateTime(1908, 2, 29));
       expect(leap.max, DateTime(2023, 2, 27));
-      final other = SynkBirthdayField.rangeFor(DateTime(2024, 2, 29));
+      final other = MeltBirthdayField.rangeFor(DateTime(2024, 2, 29));
       expect(other.min, DateTime(1904, 2, 29));
       expect(other.max, DateTime(2019, 2, 27));
     });
   });
 
-  group('SynkDateField', () {
+  group('MeltDateField', () {
     Future<void> openPicker(WidgetTester tester) async {
-      await tester.tap(find.byType(SynkFieldSurface));
+      await tester.tap(find.byType(MeltFieldSurface));
       await tester.pumpAndSettle();
     }
 
@@ -577,7 +577,7 @@ void main() {
         tester,
         SizedBox(
           width: 320,
-          child: SynkDateField(value: null, onChanged: (_) {}),
+          child: MeltDateField(value: null, onChanged: (_) {}),
         ),
       );
       expect(find.text('Pick a day'), findsOneWidget);
@@ -589,7 +589,7 @@ void main() {
         tester,
         SizedBox(
           width: 320,
-          child: SynkDateField(
+          child: MeltDateField(
             value: DateTime.utc(2026, 10, 5),
             onChanged: (_) {},
           ),
@@ -603,32 +603,32 @@ void main() {
     });
 
     testWidgets(
-      'surface look: solid input fill, radius 8, 18dp calendar icon',
+      'surface look: solid input fill, radius 14, 18dp calendar icon',
       (tester) async {
         await _pump(
           tester,
           SizedBox(
             width: 320,
-            child: SynkDateField(value: null, onChanged: (_) {}),
+            child: MeltDateField(value: null, onChanged: (_) {}),
           ),
         );
         final decorated = tester.widget<DecoratedBox>(
           find
               .descendant(
-                of: find.byType(SynkFieldSurface),
+                of: find.byType(MeltFieldSurface),
                 matching: find.byType(DecoratedBox),
               )
               .first,
         );
         final decoration = decorated.decoration as BoxDecoration;
         expect(decoration.color, light.solidInputBackground);
-        expect(decoration.borderRadius, BorderRadius.circular(8));
-        final icon = tester.widget<SynkIcon>(find.byType(SynkIcon));
-        expect(icon.icon, SynkIcons.calendar);
+        expect(decoration.borderRadius, BorderRadius.circular(14));
+        final icon = tester.widget<MeltIcon>(find.byType(MeltIcon));
+        expect(icon.icon, MeltIcons.calendar);
         expect(icon.size, 18);
         expect(
-          tester.getSize(find.byType(SynkFieldSurface)).height,
-          closeTo(48, 1),
+          tester.getSize(find.byType(MeltFieldSurface)).height,
+          closeTo(54, 1),
         );
       },
     );
@@ -641,7 +641,7 @@ void main() {
           tester,
           SizedBox(
             width: 320,
-            child: SynkDateField(
+            child: MeltDateField(
               value: null,
               maxDate: DateTime(2026, 10, 20),
               onChanged: (v) => result = v,
@@ -670,7 +670,7 @@ void main() {
         tester,
         SizedBox(
           width: 320,
-          child: SynkDateField(
+          child: MeltDateField(
             value: DateTime.utc(2024, 2, 29),
             onChanged: (v) => result = v,
           ),
@@ -688,7 +688,7 @@ void main() {
         tester,
         SizedBox(
           width: 320,
-          child: SynkDateField(
+          child: MeltDateField(
             value: DateTime.utc(2024, 2, 29),
             onChanged: (_) => calls++,
           ),
@@ -715,7 +715,7 @@ void main() {
             tester,
             SizedBox(
               width: 320,
-              child: SynkDateField(
+              child: MeltDateField(
                 value: value,
                 initialDate: initialDate,
                 minDate: minDate,
@@ -767,7 +767,7 @@ void main() {
           tester,
           SizedBox(
             width: 320,
-            child: SynkDateField(
+            child: MeltDateField(
               value: null,
               initialDate: initialDate,
               minDate: minDate,
@@ -808,7 +808,7 @@ void main() {
         tester,
         SizedBox(
           width: 320,
-          child: SynkDateField(
+          child: MeltDateField(
             value: DateTime.utc(2026, 3, 1, 23, 59),
             onChanged: (v) => result = v,
           ),
@@ -829,7 +829,7 @@ void main() {
         tester,
         SizedBox(
           width: 320,
-          child: SynkDateField(
+          child: MeltDateField(
             value: DateTime.utc(2026, 10, 5),
             onChanged: calls.add,
           ),
@@ -851,7 +851,7 @@ void main() {
           bool enabled = true,
         }) => SizedBox(
           width: 320,
-          child: SynkDateField(
+          child: MeltDateField(
             value: value,
             clearable: clearable,
             enabled: enabled,
@@ -875,16 +875,16 @@ void main() {
         tester,
         SizedBox(
           width: 320,
-          child: SynkDateField(value: null, enabled: false, onChanged: (_) {}),
+          child: MeltDateField(value: null, enabled: false, onChanged: (_) {}),
         ),
       );
-      await tester.tap(find.byType(SynkFieldSurface));
+      await tester.tap(find.byType(MeltFieldSurface));
       await tester.pumpAndSettle();
       expect(find.byType(DatePickerDialog), findsNothing);
       final opacity = tester.widget<Opacity>(
         find
             .descendant(
-              of: find.byType(SynkFieldSurface),
+              of: find.byType(MeltFieldSurface),
               matching: find.byType(Opacity),
             )
             .first,
@@ -897,18 +897,18 @@ void main() {
         tester,
         SizedBox(
           width: 320,
-          child: SynkDateField(value: null, onChanged: (_) {}),
+          child: MeltDateField(value: null, onChanged: (_) {}),
         ),
       );
       final gesture = await tester.startGesture(
-        tester.getCenter(find.byType(SynkFieldSurface)),
+        tester.getCenter(find.byType(MeltFieldSurface)),
       );
       await tester.pump();
       double opacity() => tester
           .widget<Opacity>(
             find
                 .descendant(
-                  of: find.byType(SynkFieldSurface),
+                  of: find.byType(MeltFieldSurface),
                   matching: find.byType(Opacity),
                 )
                 .first,
@@ -930,7 +930,7 @@ void main() {
         tester,
         SizedBox(
           width: 320,
-          child: SynkDateField(value: null, onChanged: (_) {}),
+          child: MeltDateField(value: null, onChanged: (_) {}),
         ),
       );
       expect(
@@ -947,7 +947,7 @@ void main() {
         tester,
         SizedBox(
           width: 320,
-          child: SynkDateField(
+          child: MeltDateField(
             value: DateTime.utc(2026, 10, 5),
             placeholder: 'Together since',
             onChanged: (_) {},
@@ -967,7 +967,7 @@ void main() {
         tester,
         SizedBox(
           width: 200,
-          child: SynkDateField(
+          child: MeltDateField(
             value: DateTime.utc(2026, 9, 28),
             onChanged: (_) {},
           ),
@@ -978,7 +978,7 @@ void main() {
     });
   });
 
-  group('SynkBirthdayField', () {
+  group('MeltBirthdayField', () {
     DateTime now() => DateTime(2026, 10, 5, 9);
 
     testWidgets('default placeholder and Android picker initial 2000-01-01', (
@@ -989,7 +989,7 @@ void main() {
         tester,
         SizedBox(
           width: 320,
-          child: SynkBirthdayField(
+          child: MeltBirthdayField(
             value: null,
             now: now,
             onChanged: (v) => result = v,
@@ -997,7 +997,7 @@ void main() {
         ),
       );
       expect(find.text('Add your birthday'), findsOneWidget);
-      await tester.tap(find.byType(SynkFieldSurface));
+      await tester.tap(find.byType(MeltFieldSurface));
       await tester.pumpAndSettle();
       expect(find.byType(DatePickerDialog), findsOneWidget);
       await tester.tap(find.text('OK'));
@@ -1013,14 +1013,14 @@ void main() {
           tester,
           SizedBox(
             width: 320,
-            child: SynkBirthdayField(
+            child: MeltBirthdayField(
               value: null,
               now: () => DateTime(2004, 6, 1),
               onChanged: (v) => result = v,
             ),
           ),
         );
-        await tester.tap(find.byType(SynkFieldSurface));
+        await tester.tap(find.byType(MeltFieldSurface));
         await tester.pumpAndSettle();
         await tester.tap(find.text('OK'));
         await tester.pumpAndSettle();
@@ -1035,14 +1035,14 @@ void main() {
         tester,
         SizedBox(
           width: 320,
-          child: SynkBirthdayField(
+          child: MeltBirthdayField(
             value: null,
             now: () => DateTime(2130, 1, 1),
             onChanged: (v) => result = v,
           ),
         ),
       );
-      await tester.tap(find.byType(SynkFieldSurface));
+      await tester.tap(find.byType(MeltFieldSurface));
       await tester.pumpAndSettle();
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
@@ -1057,7 +1057,7 @@ void main() {
         tester,
         SizedBox(
           width: 320,
-          child: SynkBirthdayField(
+          child: MeltBirthdayField(
             value: DateTime.utc(1994, 7, 21),
             now: now,
             onChanged: (v) => result = v,
@@ -1065,7 +1065,7 @@ void main() {
         ),
       );
       expect(find.text('21 July 1994'), findsOneWidget);
-      await tester.tap(find.byType(SynkFieldSurface).first);
+      await tester.tap(find.byType(MeltFieldSurface).first);
       await tester.pumpAndSettle();
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
@@ -1078,7 +1078,7 @@ void main() {
         tester,
         SizedBox(
           width: 320,
-          child: SynkBirthdayField(
+          child: MeltBirthdayField(
             value: DateTime.utc(1994, 7, 21),
             now: now,
             onChanged: values.add,
@@ -1093,7 +1093,7 @@ void main() {
         tester,
         SizedBox(
           width: 320,
-          child: SynkBirthdayField(
+          child: MeltBirthdayField(
             value: DateTime.utc(1994, 7, 21),
             enabled: false,
             now: now,
@@ -1105,13 +1105,13 @@ void main() {
     });
   });
 
-  group('SynkTimeField', () {
+  group('MeltTimeField', () {
     testWidgets('shows h:mm a by default and HH:mm when 24h', (tester) async {
       await _pump(
         tester,
         SizedBox(
           width: 320,
-          child: SynkTimeField(
+          child: MeltTimeField(
             value: const TimeOfDay(hour: 20, minute: 0),
             use24h: false,
             onChanged: (_) {},
@@ -1123,7 +1123,7 @@ void main() {
         tester,
         SizedBox(
           width: 320,
-          child: SynkTimeField(
+          child: MeltTimeField(
             value: const TimeOfDay(hour: 20, minute: 0),
             use24h: true,
             onChanged: (_) {},
@@ -1142,7 +1142,7 @@ void main() {
               .copyWith(alwaysUse24HourFormat: alwaysUse24h),
           child: SizedBox(
             width: 320,
-            child: SynkTimeField(
+            child: MeltTimeField(
               value: const TimeOfDay(hour: 7, minute: 5),
               onChanged: (_) {},
             ),
@@ -1162,13 +1162,13 @@ void main() {
         tester,
         SizedBox(
           width: 320,
-          child: SynkTimeField(value: null, onChanged: (_) {}),
+          child: MeltTimeField(value: null, onChanged: (_) {}),
         ),
       );
       expect(find.text('Pick a time'), findsOneWidget);
       expect(
-        tester.widget<SynkIcon>(find.byType(SynkIcon)).icon,
-        SynkIcons.clock,
+        tester.widget<MeltIcon>(find.byType(MeltIcon)).icon,
+        MeltIcons.clock,
       );
     });
 
@@ -1178,14 +1178,14 @@ void main() {
         tester,
         SizedBox(
           width: 320,
-          child: SynkTimeField(
+          child: MeltTimeField(
             value: null,
             use24h: false,
             onChanged: (v) => result = v,
           ),
         ),
       );
-      await tester.tap(find.byType(SynkFieldSurface));
+      await tester.tap(find.byType(MeltFieldSurface));
       await tester.pumpAndSettle();
       expect(find.byType(TimePickerDialog), findsOneWidget);
       await tester.tap(find.text('OK'));
@@ -1201,20 +1201,20 @@ void main() {
           tester,
           SizedBox(
             width: 320,
-            child: SynkTimeField(
+            child: MeltTimeField(
               value: const TimeOfDay(hour: 6, minute: 45),
               use24h: true,
               onChanged: values.add,
             ),
           ),
         );
-        await tester.tap(find.byType(SynkFieldSurface).first);
+        await tester.tap(find.byType(MeltFieldSurface).first);
         await tester.pumpAndSettle();
         await tester.tap(find.text('Cancel'));
         await tester.pumpAndSettle();
         expect(values, isEmpty);
 
-        await tester.tap(find.byType(SynkFieldSurface).first);
+        await tester.tap(find.byType(MeltFieldSurface).first);
         await tester.pumpAndSettle();
         await tester.tap(find.text('OK'));
         await tester.pumpAndSettle();
@@ -1228,7 +1228,7 @@ void main() {
         tester,
         SizedBox(
           width: 320,
-          child: SynkTimeField(
+          child: MeltTimeField(
             value: const TimeOfDay(hour: 6, minute: 45),
             onChanged: values.add,
           ),
@@ -1242,7 +1242,7 @@ void main() {
         tester,
         SizedBox(
           width: 320,
-          child: SynkTimeField(
+          child: MeltTimeField(
             value: const TimeOfDay(hour: 6, minute: 45),
             enabled: false,
             onChanged: values.add,
@@ -1250,20 +1250,20 @@ void main() {
         ),
       );
       expect(_closeIcon(), findsNothing);
-      await tester.tap(find.byType(SynkFieldSurface));
+      await tester.tap(find.byType(MeltFieldSurface));
       await tester.pumpAndSettle();
       expect(find.byType(TimePickerDialog), findsNothing);
     });
   });
 
-  group('SynkSwitch', () {
+  group('MeltSwitch', () {
     Widget sw({
       bool value = false,
       ValueChanged<bool>? onChanged,
       bool enabled = true,
       EdgeInsets hitSlop = const EdgeInsets.all(6),
       String? label,
-    }) => SynkSwitch(
+    }) => MeltSwitch(
       value: value,
       onChanged: onChanged,
       enabled: enabled,
@@ -1274,7 +1274,7 @@ void main() {
     Container track(WidgetTester tester) => tester.widget<Container>(
       find
           .descendant(
-            of: find.byType(SynkSwitch),
+            of: find.byType(MeltSwitch),
             matching: find.byType(Container),
           )
           .first,
@@ -1283,10 +1283,10 @@ void main() {
     testWidgets('tap reports the toggled value', (tester) async {
       final values = <bool>[];
       await _pump(tester, sw(onChanged: values.add));
-      await tester.tap(find.byType(SynkSwitch));
+      await tester.tap(find.byType(MeltSwitch));
       expect(values, [true]);
       await _pump(tester, sw(value: true, onChanged: values.add));
-      await tester.tap(find.byType(SynkSwitch));
+      await tester.tap(find.byType(MeltSwitch));
       expect(values, [true, false]);
     });
 
@@ -1295,13 +1295,13 @@ void main() {
     ) async {
       final values = <bool>[];
       await _pump(tester, sw(enabled: false, onChanged: values.add));
-      await tester.tap(find.byType(SynkSwitch));
+      await tester.tap(find.byType(MeltSwitch));
       expect(values, isEmpty);
       expect(
         tester
             .widget<Opacity>(
               find.descendant(
-                of: find.byType(SynkSwitch),
+                of: find.byType(MeltSwitch),
                 matching: find.byType(Opacity),
               ),
             )
@@ -1309,12 +1309,12 @@ void main() {
         0.5,
       );
       await _pump(tester, sw());
-      await tester.tap(find.byType(SynkSwitch));
+      await tester.tap(find.byType(MeltSwitch));
       expect(
         tester
             .widget<Opacity>(
               find.descendant(
-                of: find.byType(SynkSwitch),
+                of: find.byType(MeltSwitch),
                 matching: find.byType(Opacity),
               ),
             )
@@ -1329,7 +1329,7 @@ void main() {
         tester
             .widget<Opacity>(
               find.descendant(
-                of: find.byType(SynkSwitch),
+                of: find.byType(MeltSwitch),
                 matching: find.byType(Opacity),
               ),
             )
@@ -1342,9 +1342,9 @@ void main() {
       tester,
     ) async {
       await _pump(tester, sw(onChanged: (_) {}));
-      expect(tester.getSize(find.byType(SynkSwitch)), const Size(63, 43));
+      expect(tester.getSize(find.byType(MeltSwitch)), const Size(63, 43));
       final trackBox = find.descendant(
-        of: find.byType(SynkSwitch),
+        of: find.byType(MeltSwitch),
         matching: find.byType(Container),
       );
       expect(tester.getSize(trackBox.first), const Size(51, 31));
@@ -1359,13 +1359,13 @@ void main() {
       expect(knobTop, 2);
 
       await _pump(tester, sw(hitSlop: EdgeInsets.zero, onChanged: (_) {}));
-      expect(tester.getSize(find.byType(SynkSwitch)), const Size(51, 31));
+      expect(tester.getSize(find.byType(MeltSwitch)), const Size(51, 31));
     });
 
     testWidgets('6dp hit slop around the track toggles', (tester) async {
       final values = <bool>[];
       await _pump(tester, sw(onChanged: values.add));
-      final origin = tester.getTopLeft(find.byType(SynkSwitch));
+      final origin = tester.getTopLeft(find.byType(MeltSwitch));
       await tester.tapAt(origin + const Offset(1, 21));
       expect(values, [true]);
     });
@@ -1388,7 +1388,7 @@ void main() {
       final knob = tester.widget<Container>(
         find
             .descendant(
-              of: find.byType(SynkSwitch),
+              of: find.byType(MeltSwitch),
               matching: find.byType(Container),
             )
             .last,
@@ -1404,14 +1404,14 @@ void main() {
       double knobLeft() => tester
           .widget<Positioned>(
             find.descendant(
-              of: find.byType(SynkSwitch),
+              of: find.byType(MeltSwitch),
               matching: find.byType(Positioned),
             ),
           )
           .left!;
       expect(knobLeft(), 2);
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           Align(
             alignment: Alignment.topLeft,
             child: sw(value: true, onChanged: (_) {}),
@@ -1433,7 +1433,7 @@ void main() {
         sw(value: true, onChanged: (_) {}, label: 'Show on leaderboard'),
       );
       expect(
-        tester.getSemantics(find.byType(SynkSwitch)),
+        tester.getSemantics(find.byType(MeltSwitch)),
         isSemantics(
           label: 'Show on leaderboard',
           hasToggledState: true,
@@ -1448,7 +1448,7 @@ void main() {
         sw(value: false, enabled: false, label: 'Show on leaderboard'),
       );
       expect(
-        tester.getSemantics(find.byType(SynkSwitch)),
+        tester.getSemantics(find.byType(MeltSwitch)),
         isSemantics(
           hasToggledState: true,
           isToggled: false,
@@ -1463,7 +1463,7 @@ void main() {
     testWidgets('mirrors in RTL', (tester) async {
       useGoldenViewport(tester);
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           Directionality(
             textDirection: TextDirection.rtl,
             child: Align(
@@ -1474,7 +1474,7 @@ void main() {
         ),
       );
       final trackBox = find.descendant(
-        of: find.byType(SynkSwitch),
+        of: find.byType(MeltSwitch),
         matching: find.byType(Container),
       );
       // Off sits at the start edge, which is the right edge in RTL.
@@ -1499,36 +1499,36 @@ void main() {
         tester,
         'inputs_text_fields',
         [
-          const GoldenCell('empty with hint', SynkTextField(hint: 'Your name')),
+          const GoldenCell('empty with hint', MeltTextField(hint: 'Your name')),
           GoldenCell(
             'filled',
-            SynkTextField(controller: filled, hint: 'Your name'),
+            MeltTextField(controller: filled, hint: 'Your name'),
           ),
           const GoldenCell(
             'focused (autofocus)',
-            SynkTextField(hint: 'Group name', autofocus: true),
+            MeltTextField(hint: 'Group name', autofocus: true),
           ),
           const GoldenCell(
             'error',
-            SynkTextField(
+            MeltTextField(
               hint: 'Email',
               errorText: 'Enter a valid email address',
             ),
           ),
           const GoldenCell(
             'helper',
-            SynkTextField(
+            MeltTextField(
               hint: 'Birthday',
               helperText: 'Friends get a reminder on the day.',
             ),
           ),
           const GoldenCell(
             'disabled (identical to enabled)',
-            SynkTextField(hint: 'Locked field', enabled: false),
+            MeltTextField(hint: 'Locked field', enabled: false),
           ),
           GoldenCell(
             'multiline (min 3, max 5)',
-            SynkTextField(
+            MeltTextField(
               controller: multi,
               minLines: 3,
               maxLines: 5,
@@ -1537,35 +1537,35 @@ void main() {
           ),
           GoldenCell(
             'leading + trailing',
-            SynkTextField(
+            MeltTextField(
               controller: searching,
               hint: 'Search',
-              leading: const _Glyph(SynkIcons.search),
-              trailing: const _Glyph(SynkIcons.close),
+              leading: const _Glyph(MeltIcons.search),
+              trailing: const _Glyph(MeltIcons.close),
             ),
           ),
           const GoldenCell(
             'obscured',
-            SynkTextField(hint: 'Password', obscureText: true),
+            MeltTextField(hint: 'Password', obscureText: true),
           ),
           GoldenCell(
             'glass on pastel gradient (empty / filled / error)',
             _PastelBackdrop(
               child: Column(
                 children: [
-                  const SynkTextField(
-                    variant: SynkInputVariant.glass,
+                  const MeltTextField(
+                    variant: MeltInputVariant.glass,
                     hint: 'Invite by email',
                   ),
                   const SizedBox(height: 10),
-                  SynkTextField(
-                    variant: SynkInputVariant.glass,
+                  MeltTextField(
+                    variant: MeltInputVariant.glass,
                     controller: filled,
-                    leading: const _Glyph(SynkIcons.mail),
+                    leading: const _Glyph(MeltIcons.mail),
                   ),
                   const SizedBox(height: 10),
-                  const SynkTextField(
-                    variant: SynkInputVariant.glass,
+                  const MeltTextField(
+                    variant: MeltInputVariant.glass,
                     hint: 'Code',
                     errorText: 'Invalid code',
                   ),
@@ -1586,15 +1586,15 @@ void main() {
         [
           GoldenCell(
             'date: empty',
-            SynkDateField(value: null, onChanged: (_) {}),
+            MeltDateField(value: null, onChanged: (_) {}),
           ),
           GoldenCell(
             'date: filled, clearable',
-            SynkDateField(value: DateTime.utc(2026, 10, 5), onChanged: (_) {}),
+            MeltDateField(value: DateTime.utc(2026, 10, 5), onChanged: (_) {}),
           ),
           GoldenCell(
             'date: filled, not clearable',
-            SynkDateField(
+            MeltDateField(
               value: DateTime.utc(2026, 1, 28),
               clearable: false,
               placeholder: 'Together since (optional)',
@@ -1605,9 +1605,9 @@ void main() {
             'date: disabled empty / filled',
             Column(
               children: [
-                SynkDateField(value: null, enabled: false, onChanged: (_) {}),
+                MeltDateField(value: null, enabled: false, onChanged: (_) {}),
                 const SizedBox(height: 8),
-                SynkDateField(
+                MeltDateField(
                   value: DateTime.utc(2026, 10, 5),
                   enabled: false,
                   onChanged: (_) {},
@@ -1617,30 +1617,30 @@ void main() {
           ),
           GoldenCell(
             'birthday: empty',
-            SynkBirthdayField(value: null, onChanged: (_) {}),
+            MeltBirthdayField(value: null, onChanged: (_) {}),
           ),
           GoldenCell(
             'birthday: filled',
-            SynkBirthdayField(
+            MeltBirthdayField(
               value: DateTime.utc(1994, 7, 21),
               onChanged: (_) {},
             ),
           ),
           GoldenCell(
             'time: empty',
-            SynkTimeField(value: null, onChanged: (_) {}),
+            MeltTimeField(value: null, onChanged: (_) {}),
           ),
           GoldenCell(
             'time: 12h / 24h',
             Column(
               children: [
-                SynkTimeField(
+                MeltTimeField(
                   value: const TimeOfDay(hour: 20, minute: 0),
                   use24h: false,
                   onChanged: (_) {},
                 ),
                 const SizedBox(height: 8),
-                SynkTimeField(
+                MeltTimeField(
                   value: const TimeOfDay(hour: 20, minute: 0),
                   use24h: true,
                   onChanged: (_) {},
@@ -1650,7 +1650,7 @@ void main() {
           ),
           GoldenCell(
             'time: disabled',
-            SynkTimeField(
+            MeltTimeField(
               value: const TimeOfDay(hour: 7, minute: 30),
               enabled: false,
               use24h: false,
@@ -1678,7 +1678,7 @@ void main() {
           tester,
           SizedBox(
             width: 320,
-            child: SynkBirthdayField(
+            child: MeltBirthdayField(
               value: DateTime.utc(2000, 1, 15),
               now: () => DateTime(2026, 10, 5),
               onChanged: (_) {},
@@ -1686,7 +1686,7 @@ void main() {
           ),
           brightness: brightness,
         );
-        await tester.tap(find.byType(SynkFieldSurface).first);
+        await tester.tap(find.byType(MeltFieldSurface).first);
         await tester.pumpAndSettle();
         await expectLater(
           find.byType(MaterialApp),
@@ -1699,7 +1699,7 @@ void main() {
           tester,
           SizedBox(
             width: 320,
-            child: SynkTimeField(
+            child: MeltTimeField(
               value: const TimeOfDay(hour: 20, minute: 0),
               use24h: false,
               onChanged: (_) {},
@@ -1707,7 +1707,7 @@ void main() {
           ),
           brightness: brightness,
         );
-        await tester.tap(find.byType(SynkFieldSurface).first);
+        await tester.tap(find.byType(MeltFieldSurface).first);
         await tester.pumpAndSettle();
         await expectLater(
           find.byType(MaterialApp),
@@ -1750,9 +1750,9 @@ void main() {
             'off / on',
             Row(
               children: [
-                SynkSwitch(value: false, onChanged: (_) {}),
+                MeltSwitch(value: false, onChanged: (_) {}),
                 const SizedBox(width: 12),
-                SynkSwitch(value: true, onChanged: (_) {}),
+                MeltSwitch(value: true, onChanged: (_) {}),
               ],
             ),
           ),
@@ -1760,11 +1760,11 @@ void main() {
             'disabled off / on',
             Row(
               children: [
-                SynkSwitch(value: false, enabled: false, onChanged: (_) {}),
+                MeltSwitch(value: false, enabled: false, onChanged: (_) {}),
                 const SizedBox(width: 12),
-                SynkSwitch(value: true, enabled: false, onChanged: (_) {}),
+                MeltSwitch(value: true, enabled: false, onChanged: (_) {}),
                 const SizedBox(width: 12),
-                const SynkSwitch(value: true),
+                const MeltSwitch(value: true),
               ],
             ),
           ),
@@ -1774,7 +1774,7 @@ void main() {
               children: [
                 row(
                   'Show on weekly leaderboard',
-                  SynkSwitch(
+                  MeltSwitch(
                     value: true,
                     hitSlop: EdgeInsets.zero,
                     onChanged: (_) {},
@@ -1783,7 +1783,7 @@ void main() {
                 const SizedBox(height: 8),
                 row(
                   'Movie night reminders',
-                  SynkSwitch(
+                  MeltSwitch(
                     value: false,
                     hitSlop: EdgeInsets.zero,
                     onChanged: (_) {},
@@ -1807,18 +1807,18 @@ void main() {
         [
           GoldenCell(
             'text field',
-            SynkTextField(controller: filled, hint: 'Your name'),
+            MeltTextField(controller: filled, hint: 'Your name'),
           ),
           const GoldenCell(
             'error + helper',
             Column(
               children: [
-                SynkTextField(
+                MeltTextField(
                   hint: 'Email',
                   errorText: 'Enter a valid email address, please',
                 ),
                 SizedBox(height: 8),
-                SynkTextField(
+                MeltTextField(
                   hint: 'Birthday',
                   helperText: 'Friends get a reminder on the day. Only the day and month are shared.',
                 ),
@@ -1829,14 +1829,14 @@ void main() {
             'date / time',
             Column(
               children: [
-                SynkDateField(
+                MeltDateField(
                   value: DateTime.utc(2026, 9, 28),
                   onChanged: (_) {},
                 ),
                 const SizedBox(height: 8),
-                SynkBirthdayField(value: null, onChanged: (_) {}),
+                MeltBirthdayField(value: null, onChanged: (_) {}),
                 const SizedBox(height: 8),
-                SynkTimeField(
+                MeltTimeField(
                   value: const TimeOfDay(hour: 20, minute: 0),
                   use24h: false,
                   onChanged: (_) {},
@@ -1856,10 +1856,10 @@ void main() {
 class _Glyph extends StatelessWidget {
   const _Glyph(this.icon);
 
-  final SynkIcons icon;
+  final MeltIcons icon;
 
   @override
-  Widget build(BuildContext context) => SynkIcon(
+  Widget build(BuildContext context) => MeltIcon(
     icon,
     size: 18,
     color: Theme.of(context).colorScheme.onSurfaceVariant,

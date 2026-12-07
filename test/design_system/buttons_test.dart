@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:date_js/design_system/components/circle_icon_button.dart';
-import 'package:date_js/design_system/components/synk_button.dart';
-import 'package:date_js/design_system/components/synk_icon_button.dart';
-import 'package:date_js/design_system/icons/synk_icon.dart';
-import 'package:date_js/design_system/tokens/synk_colors.dart';
+import 'package:date_js/design_system/components/melt_button.dart';
+import 'package:date_js/design_system/components/melt_icon_button.dart';
+import 'package:date_js/design_system/icons/melt_icon.dart';
+import 'package:date_js/design_system/shapes/melt_shapes.dart';
+import 'package:date_js/design_system/tokens/melt_colors.dart';
 
-import '../support/synk_test_harness.dart';
+import '../support/melt_test_harness.dart';
 
 Future<void> _pump(
   WidgetTester tester,
@@ -16,7 +17,7 @@ Future<void> _pump(
   Alignment alignment = Alignment.topLeft,
 }) async {
   await tester.pumpWidget(
-    synkApp(
+    meltApp(
       Align(alignment: alignment, child: child),
       brightness: brightness,
       textScale: textScale,
@@ -36,10 +37,10 @@ double _dimOpacity(WidgetTester tester, Finder owner) => tester
     .opacity;
 
 void main() {
-  group('SynkButton behaviour', () {
+  group('MeltButton behaviour', () {
     testWidgets('fires onPressed on tap', (tester) async {
       var taps = 0;
-      await _pump(tester, SynkButton(label: 'Save', onPressed: () => taps++));
+      await _pump(tester, MeltButton(label: 'Save', onPressed: () => taps++));
       await tester.tap(find.text('Save'));
       expect(taps, 1);
     });
@@ -47,14 +48,14 @@ void main() {
     testWidgets('disabled button ignores taps and is dimmed to 50%', (
       tester,
     ) async {
-      await _pump(tester, const SynkButton(label: 'Save'));
+      await _pump(tester, const MeltButton(label: 'Save'));
       await tester.tap(find.text('Save'), warnIfMissed: false);
-      expect(_dimOpacity(tester, find.byType(SynkButton)), 0.5);
+      expect(_dimOpacity(tester, find.byType(MeltButton)), 0.5);
     });
 
     testWidgets('enabled button is fully opaque', (tester) async {
-      await _pump(tester, SynkButton(label: 'Save', onPressed: () {}));
-      expect(_dimOpacity(tester, find.byType(SynkButton)), 1);
+      await _pump(tester, MeltButton(label: 'Save', onPressed: () {}));
+      expect(_dimOpacity(tester, find.byType(MeltButton)), 1);
     });
 
     testWidgets(
@@ -63,12 +64,12 @@ void main() {
         var taps = 0;
         await _pump(
           tester,
-          SynkButton(label: 'Save', loading: true, onPressed: () => taps++),
+          MeltButton(label: 'Save', loading: true, onPressed: () => taps++),
         );
-        await tester.tap(find.byType(SynkButton), warnIfMissed: false);
+        await tester.tap(find.byType(MeltButton), warnIfMissed: false);
         expect(taps, 0);
-        expect(_dimOpacity(tester, find.byType(SynkButton)), 0.5);
-        expect(find.byType(SynkButtonSpinner), findsOneWidget);
+        expect(_dimOpacity(tester, find.byType(MeltButton)), 0.5);
+        expect(find.byType(MeltButtonSpinner), findsOneWidget);
         final hidden = tester.widget<Opacity>(
           find
               .ancestor(of: find.text('Save'), matching: find.byType(Opacity))
@@ -76,42 +77,42 @@ void main() {
         );
         expect(hidden.opacity, 0);
         expect(
-          tester.getSize(find.byType(SynkButtonSpinner)),
+          tester.getSize(find.byType(MeltButtonSpinner)),
           const Size(20, 20),
         );
       },
     );
 
     testWidgets('loading keeps the width of the idle button', (tester) async {
-      await _pump(tester, SynkButton(label: 'Continue', onPressed: () {}));
-      final idle = tester.getSize(find.byType(SynkButton));
+      await _pump(tester, MeltButton(label: 'Continue', onPressed: () {}));
+      final idle = tester.getSize(find.byType(MeltButton));
       await _pump(
         tester,
-        SynkButton(label: 'Continue', loading: true, onPressed: () {}),
+        MeltButton(label: 'Continue', loading: true, onPressed: () {}),
       );
-      expect(tester.getSize(find.byType(SynkButton)), idle);
+      expect(tester.getSize(find.byType(MeltButton)), idle);
     });
 
     testWidgets('spinner is a still arc when animations are disabled', (
       tester,
     ) async {
-      await _pump(tester, const SynkButton(label: 'Save', loading: true));
-      // synkApp disables animations, so nothing keeps scheduling frames.
+      await _pump(tester, const MeltButton(label: 'Save', loading: true));
+      // meltApp disables animations, so nothing keeps scheduling frames.
       await tester.pumpAndSettle();
-      expect(find.byType(SynkButtonSpinner), findsOneWidget);
+      expect(find.byType(MeltButtonSpinner), findsOneWidget);
     });
 
     testWidgets('semantic label overrides the visible label', (tester) async {
       final handle = tester.ensureSemantics();
       await _pump(
         tester,
-        SynkButton(
+        MeltButton(
           label: 'Go',
           semanticLabel: 'Go to settings',
           onPressed: () {},
         ),
       );
-      final node = tester.getSemantics(find.byType(SynkButton));
+      final node = tester.getSemantics(find.byType(MeltButton));
       expect(
         node,
         isSemantics(
@@ -132,10 +133,10 @@ void main() {
       final handle = tester.ensureSemantics();
       await _pump(
         tester,
-        SynkButton(label: 'Save', loading: true, onPressed: () {}),
+        MeltButton(label: 'Save', loading: true, onPressed: () {}),
       );
       expect(
-        tester.getSemantics(find.byType(SynkButton)),
+        tester.getSemantics(find.byType(MeltButton)),
         isSemantics(
           label: 'Save',
           isButton: true,
@@ -153,10 +154,10 @@ void main() {
       final handle = tester.ensureSemantics();
       await _pump(
         tester,
-        SynkButton(child: const Text('Custom body'), onPressed: () {}),
+        MeltButton(child: const Text('Custom body'), onPressed: () {}),
       );
       expect(
-        tester.getSemantics(find.byType(SynkButton)),
+        tester.getSemantics(find.byType(MeltButton)),
         isSemantics(label: 'Custom body', isButton: true),
       );
       handle.dispose();
@@ -166,9 +167,9 @@ void main() {
       const custom = Color(0xFF00AA55);
       await _pump(
         tester,
-        SynkButton(
+        MeltButton(
           label: 'Save',
-          leadingIcon: SynkIcons.check,
+          leadingIcon: MeltIcons.check,
           contentColor: custom,
           onPressed: () {},
         ),
@@ -177,7 +178,7 @@ void main() {
       final style = DefaultTextStyle.of(tester.element(find.text('Save')))
           .style;
       expect(style.color, custom);
-      expect(tester.widget<SynkIcon>(find.byType(SynkIcon)).color, custom);
+      expect(tester.widget<MeltIcon>(find.byType(MeltIcon)).color, custom);
     });
 
     testWidgets('leading icon is 16dp with a gap of 8 to the label', (
@@ -185,12 +186,12 @@ void main() {
     ) async {
       await _pump(
         tester,
-        SynkButton(label: 'Add', leadingIcon: SynkIcons.add, onPressed: () {}),
+        MeltButton(label: 'Add', leadingIcon: MeltIcons.add, onPressed: () {}),
       );
-      expect(tester.getSize(find.byType(SynkIcon)), const Size(16, 16));
+      expect(tester.getSize(find.byType(MeltIcon)), const Size(16, 16));
       final gap =
           tester.getTopLeft(find.text('Add')).dx -
-          tester.getTopRight(find.byType(SynkIcon)).dx;
+          tester.getTopRight(find.byType(MeltIcon)).dx;
       expect(gap, closeTo(8, 0.5));
     });
 
@@ -199,7 +200,7 @@ void main() {
         tester,
         SizedBox(
           width: 120,
-          child: SynkButton(
+          child: MeltButton(
             label: 'A rather long button label that cannot fit',
             onPressed: () {},
             expand: true,
@@ -207,120 +208,126 @@ void main() {
         ),
       );
       expect(tester.takeException(), isNull);
-      expect(tester.getSize(find.byType(SynkButton)).width, 120);
-      expect(tester.getSize(find.byType(SynkButton)).height, 44);
+      expect(tester.getSize(find.byType(MeltButton)).width, 120);
+      expect(tester.getSize(find.byType(MeltButton)).height, 48);
     });
 
     testWidgets('needs a label, child or icon, and icon-only needs a label', (
       tester,
     ) async {
-      expect(() => SynkButton(onPressed: () {}), throwsAssertionError);
+      expect(() => MeltButton(onPressed: () {}), throwsAssertionError);
       expect(
-        () => SynkButton(leadingIcon: SynkIcons.add, onPressed: () {}),
+        () => MeltButton(leadingIcon: MeltIcons.add, onPressed: () {}),
         throwsAssertionError,
       );
     });
 
     testWidgets('ripple is tinted per variant', (tester) async {
-      const colors = SynkColors.light;
-      Color splash(SynkButtonVariant v) {
-        return SynkButtonColors.resolve(colors, v).ripple;
+      const colors = MeltColors.light;
+      Color splash(MeltButtonVariant v) {
+        return MeltButtonColors.resolve(colors, v).ripple;
       }
 
-      expect(splash(SynkButtonVariant.primary), const Color(0x38FFFFFF));
-      expect(splash(SynkButtonVariant.destructive), const Color(0x38FFFFFF));
+      expect(splash(MeltButtonVariant.primary), const Color(0x38FFFFFF));
       expect(
-        splash(SynkButtonVariant.secondary),
+        splash(MeltButtonVariant.destructive),
+        colors.error.withValues(alpha: 0.2),
+      );
+      expect(
+        splash(MeltButtonVariant.secondary),
         colors.primary.withValues(alpha: 0.20),
       );
       expect(
-        splash(SynkButtonVariant.outline),
+        splash(MeltButtonVariant.outline),
         colors.primary.withValues(alpha: 0.20),
       );
       expect(
-        splash(SynkButtonVariant.ghost),
+        splash(MeltButtonVariant.ghost),
         colors.primary.withValues(alpha: 0.20),
       );
-      expect(splash(SynkButtonVariant.glass), const Color(0x26FFFFFF));
+      expect(splash(MeltButtonVariant.glass), const Color(0x26FFFFFF));
 
-      await _pump(tester, SynkButton(label: 'Save', onPressed: () {}));
+      await _pump(tester, MeltButton(label: 'Save', onPressed: () {}));
       final inkWell = tester.widget<InkWell>(find.byType(InkWell));
-      expect(inkWell.splashColor, splash(SynkButtonVariant.primary));
+      expect(inkWell.splashColor, splash(MeltButtonVariant.primary));
     });
   });
 
-  group('SynkButton appearance', () {
-    final sizes = <SynkButtonSize, double>{
-      SynkButtonSize.sm: 36,
-      SynkButtonSize.md: 44,
-      SynkButtonSize.lg: 50,
+  group('MeltButton appearance', () {
+    final sizes = <MeltButtonSize, double>{
+      MeltButtonSize.sm: 36,
+      MeltButtonSize.md: 48,
+      MeltButtonSize.lg: 56,
     };
     for (final entry in sizes.entries) {
       testWidgets('${entry.key.name} is ${entry.value}dp tall', (tester) async {
         await _pump(
           tester,
-          SynkButton(label: 'Save', size: entry.key, onPressed: () {}),
+          MeltButton(label: 'Save', size: entry.key, onPressed: () {}),
         );
-        expect(tester.getSize(find.byType(SynkButton)).height, entry.value);
+        expect(tester.getSize(find.byType(MeltButton)).height, entry.value);
       });
     }
 
     testWidgets('horizontal padding follows the size', (tester) async {
       for (final (size, pad) in [
-        (SynkButtonSize.sm, 14.0),
-        (SynkButtonSize.md, 20.0),
-        (SynkButtonSize.lg, 24.0),
+        (MeltButtonSize.sm, 16.0),
+        (MeltButtonSize.md, 22.0),
+        (MeltButtonSize.lg, 28.0),
       ]) {
         await _pump(
           tester,
-          SynkButton(label: 'Save', size: size, onPressed: () {}),
+          MeltButton(label: 'Save', size: size, onPressed: () {}),
         );
         final inset =
             tester.getTopLeft(find.text('Save')).dx -
-            tester.getTopLeft(find.byType(SynkButton)).dx;
+            tester.getTopLeft(find.byType(MeltButton)).dx;
         expect(inset, closeTo(pad, 0.6), reason: size.name);
       }
     });
 
-    testWidgets('icon size is a 40dp circle', (tester) async {
+    testWidgets('icon size is a 48dp organic pebble', (tester) async {
       await _pump(
         tester,
-        SynkButton(
-          size: SynkButtonSize.icon,
-          leadingIcon: SynkIcons.add,
+        MeltButton(
+          size: MeltButtonSize.icon,
+          leadingIcon: MeltIcons.add,
           semanticLabel: 'Add',
-          variant: SynkButtonVariant.secondary,
+          variant: MeltButtonVariant.secondary,
           onPressed: () {},
         ),
       );
-      expect(tester.getSize(find.byType(SynkButton)), const Size(40, 40));
+      expect(tester.getSize(find.byType(MeltButton)), const Size(48, 48));
       expect(
-        _materialOf(tester, find.byType(SynkButton)).shape,
-        isA<CircleBorder>(),
+        (_materialOf(tester, find.byType(MeltButton)).shape! as MeltShapeBorder)
+            .shape,
+        MeltShape.organicPebble,
       );
     });
 
     testWidgets(
-      'every variant and size has one shape: a pill, or a circle for icons',
+      'every variant and size has one shape: a melted capsule, or a pebble for icons',
       (tester) async {
-        for (final variant in SynkButtonVariant.values) {
-          for (final size in SynkButtonSize.values) {
-            final iconOnly = size == SynkButtonSize.icon;
+        for (final variant in MeltButtonVariant.values) {
+          for (final size in MeltButtonSize.values) {
+            final iconOnly = size == MeltButtonSize.icon;
             await _pump(
               tester,
-              SynkButton(
+              MeltButton(
                 label: iconOnly ? null : 'Save',
-                leadingIcon: iconOnly ? SynkIcons.close : null,
+                leadingIcon: iconOnly ? MeltIcons.close : null,
                 semanticLabel: iconOnly ? 'Close' : null,
                 variant: variant,
                 size: size,
                 onPressed: () {},
               ),
             );
-            final shape = _materialOf(tester, find.byType(SynkButton)).shape;
+            final shape =
+                _materialOf(tester, find.byType(MeltButton)).shape!
+                    as MeltShapeBorder;
             expect(
-              shape,
-              iconOnly ? isA<CircleBorder>() : isA<StadiumBorder>(),
+              shape.shape,
+              iconOnly ? MeltShape.organicPebble : MeltShape.meltedCapsule,
               reason: '${variant.name} / ${size.name}',
             );
           }
@@ -333,10 +340,10 @@ void main() {
         tester,
         SizedBox(
           width: 300,
-          child: SynkButton(label: 'Continue', expand: true, onPressed: () {}),
+          child: MeltButton(label: 'Continue', expand: true, onPressed: () {}),
         ),
       );
-      expect(tester.getSize(find.byType(SynkButton)).width, 300);
+      expect(tester.getSize(find.byType(MeltButton)).width, 300);
     });
 
     testWidgets('without expand the button hugs its content', (tester) async {
@@ -346,39 +353,41 @@ void main() {
           width: 300,
           child: Align(
             alignment: Alignment.centerLeft,
-            child: SynkButton(label: 'Go', onPressed: () {}),
+            child: MeltButton(label: 'Go', onPressed: () {}),
           ),
         ),
       );
-      expect(tester.getSize(find.byType(SynkButton)).width, lessThan(120));
+      expect(tester.getSize(find.byType(MeltButton)).width, lessThan(120));
     });
 
     testWidgets('fills and content colours per variant (light)', (
       tester,
     ) async {
-      const c = SynkColors.light;
-      final expected = <SynkButtonVariant, ({Color? bg, Color fg})>{
-        SynkButtonVariant.primary: (bg: c.primary, fg: c.primaryForeground),
-        SynkButtonVariant.destructive: (
-          bg: c.destructive,
-          fg: c.primaryForeground,
+      const c = MeltColors.light;
+      final expected = <MeltButtonVariant, ({Color? bg, Color fg})>{
+        MeltButtonVariant.primary: (bg: c.primary, fg: c.primaryForeground),
+        MeltButtonVariant.destructive: (
+          bg: Color.alphaBlend(c.error.withValues(alpha: 0.16), c.surface),
+          fg: c.errorText,
         ),
-        SynkButtonVariant.secondary: (
+        MeltButtonVariant.secondary: (
           bg: c.secondary,
           fg: c.secondaryForeground,
         ),
-        SynkButtonVariant.outline: (bg: null, fg: c.foreground),
-        SynkButtonVariant.ghost: (bg: null, fg: c.foreground),
-        SynkButtonVariant.glass: (bg: c.glassOverlay, fg: c.foreground),
-        SynkButtonVariant.ink: (bg: c.ink, fg: c.inkForeground),
-        SynkButtonVariant.soft: (bg: synkSoftFill(c), fg: c.foreground),
+        MeltButtonVariant.outline: (bg: null, fg: c.foreground),
+        MeltButtonVariant.ghost: (bg: null, fg: c.foreground),
+        MeltButtonVariant.glass: (bg: c.glassOverlay, fg: c.foreground),
+        MeltButtonVariant.ink: (bg: c.ink, fg: c.inkForeground),
+        MeltButtonVariant.soft: (bg: meltSoftFill(c), fg: c.foreground),
+        MeltButtonVariant.wine: (bg: c.wine, fg: c.onWine),
+        MeltButtonVariant.denim: (bg: c.denim, fg: c.onDenim),
       };
       for (final entry in expected.entries) {
         await _pump(
           tester,
-          SynkButton(label: 'Save', variant: entry.key, onPressed: () {}),
+          MeltButton(label: 'Save', variant: entry.key, onPressed: () {}),
         );
-        final material = _materialOf(tester, find.byType(SynkButton));
+        final material = _materialOf(tester, find.byType(MeltButton));
         expect(
           material.color,
           entry.value.bg ?? Colors.transparent,
@@ -390,46 +399,50 @@ void main() {
       }
     });
 
-    testWidgets('outline draws a 1dp border, others none', (tester) async {
+    testWidgets('outline and destructive draw a 1dp border, others none', (
+      tester,
+    ) async {
       await _pump(
         tester,
-        SynkButton(
+        MeltButton(
           label: 'Save',
-          variant: SynkButtonVariant.outline,
+          variant: MeltButtonVariant.outline,
           onPressed: () {},
         ),
       );
       final shape =
-          _materialOf(tester, find.byType(SynkButton)).shape! as OutlinedBorder;
+          _materialOf(tester, find.byType(MeltButton)).shape! as OutlinedBorder;
       expect(shape.side.width, 1);
-      expect(shape.side.color, SynkColors.light.border);
+      expect(shape.side.color, MeltColors.light.primaryText);
 
-      await _pump(tester, SynkButton(label: 'Save', onPressed: () {}));
+      await _pump(tester, MeltButton(label: 'Save', onPressed: () {}));
       final plain =
-          _materialOf(tester, find.byType(SynkButton)).shape! as OutlinedBorder;
+          _materialOf(tester, find.byType(MeltButton)).shape! as OutlinedBorder;
       expect(plain.side, BorderSide.none);
     });
 
     testWidgets('spinner colour per variant', (tester) async {
-      const c = SynkColors.light;
-      final expected = <SynkButtonVariant, Color>{
-        SynkButtonVariant.primary: c.primaryForeground,
-        SynkButtonVariant.destructive: c.primaryForeground,
-        SynkButtonVariant.glass: c.foreground,
-        SynkButtonVariant.ink: c.inkForeground,
-        SynkButtonVariant.secondary: c.primary,
-        SynkButtonVariant.outline: c.primary,
-        SynkButtonVariant.ghost: c.primary,
-        SynkButtonVariant.soft: c.primary,
+      const c = MeltColors.light;
+      final expected = <MeltButtonVariant, Color>{
+        MeltButtonVariant.primary: c.primaryForeground,
+        MeltButtonVariant.destructive: c.errorText,
+        MeltButtonVariant.glass: c.foreground,
+        MeltButtonVariant.ink: c.inkForeground,
+        MeltButtonVariant.secondary: c.primaryText,
+        MeltButtonVariant.outline: c.primaryText,
+        MeltButtonVariant.ghost: c.primaryText,
+        MeltButtonVariant.soft: c.primaryText,
+        MeltButtonVariant.wine: c.onWine,
+        MeltButtonVariant.denim: c.onDenim,
       };
       for (final entry in expected.entries) {
         await _pump(
           tester,
-          SynkButton(label: 'Save', variant: entry.key, loading: true),
+          MeltButton(label: 'Save', variant: entry.key, loading: true),
         );
         expect(
           tester
-              .widget<SynkButtonSpinner>(find.byType(SynkButtonSpinner))
+              .widget<MeltButtonSpinner>(find.byType(MeltButtonSpinner))
               .color,
           entry.value,
           reason: entry.key.name,
@@ -440,15 +453,15 @@ void main() {
     testWidgets('dark theme resolves dark tokens', (tester) async {
       await _pump(
         tester,
-        SynkButton(
+        MeltButton(
           label: 'Save',
-          variant: SynkButtonVariant.ink,
+          variant: MeltButtonVariant.ink,
           onPressed: () {},
         ),
         brightness: Brightness.dark,
       );
-      final material = _materialOf(tester, find.byType(SynkButton));
-      expect(material.color, SynkColors.dark.ink);
+      final material = _materialOf(tester, find.byType(MeltButton));
+      expect(material.color, MeltColors.dark.ink);
     });
 
     testWidgets('survives text scale 1.3 in every size and variant', (
@@ -461,13 +474,13 @@ void main() {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (final size in SynkButtonSize.values)
-                for (final variant in SynkButtonVariant.values)
+              for (final size in MeltButtonSize.values)
+                for (final variant in MeltButtonVariant.values)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 4),
-                    child: SynkButton(
-                      label: size == SynkButtonSize.icon ? null : 'Continue',
-                      leadingIcon: SynkIcons.check,
+                    child: MeltButton(
+                      label: size == MeltButtonSize.icon ? null : 'Continue',
+                      leadingIcon: MeltIcons.check,
                       semanticLabel: 'Continue',
                       size: size,
                       variant: variant,
@@ -492,9 +505,9 @@ void main() {
           child: Row(
             children: [
               Expanded(
-                child: SynkButton(
+                child: MeltButton(
                   label: 'Create a brand new group',
-                  size: SynkButtonSize.lg,
+                  size: MeltButtonSize.lg,
                   expand: true,
                   onPressed: () {},
                 ),
@@ -517,8 +530,8 @@ void main() {
           child: ListView(
             scrollDirection: Axis.horizontal,
             children: [
-              SynkButton(label: 'One', onPressed: () {}),
-              SynkButton(label: 'Two', onPressed: () {}),
+              MeltButton(label: 'One', onPressed: () {}),
+              MeltButton(label: 'Two', onPressed: () {}),
             ],
           ),
         ),
@@ -527,26 +540,29 @@ void main() {
     });
   });
 
-  group('SynkIconButton', () {
-    testWidgets('defaults to a 40dp ghost circle with an 18dp icon', (
+  group('MeltIconButton', () {
+    testWidgets('defaults to a 48dp ghost pebble with an 18dp icon', (
       tester,
     ) async {
       await _pump(
         tester,
-        SynkIconButton(
-          icon: SynkIcons.settings,
+        MeltIconButton(
+          icon: MeltIcons.settings,
           semanticLabel: 'Settings',
           onPressed: () {},
         ),
       );
-      expect(tester.getSize(find.byType(SynkIconButton)), const Size(40, 40));
-      final icon = tester.widget<SynkIcon>(find.byType(SynkIcon));
+      expect(tester.getSize(find.byType(MeltIconButton)), const Size(48, 48));
+      final icon = tester.widget<MeltIcon>(find.byType(MeltIcon));
       expect(icon.size, 18);
       expect(icon.strokeWidth, 1.8);
-      expect(icon.color, SynkColors.light.foreground);
-      final material = _materialOf(tester, find.byType(SynkIconButton));
+      expect(icon.color, MeltColors.light.foreground);
+      final material = _materialOf(tester, find.byType(MeltIconButton));
       expect(material.color, Colors.transparent);
-      expect(material.shape, isA<CircleBorder>());
+      expect(
+        (material.shape! as MeltShapeBorder).shape,
+        MeltShape.organicPebble,
+      );
     });
 
     testWidgets('size, iconSize, strokeWidth and tint are applied', (
@@ -555,19 +571,19 @@ void main() {
       const tint = Color(0xFFFF8800);
       await _pump(
         tester,
-        SynkIconButton(
-          icon: SynkIcons.add,
+        MeltIconButton(
+          icon: MeltIcons.add,
           semanticLabel: 'Add',
           size: 32,
           iconSize: 14,
           strokeWidth: 2.4,
           tint: tint,
-          variant: SynkButtonVariant.secondary,
+          variant: MeltButtonVariant.secondary,
           onPressed: () {},
         ),
       );
-      expect(tester.getSize(find.byType(SynkIconButton)), const Size(32, 32));
-      final icon = tester.widget<SynkIcon>(find.byType(SynkIcon));
+      expect(tester.getSize(find.byType(MeltIconButton)), const Size(32, 32));
+      final icon = tester.widget<MeltIcon>(find.byType(MeltIcon));
       expect(icon.size, 14);
       expect(icon.strokeWidth, 2.4);
       expect(icon.color, tint);
@@ -576,16 +592,16 @@ void main() {
     testWidgets('icon takes the variant content colour', (tester) async {
       await _pump(
         tester,
-        SynkIconButton(
-          icon: SynkIcons.add,
+        MeltIconButton(
+          icon: MeltIcons.add,
           semanticLabel: 'Add',
-          variant: SynkButtonVariant.primary,
+          variant: MeltButtonVariant.primary,
           onPressed: () {},
         ),
       );
       expect(
-        tester.widget<SynkIcon>(find.byType(SynkIcon)).color,
-        SynkColors.light.primaryForeground,
+        tester.widget<MeltIcon>(find.byType(MeltIcon)).color,
+        MeltColors.light.primaryForeground,
       );
     });
 
@@ -593,47 +609,47 @@ void main() {
       var taps = 0;
       await _pump(
         tester,
-        SynkIconButton(
-          icon: SynkIcons.add,
+        MeltIconButton(
+          icon: MeltIcons.add,
           semanticLabel: 'Add',
           onPressed: () => taps++,
         ),
       );
-      await tester.tap(find.byType(SynkIconButton));
+      await tester.tap(find.byType(MeltIconButton));
       expect(taps, 1);
 
       await _pump(
         tester,
-        SynkIconButton(
-          icon: SynkIcons.add,
+        MeltIconButton(
+          icon: MeltIcons.add,
           semanticLabel: 'Add',
           loading: true,
           onPressed: () => taps++,
         ),
       );
-      await tester.tap(find.byType(SynkIconButton), warnIfMissed: false);
+      await tester.tap(find.byType(MeltIconButton), warnIfMissed: false);
       expect(taps, 1);
-      expect(find.byType(SynkButtonSpinner), findsOneWidget);
+      expect(find.byType(MeltButtonSpinner), findsOneWidget);
 
       await _pump(
         tester,
-        const SynkIconButton(icon: SynkIcons.add, semanticLabel: 'Add'),
+        const MeltIconButton(icon: MeltIcons.add, semanticLabel: 'Add'),
       );
-      expect(_dimOpacity(tester, find.byType(SynkIconButton)), 0.5);
+      expect(_dimOpacity(tester, find.byType(MeltIconButton)), 0.5);
     });
 
     testWidgets('exposes its label as a button', (tester) async {
       final handle = tester.ensureSemantics();
       await _pump(
         tester,
-        SynkIconButton(
-          icon: SynkIcons.settings,
+        MeltIconButton(
+          icon: MeltIcons.settings,
           semanticLabel: 'Open settings',
           onPressed: () {},
         ),
       );
       expect(
-        tester.getSemantics(find.byType(SynkIconButton)),
+        tester.getSemantics(find.byType(MeltIconButton)),
         isSemantics(
           label: 'Open settings',
           isButton: true,
@@ -646,33 +662,36 @@ void main() {
   });
 
   group('CircleIconButton', () {
-    testWidgets('is a 44dp circle with a 20dp icon by default', (tester) async {
+    testWidgets('is a 44dp pebble with a 20dp icon by default', (tester) async {
       await _pump(
         tester,
         CircleIconButton(
-          icon: SynkIcons.arrowRight,
+          icon: MeltIcons.arrowRight,
           semanticLabel: 'Next',
           onPressed: () {},
         ),
       );
       expect(tester.getSize(find.byType(CircleIconButton)), const Size(44, 44));
-      expect(tester.getSize(find.byType(SynkIcon)), const Size(20, 20));
+      expect(tester.getSize(find.byType(MeltIcon)), const Size(20, 20));
       final material = _materialOf(tester, find.byType(CircleIconButton));
-      expect(material.color, SynkColors.light.ink);
-      expect(material.shape, isA<CircleBorder>());
+      expect(material.color, MeltColors.light.ink);
       expect(
-        tester.widget<SynkIcon>(find.byType(SynkIcon)).color,
-        SynkColors.light.inkForeground,
+        (material.shape! as MeltShapeBorder).shape,
+        MeltShape.organicPebble,
+      );
+      expect(
+        tester.widget<MeltIcon>(find.byType(MeltIcon)).color,
+        MeltColors.light.inkForeground,
       );
     });
 
     testWidgets('tones map to ink / outline / soft', (tester) async {
-      const c = SynkColors.light;
+      const c = MeltColors.light;
       for (final tone in CircleButtonTone.values) {
         await _pump(
           tester,
           CircleIconButton(
-            icon: SynkIcons.add,
+            icon: MeltIcons.add,
             semanticLabel: 'Add',
             tone: tone,
             onPressed: () {},
@@ -684,9 +703,12 @@ void main() {
             expect(material.color, c.ink);
           case CircleButtonTone.outline:
             expect(material.color, Colors.transparent);
-            expect((material.shape! as OutlinedBorder).side.color, c.border);
+            expect(
+              (material.shape! as OutlinedBorder).side.color,
+              c.primaryText,
+            );
           case CircleButtonTone.soft:
-            expect(material.color, synkSoftFill(c));
+            expect(material.color, meltSoftFill(c));
         }
       }
     });
@@ -695,7 +717,7 @@ void main() {
       await _pump(
         tester,
         CircleIconButton(
-          icon: SynkIcons.add,
+          icon: MeltIcons.add,
           semanticLabel: 'Add',
           diameter: 56,
           iconSize: 26,
@@ -703,7 +725,7 @@ void main() {
         ),
       );
       expect(tester.getSize(find.byType(CircleIconButton)), const Size(56, 56));
-      expect(tester.getSize(find.byType(SynkIcon)), const Size(26, 26));
+      expect(tester.getSize(find.byType(MeltIcon)), const Size(26, 26));
     });
 
     testWidgets('badge is pinned to the top-right and does not eat taps', (
@@ -715,7 +737,7 @@ void main() {
         Padding(
           padding: const EdgeInsets.all(20),
           child: CircleIconButton(
-            icon: SynkIcons.mail,
+            icon: MeltIcons.mail,
             semanticLabel: 'Inbox',
             onPressed: () => taps++,
             badge: Container(
@@ -744,7 +766,7 @@ void main() {
         await _pump(
           tester,
           CircleIconButton(
-            icon: SynkIcons.add,
+            icon: MeltIcons.add,
             semanticLabel: 'Add',
             loading: true,
             onPressed: () => taps++,
@@ -752,9 +774,9 @@ void main() {
         );
         await tester.tap(find.byType(CircleIconButton), warnIfMissed: false);
         expect(taps, 0);
-        expect(find.byType(SynkButtonSpinner), findsOneWidget);
+        expect(find.byType(MeltButtonSpinner), findsOneWidget);
         expect(
-          tester.getSize(find.byType(SynkButtonSpinner)).width,
+          tester.getSize(find.byType(MeltButtonSpinner)).width,
           lessThanOrEqualTo(20),
         );
         expect(
@@ -762,7 +784,7 @@ void main() {
               .widget<Opacity>(
                 find
                     .ancestor(
-                      of: find.byType(SynkIcon),
+                      of: find.byType(MeltIcon),
                       matching: find.byType(Opacity),
                     )
                     .first,
@@ -776,7 +798,7 @@ void main() {
     testWidgets('disabled is dimmed to 50% and inert', (tester) async {
       await _pump(
         tester,
-        const CircleIconButton(icon: SynkIcons.add, semanticLabel: 'Add'),
+        const CircleIconButton(icon: MeltIcons.add, semanticLabel: 'Add'),
       );
       expect(_dimOpacity(tester, find.byType(CircleIconButton)), 0.5);
     });
@@ -786,7 +808,7 @@ void main() {
       await _pump(
         tester,
         CircleIconButton(
-          icon: SynkIcons.add,
+          icon: MeltIcons.add,
           semanticLabel: 'Create group',
           onPressed: () {},
         ),
@@ -801,24 +823,24 @@ void main() {
 
   group('golden state sheets', () {
     List<GoldenCell> variantRows() => [
-      for (final variant in SynkButtonVariant.values)
+      for (final variant in MeltButtonVariant.values)
         GoldenCell(
           variant.name,
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              SynkButton(label: 'Save', variant: variant, onPressed: () {}),
+              MeltButton(label: 'Save', variant: variant, onPressed: () {}),
               const SizedBox(width: 8),
-              SynkButton(
+              MeltButton(
                 label: 'Add',
-                leadingIcon: SynkIcons.add,
+                leadingIcon: MeltIcons.add,
                 variant: variant,
                 onPressed: () {},
               ),
               const SizedBox(width: 8),
-              SynkButton(label: 'Off', variant: variant),
+              MeltButton(label: 'Off', variant: variant),
               const SizedBox(width: 8),
-              SynkButton(
+              MeltButton(
                 label: 'Wait',
                 variant: variant,
                 loading: true,
@@ -831,10 +853,10 @@ void main() {
 
     List<GoldenCell> sizeRows() => [
       for (final variant in [
-        SynkButtonVariant.primary,
-        SynkButtonVariant.ink,
-        SynkButtonVariant.soft,
-        SynkButtonVariant.outline,
+        MeltButtonVariant.primary,
+        MeltButtonVariant.ink,
+        MeltButtonVariant.soft,
+        MeltButtonVariant.outline,
       ])
         GoldenCell(
           '${variant.name} sm / md / lg / icon',
@@ -843,22 +865,22 @@ void main() {
             runSpacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              SynkButton(
+              MeltButton(
                 label: 'Small',
-                size: SynkButtonSize.sm,
+                size: MeltButtonSize.sm,
                 variant: variant,
                 onPressed: () {},
               ),
-              SynkButton(label: 'Medium', variant: variant, onPressed: () {}),
-              SynkButton(
+              MeltButton(label: 'Medium', variant: variant, onPressed: () {}),
+              MeltButton(
                 label: 'Large',
-                size: SynkButtonSize.lg,
+                size: MeltButtonSize.lg,
                 variant: variant,
                 onPressed: () {},
               ),
-              SynkButton(
-                size: SynkButtonSize.icon,
-                leadingIcon: SynkIcons.add,
+              MeltButton(
+                size: MeltButtonSize.icon,
+                leadingIcon: MeltIcons.add,
                 semanticLabel: 'Add',
                 variant: variant,
                 onPressed: () {},
@@ -871,32 +893,32 @@ void main() {
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SynkButton(
+            MeltButton(
               label: 'Continue with Google',
-              leadingIcon: SynkIcons.mail,
-              size: SynkButtonSize.lg,
+              leadingIcon: MeltIcons.mail,
+              size: MeltButtonSize.lg,
               expand: true,
               onPressed: () {},
             ),
             const SizedBox(height: 8),
-            SynkButton(
+            MeltButton(
               label: 'Create group',
-              variant: SynkButtonVariant.ink,
+              variant: MeltButtonVariant.ink,
               expand: true,
               onPressed: () {},
             ),
             const SizedBox(height: 8),
-            SynkButton(
+            MeltButton(
               label: 'Not now',
-              variant: SynkButtonVariant.outline,
-              size: SynkButtonSize.sm,
+              variant: MeltButtonVariant.outline,
+              size: MeltButtonSize.sm,
               expand: true,
               onPressed: () {},
             ),
             const SizedBox(height: 8),
-            SynkButton(
+            MeltButton(
               label: 'Saving',
-              variant: SynkButtonVariant.ink,
+              variant: MeltButtonVariant.ink,
               expand: true,
               loading: true,
               onPressed: () {},
@@ -910,18 +932,18 @@ void main() {
           spacing: 8,
           runSpacing: 8,
           children: [
-            SynkButton(
+            MeltButton(
               label: 'Sign out',
-              leadingIcon: SynkIcons.signOut,
-              variant: SynkButtonVariant.ghost,
-              contentColor: SynkColors.light.destructive,
+              leadingIcon: MeltIcons.signOut,
+              variant: MeltButtonVariant.ghost,
+              contentColor: MeltColors.light.destructive,
               onPressed: () {},
             ),
             SizedBox(
               width: 150,
-              child: SynkButton(
+              child: MeltButton(
                 label: 'A very long label that is cut',
-                variant: SynkButtonVariant.secondary,
+                variant: MeltButtonVariant.secondary,
                 expand: true,
                 onPressed: () {},
               ),
@@ -932,34 +954,34 @@ void main() {
     ];
 
     List<GoldenCell> iconRows() => [
-      for (final variant in SynkButtonVariant.values)
+      for (final variant in MeltButtonVariant.values)
         GoldenCell(
-          'SynkIconButton ${variant.name}',
+          'MeltIconButton ${variant.name}',
           Row(
             children: [
-              SynkIconButton(
-                icon: SynkIcons.settings,
+              MeltIconButton(
+                icon: MeltIcons.settings,
                 semanticLabel: 'Settings',
                 variant: variant,
                 onPressed: () {},
               ),
               const SizedBox(width: 8),
-              SynkIconButton(
-                icon: SynkIcons.settings,
+              MeltIconButton(
+                icon: MeltIcons.settings,
                 semanticLabel: 'Settings',
                 variant: variant,
               ),
               const SizedBox(width: 8),
-              SynkIconButton(
-                icon: SynkIcons.settings,
+              MeltIconButton(
+                icon: MeltIcons.settings,
                 semanticLabel: 'Settings',
                 variant: variant,
                 loading: true,
                 onPressed: () {},
               ),
               const SizedBox(width: 8),
-              SynkIconButton(
-                icon: SynkIcons.heart,
+              MeltIconButton(
+                icon: MeltIcons.heart,
                 semanticLabel: 'Like',
                 variant: variant,
                 tint: const Color(0xFFE11D48),
@@ -976,20 +998,20 @@ void main() {
             child: Row(
               children: [
                 CircleIconButton(
-                  icon: SynkIcons.arrowRight,
+                  icon: MeltIcons.arrowRight,
                   semanticLabel: 'Next',
                   tone: tone,
                   onPressed: () {},
                 ),
                 const SizedBox(width: 10),
                 CircleIconButton(
-                  icon: SynkIcons.arrowRight,
+                  icon: MeltIcons.arrowRight,
                   semanticLabel: 'Next',
                   tone: tone,
                 ),
                 const SizedBox(width: 10),
                 CircleIconButton(
-                  icon: SynkIcons.arrowRight,
+                  icon: MeltIcons.arrowRight,
                   semanticLabel: 'Next',
                   tone: tone,
                   loading: true,
@@ -997,7 +1019,7 @@ void main() {
                 ),
                 const SizedBox(width: 10),
                 CircleIconButton(
-                  icon: SynkIcons.mail,
+                  icon: MeltIcons.mail,
                   semanticLabel: 'Inbox',
                   tone: tone,
                   onPressed: () {},
@@ -1006,7 +1028,7 @@ void main() {
                       width: 12,
                       height: 12,
                       decoration: BoxDecoration(
-                        color: SynkColors.light.primary,
+                        color: MeltColors.light.primary,
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: Theme.of(context).scaffoldBackgroundColor,
@@ -1018,7 +1040,7 @@ void main() {
                 ),
                 const SizedBox(width: 10),
                 CircleIconButton(
-                  icon: SynkIcons.play,
+                  icon: MeltIcons.play,
                   semanticLabel: 'Play',
                   tone: tone,
                   diameter: 56,
@@ -1066,24 +1088,24 @@ void main() {
         tester,
         'buttons_variants_scale13',
         [
-          for (final variant in SynkButtonVariant.values)
+          for (final variant in MeltButtonVariant.values)
             GoldenCell(
               variant.name,
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  SynkButton(label: 'Save', variant: variant, onPressed: () {}),
-                  SynkButton(
+                  MeltButton(label: 'Save', variant: variant, onPressed: () {}),
+                  MeltButton(
                     label: 'Add',
-                    leadingIcon: SynkIcons.add,
-                    size: SynkButtonSize.lg,
+                    leadingIcon: MeltIcons.add,
+                    size: MeltButtonSize.lg,
                     variant: variant,
                     onPressed: () {},
                   ),
-                  SynkButton(
+                  MeltButton(
                     label: 'Small',
-                    size: SynkButtonSize.sm,
+                    size: MeltButtonSize.sm,
                     variant: variant,
                     onPressed: () {},
                   ),

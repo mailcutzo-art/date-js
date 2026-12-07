@@ -4,10 +4,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/providers/discover_providers.dart';
 import '../../app/providers/session_providers.dart';
+import '../../app/shell/root_shell.dart';
 import '../../app/router/app_routes.dart';
 import '../../core/config/app_info.dart';
 import '../../design_system/design_system.dart';
-import '../../domain/models/profile.dart';
+import '../../domain/models/conversation.dart';
 import '../../shared/widgets/match_overlay.dart';
 import '../../shared/brand/brand.dart';
 import '../premium/premium_prompt.dart';
@@ -25,17 +26,17 @@ class DiscoverScreen extends ConsumerStatefulWidget {
 }
 
 class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
-  Future<void> _showMatch(Profile other) async {
+  Future<void> _showMatch(Conversation match) async {
     final me = ref.read(sessionProvider).me;
     final notifier = ref.read(discoverProvider.notifier);
     if (me == null) {
       notifier.clearMatch();
       return;
     }
-    final choice = await showMatchOverlay(context, me: me, other: other);
+    final choice = await showMatchOverlay(context, me: me, other: match.other);
     notifier.clearMatch();
     if (choice == MatchChoice.message && mounted) {
-      await context.push(AppRoutes.chat('c-${other.id}'));
+      await context.push(AppRoutes.chat(match.id));
     }
   }
 
@@ -51,7 +52,9 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
         body: 'Premium lets you see only selfie-verified people.',
       ),
     );
-    if (next != null) ref.read(preferencesProvider.notifier).set(next);
+    if (next != null) {
+      ref.read(sessionProvider.notifier).updatePreferences(next);
+    }
   }
 
   @override
@@ -60,8 +63,9 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
       if (next != null) _showMatch(next);
     });
     ref.listen(discoverProvider.select((s) => s.notice), (_, next) async {
-      if (next != DiscoverNotice.superLikeLimit) return;
+      if (next == DiscoverNotice.none) return;
       ref.read(discoverProvider.notifier).clearNotice();
+      if (next == DiscoverNotice.swipeFailed) return showOfflineToast(ref);
       await showPremiumPrompt(
         context,
         title: 'Out of Super Likes',
@@ -76,7 +80,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
       backgroundColor: colors.background,
       body: RefreshIndicator(
         color: colors.foreground,
-        backgroundColor: SynkPalette.cream,
+        backgroundColor: MeltPalette.cream,
         edgeOffset: 64,
         onRefresh: ref.read(discoverProvider.notifier).load,
         child: CustomScrollView(
@@ -94,10 +98,10 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
               titleSpacing: 20,
               title: Row(
                 children: [
-                  const SynkText(kAppName, variant: SynkTextVariant.h2),
+                  const MeltText(kAppName, variant: MeltTextVariant.h2),
                   if (state.deck.isNotEmpty) ...[
                     const SizedBox(width: 10),
-                    SynkBadge(text: '${state.deck.length} nearby', small: true),
+                    MeltBadge(text: '${state.deck.length} nearby', small: true),
                   ],
                 ],
               ),
@@ -105,7 +109,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                 Padding(
                   padding: const EdgeInsets.only(right: 12),
                   child: CircleIconButton(
-                    icon: SynkIcons.settings,
+                    icon: MeltIcons.settings,
                     semanticLabel: 'Filters',
                     tone: CircleButtonTone.soft,
                     onPressed: _openFilters,
@@ -134,7 +138,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
         SliverFillRemaining(
           hasScrollBody: false,
           child: InlineState(
-            icon: SynkIcons.alert,
+            icon: MeltIcons.alert,
             title: 'Could not load people',
             body: 'Check your connection and try again.',
             actionLabel: 'Try again',
@@ -152,7 +156,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
               padding: EdgeInsets.fromLTRB(16, 4, 16, 28),
               child: AspectRatio(
                 aspectRatio: 4 / 5,
-                child: Skeleton(radius: SynkRadius.xxl),
+                child: Skeleton(radius: MeltRadius.xxl),
               ),
             ),
           ),
@@ -164,7 +168,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
         SliverFillRemaining(
           hasScrollBody: false,
           child: EmptyState(
-            icon: SynkIcons.users,
+            icon: MeltIcons.users,
             title: 'You\'ve seen everyone nearby',
             body: 'Widen your filters or check back later for new people.',
             actionLabel: 'Adjust filters',
@@ -198,21 +202,21 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
               children: [
                 const HeartSticker(size: 34, angle: -0.15),
                 const SizedBox(height: 12),
-                const SynkText(
+                const MeltText(
                   'That\'s everyone for now',
-                  variant: SynkTextVariant.h2,
+                  variant: MeltTextVariant.h2,
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 4),
-                const SynkText(
+                const MeltText(
                   'Pull down to refresh, or widen your filters to meet more people.',
-                  variant: SynkTextVariant.muted,
+                  variant: MeltTextVariant.muted,
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 16),
-                SynkButton(
+                MeltButton(
                   label: 'Change filters',
-                  variant: SynkButtonVariant.soft,
+                  variant: MeltButtonVariant.soft,
                   onPressed: _openFilters,
                 ),
               ],

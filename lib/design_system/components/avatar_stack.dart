@@ -2,10 +2,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../tokens/synk_theme.dart';
-import '../tokens/synk_typography.dart';
-import 'synk_avatar.dart';
-import 'synk_text.dart';
+import '../tokens/melt_theme.dart';
+import '../tokens/melt_typography.dart';
+import 'melt_avatar.dart';
+import 'melt_text.dart';
 
 /// One face of an [AvatarStack].
 @immutable
@@ -33,7 +33,7 @@ class AvatarStackItem {
   final Color? ringColor;
   final Map<String, String>? httpHeaders;
 
-  /// Test override for the photo (see `SynkAvatar.imageProvider`).
+  /// Test override for the photo (see `MeltAvatar.imageProvider`).
   final ImageProvider? imageProvider;
 }
 
@@ -252,7 +252,7 @@ class _StackFace extends StatelessWidget {
     return _Ring(size: size, ring: separator, child: _face(size - ring * 2));
   }
 
-  Widget _face(double dimension) => SynkAvatar(
+  Widget _face(double dimension) => MeltAvatar(
     name: item.name,
     imageUrl: item.imageUrl,
     size: dimension,
@@ -316,9 +316,9 @@ class _OverflowChip extends StatelessWidget {
           padding: EdgeInsets.only(left: hidden),
           child: Center(
             child: MediaQuery.withNoTextScaling(
-              child: SynkText(
+              child: MeltText(
                 label,
-                variant: SynkTextVariant.badge,
+                variant: MeltTextVariant.badge,
                 maxLines: 1,
                 overflow: TextOverflow.clip,
                 style: TextStyle(

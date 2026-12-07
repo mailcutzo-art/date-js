@@ -33,7 +33,7 @@ class PosterTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final base = SynkTypography.of(SynkTextVariant.poster);
+    final base = MeltTypography.of(MeltTextVariant.poster);
     final label = lines.map((l) => l.text).join(' ');
     return Semantics(
       header: true,

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../icons/synk_icon.dart';
-import '../tokens/synk_theme.dart';
-import 'synk_button.dart';
+import '../icons/melt_icon.dart';
+import '../shapes/melt_shapes.dart';
+import '../tokens/melt_theme.dart';
+import 'melt_button.dart';
 
 /// Tone of a [CircleIconButton].
 enum CircleButtonTone {
@@ -16,7 +17,7 @@ enum CircleButtonTone {
   soft,
 }
 
-/// The reference's 44dp circular icon button. An optional [badge] (a dot, a count pill ...) is
+/// 44dp organic (pebble by default) icon button. An optional [badge] (a dot, a count pill ...) is
 /// pinned to the top-right corner and may overflow the circle. A [loading] button shows a small
 /// spinner instead of the icon; disabled and loading buttons are dimmed to 50 % and ignore taps.
 class CircleIconButton extends StatelessWidget {
@@ -30,9 +31,13 @@ class CircleIconButton extends StatelessWidget {
     this.iconSize = 20,
     this.badge,
     this.loading = false,
+    this.shape = MeltShape.organicPebble,
   });
 
-  final SynkIcons icon;
+  /// Organic silhouette: pebble (default), soft blob, abstract spark or asymmetric squircle.
+  final MeltShape shape;
+
+  final MeltIcons icon;
   final String semanticLabel;
   final VoidCallback? onPressed;
   final CircleButtonTone tone;
@@ -43,24 +48,24 @@ class CircleIconButton extends StatelessWidget {
   final Widget? badge;
   final bool loading;
 
-  SynkButtonVariant get _variant => switch (tone) {
-    CircleButtonTone.ink => SynkButtonVariant.ink,
-    CircleButtonTone.outline => SynkButtonVariant.outline,
-    CircleButtonTone.soft => SynkButtonVariant.soft,
+  MeltButtonVariant get _variant => switch (tone) {
+    CircleButtonTone.ink => MeltButtonVariant.ink,
+    CircleButtonTone.outline => MeltButtonVariant.outline,
+    CircleButtonTone.soft => MeltButtonVariant.soft,
   };
 
   @override
   Widget build(BuildContext context) {
-    final palette = SynkButtonColors.resolve(context.colors, _variant);
-    final button = SynkButtonChrome(
+    final palette = MeltButtonColors.resolve(context.colors, _variant);
+    final button = MeltButtonChrome(
       variant: _variant,
-      shape: const CircleBorder(),
+      shape: shape,
       constraints: BoxConstraints.tightFor(width: diameter, height: diameter),
       onPressed: onPressed,
       loading: loading,
       semanticLabel: semanticLabel,
       spinnerSize: (diameter * 0.4).clamp(12.0, 20.0),
-      child: SynkIcon(icon, size: iconSize, color: palette.foreground),
+      child: MeltIcon(icon, size: iconSize, color: palette.foreground),
     );
     if (badge == null) return button;
     // The badge is a sibling of the button (not inside its tap area or its semantics node);

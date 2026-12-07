@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:date_js/design_system/components/synk_popover.dart';
-import 'package:date_js/design_system/icons/synk_icon.dart';
-import 'package:date_js/design_system/tokens/synk_colors.dart';
-import 'package:date_js/design_system/tokens/synk_palette.dart';
+import 'package:date_js/design_system/components/melt_popover.dart';
+import 'package:date_js/design_system/icons/melt_icon.dart';
+import 'package:date_js/design_system/tokens/melt_colors.dart';
+import 'package:date_js/design_system/tokens/melt_palette.dart';
 
-import '../support/synk_test_harness.dart';
+import '../support/melt_test_harness.dart';
 
 const Size _screen = Size(400, 800);
 
@@ -26,7 +26,7 @@ Future<void> _pumpHost(
 }) async {
   _useViewport(tester, size: size);
   await tester.pumpWidget(
-    synkApp(
+    meltApp(
       Builder(
         builder: (context) {
           _host = context;
@@ -55,7 +55,7 @@ _Result<T> _track<T>(Future<T?> future) {
   return result;
 }
 
-final Finder _card = find.byType(SynkPopoverCard);
+final Finder _card = find.byType(MeltPopoverCard);
 
 /// `flutter_test` draws shadows without blur by default; goldens show the real thing.
 Future<void> _withRealShadows(Future<void> Function() body) async {
@@ -84,7 +84,7 @@ Future<_Result<String>> _open(
   bool glass = false,
 }) async {
   final result = _track(
-    showSynkPopover<String>(
+    showMeltPopover<String>(
       _host,
       anchor: anchor,
       builder: builder ?? (_) => _menu(),
@@ -289,9 +289,9 @@ void main() {
                   )
                   .decoration
               as BoxDecoration;
-      expect(decoration.color, SynkColors.dark.card);
+      expect(decoration.color, MeltColors.dark.card);
       expect(decoration.borderRadius, BorderRadius.circular(14));
-      expect(decoration.border, Border.all(color: SynkColors.dark.border));
+      expect(decoration.border, Border.all(color: MeltColors.dark.border));
       final padding = tester.widget<Padding>(
         find.descendant(of: _card, matching: find.byType(Padding)).first,
       );
@@ -307,7 +307,7 @@ void main() {
       final barrier = tester.widget<AnimatedModalBarrier>(
         find.byType(AnimatedModalBarrier),
       );
-      expect(barrier.color.value, SynkPalette.popoverBackdrop);
+      expect(barrier.color.value, MeltPalette.popoverBackdrop);
       expect(barrier.color.value!.a, closeTo(0.2, 0.01));
     });
 
@@ -334,7 +334,7 @@ void main() {
                   )
                   .decoration
               as BoxDecoration;
-      expect(decoration.color, SynkColors.dark.glassOverlay);
+      expect(decoration.color, MeltColors.dark.glassOverlay);
     });
 
     testWidgets('a glass popover still dismisses on an outside tap', (
@@ -359,7 +359,7 @@ void main() {
     ) async {
       await _pumpHost(tester);
       unawaited(
-        showSynkPopover<void>(
+        showMeltPopover<void>(
           _host,
           anchor: const Rect.fromLTWH(100, 100, 20, 20),
           builder: (_) => _menu(),
@@ -469,7 +469,7 @@ void main() {
     }) async {
       _useViewport(tester);
       await tester.pumpWidget(
-        synkApp(
+        meltApp(
           Align(
             alignment: Alignment.topLeft,
             child: SizedBox(width: 240, child: item),
@@ -489,7 +489,7 @@ void main() {
       final style = styleOf(tester, 'Edit');
       expect(style.fontSize, 15);
       expect(style.fontWeight, FontWeight.w400);
-      expect(style.color, SynkColors.light.foreground);
+      expect(style.color, MeltColors.light.foreground);
       final text = tester.getRect(find.text('Edit'));
       final item = tester.getRect(find.byType(PopoverItem));
       expect(text.left - item.left, closeTo(14, 0.01));
@@ -504,7 +504,7 @@ void main() {
       );
       final style = styleOf(tester, 'Newest');
       expect(style.fontWeight, FontWeight.w600);
-      expect(style.color, SynkColors.light.primaryText);
+      expect(style.color, MeltColors.light.primaryText);
     });
 
     testWidgets('selected uses the brand pink in dark mode for contrast', (
@@ -515,7 +515,7 @@ void main() {
         PopoverItem(label: 'Newest', selected: true, onTap: () {}),
         brightness: Brightness.dark,
       );
-      expect(styleOf(tester, 'Newest').color, SynkColors.dark.primaryText);
+      expect(styleOf(tester, 'Newest').color, MeltColors.dark.primaryText);
     });
 
     testWidgets('destructive uses the destructive colour', (tester) async {
@@ -524,7 +524,7 @@ void main() {
         PopoverItem(label: 'Delete', destructive: true, onTap: () {}),
         brightness: Brightness.dark,
       );
-      expect(styleOf(tester, 'Delete').color, SynkColors.dark.destructive);
+      expect(styleOf(tester, 'Delete').color, MeltColors.dark.destructive);
     });
 
     testWidgets('shows a leading icon in the text colour', (tester) async {
@@ -532,16 +532,16 @@ void main() {
         tester,
         PopoverItem(
           label: 'Edit',
-          icon: SynkIcons.pencil,
+          icon: MeltIcons.pencil,
           selected: true,
           onTap: () {},
         ),
       );
-      final icon = tester.widget<SynkIcon>(find.byType(SynkIcon));
-      expect(icon.icon, SynkIcons.pencil);
-      expect(icon.color, SynkColors.light.primaryText);
+      final icon = tester.widget<MeltIcon>(find.byType(MeltIcon));
+      expect(icon.icon, MeltIcons.pencil);
+      expect(icon.color, MeltColors.light.primaryText);
       expect(
-        tester.getRect(find.byType(SynkIcon)).right,
+        tester.getRect(find.byType(MeltIcon)).right,
         lessThan(tester.getRect(find.text('Edit')).left),
       );
     });
@@ -562,11 +562,11 @@ void main() {
       final inkWell = tester.widget<InkWell>(find.byType(InkWell));
       expect(
         inkWell.highlightColor,
-        SynkColors.light.foreground.withValues(alpha: 0.08),
+        MeltColors.light.foreground.withValues(alpha: 0.08),
       );
       expect(
         inkWell.splashColor,
-        SynkColors.light.foreground.withValues(alpha: 0.08),
+        MeltColors.light.foreground.withValues(alpha: 0.08),
       );
       await gesture.up();
       await tester.pumpAndSettle();
@@ -636,7 +636,7 @@ void main() {
     Widget card(Widget child, {bool glass = false, double width = 250}) =>
         SizedBox(
           width: width,
-          child: SynkPopoverCard(glass: glass, child: child),
+          child: MeltPopoverCard(glass: glass, child: child),
         );
 
     List<GoldenCell> cells() => [
@@ -666,19 +666,19 @@ void main() {
             children: [
               PopoverItem(
                 label: 'Rename',
-                icon: SynkIcons.pencil,
+                icon: MeltIcons.pencil,
                 onTap: () {},
               ),
               PopoverItem(
                 label: 'Invite a member',
-                icon: SynkIcons.userPlus,
+                icon: MeltIcons.userPlus,
                 selected: true,
                 onTap: () {},
               ),
-              const PopoverItem(label: 'Leaderboard', icon: SynkIcons.crown),
+              const PopoverItem(label: 'Leaderboard', icon: MeltIcons.crown),
               PopoverItem(
                 label: 'Leave group',
-                icon: SynkIcons.signOut,
+                icon: MeltIcons.signOut,
                 destructive: true,
                 onTap: () {},
               ),
@@ -690,7 +690,7 @@ void main() {
         'min width 200 (single short item)',
         SizedBox(
           width: 200,
-          child: SynkPopoverCard(
+          child: MeltPopoverCard(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [PopoverItem(label: 'Copy link', onTap: () {})],

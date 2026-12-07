@@ -27,7 +27,7 @@ class InterestChips extends StatelessWidget {
       children: [
         for (final interest in interests)
           if (onToggle != null)
-            SynkChip(
+            MeltChip(
               label: interest,
               selected: selected.contains(interest),
               onTap: () => onToggle!(interest),
@@ -58,7 +58,7 @@ class CreamChip extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
-            color: highlighted ? SynkPalette.hotMagenta : SynkPalette.cream,
+            color: highlighted ? MeltPalette.hotMagenta : MeltPalette.cream,
             borderRadius: BorderRadius.circular(10),
             boxShadow: const [
               BoxShadow(
@@ -72,8 +72,8 @@ class CreamChip extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: SynkTypography.of(SynkTextVariant.badge)
-                .copyWith(color: SynkPalette.nightInk),
+            style: MeltTypography.of(MeltTextVariant.badge)
+                .copyWith(color: MeltPalette.nightInk),
           ),
         ),
       ),

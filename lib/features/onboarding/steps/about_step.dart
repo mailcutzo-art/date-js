@@ -48,7 +48,7 @@ class _AboutStepState extends ConsumerState<AboutStep> {
         children: [
           const SectionLabel('Bio'),
           const SizedBox(height: 8),
-          SynkTextField(
+          MeltTextField(
             controller: _bio,
             hint: 'Something that makes people want to say hi',
             maxLength: 300,
@@ -61,9 +61,9 @@ class _AboutStepState extends ConsumerState<AboutStep> {
           Row(
             children: [
               const Expanded(child: SectionLabel('Interests')),
-              SynkText(
+              MeltText(
                 '${draft.interests.length}/$kMaxInterests',
-                variant: SynkTextVariant.small,
+                variant: MeltTextVariant.small,
                 color: full ? context.colors.brandText : null,
               ),
             ],

@@ -23,7 +23,7 @@ class WavyBackdrop extends StatelessWidget {
     this.style = WavyStyle.ripple,
     this.seed = 0,
     this.focus = Alignment.center,
-    this.colors = SynkPalette.waves,
+    this.colors = MeltPalette.waves,
     this.child,
     super.key,
   });
@@ -245,7 +245,7 @@ class InkPanel extends StatelessWidget {
     required this.child,
     this.amplitude = 14,
     this.seed = 0,
-    this.color = SynkPalette.nightInk,
+    this.color = MeltPalette.nightInk,
     super.key,
   });
 

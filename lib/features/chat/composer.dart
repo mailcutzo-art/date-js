@@ -54,7 +54,7 @@ class _ComposerState extends State<Composer> {
   }
 
   void _startRecording() {
-    SynkHapticsScope.of(context).play(SynkHaptic.impactMedium);
+    MeltHapticsScope.of(context).play(MeltHaptic.impactMedium);
     setState(() {
       _recording = true;
       _seconds = 0;
@@ -97,14 +97,14 @@ class _ComposerState extends State<Composer> {
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         CircleIconButton(
-          icon: SynkIcons.image,
+          icon: MeltIcons.image,
           semanticLabel: 'Send a photo',
           tone: CircleButtonTone.soft,
           onPressed: widget.onSendPhoto,
         ),
         const SizedBox(width: 8),
         Expanded(
-          child: SynkTextField(
+          child: MeltTextField(
             controller: _text,
             hint: 'Message',
             minLines: 1,
@@ -115,7 +115,7 @@ class _ComposerState extends State<Composer> {
         ),
         const SizedBox(width: 8),
         CircleIconButton(
-          icon: hasText ? SynkIcons.send : SynkIcons.mic,
+          icon: hasText ? MeltIcons.send : MeltIcons.mic,
           semanticLabel: hasText ? 'Send' : 'Record a voice message',
           onPressed: hasText ? _send : _startRecording,
         ),
@@ -123,11 +123,11 @@ class _ComposerState extends State<Composer> {
     );
   }
 
-  Widget _recordingBar(SynkColors colors) {
+  Widget _recordingBar(MeltColors colors) {
     return Row(
       children: [
         CircleIconButton(
-          icon: SynkIcons.trash,
+          icon: MeltIcons.trash,
           semanticLabel: 'Cancel recording',
           tone: CircleButtonTone.soft,
           onPressed: () => _finishRecording(send: false),
@@ -136,13 +136,13 @@ class _ComposerState extends State<Composer> {
         const _RecDot(),
         const SizedBox(width: 8),
         Expanded(
-          child: SynkText(
+          child: MeltText(
             '0:${_seconds.toString().padLeft(2, '0')}',
-            variant: SynkTextVariant.large,
+            variant: MeltTextVariant.large,
           ),
         ),
         CircleIconButton(
-          icon: SynkIcons.send,
+          icon: MeltIcons.send,
           semanticLabel: 'Send voice message',
           onPressed: () => _finishRecording(send: true),
         ),
@@ -188,7 +188,7 @@ class _RecDotState extends State<_RecDot> with SingleTickerProviderStateMixin {
         width: 10,
         height: 10,
         decoration: const BoxDecoration(
-          color: SynkPalette.youtubeRed,
+          color: MeltPalette.youtubeRed,
           shape: BoxShape.circle,
         ),
       ),
