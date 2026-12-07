@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../design_system/design_system.dart';
+
 import '../../domain/models/profile.dart';
 import 'photo_art.dart';
 import 'photo_progress_bars.dart';
@@ -28,9 +30,14 @@ class _PhotoCarouselState extends State<PhotoCarousel> {
   void _step(int delta) {
     final next = (_index + delta).clamp(0, widget.photos.length - 1);
     if (next == _index) return;
+    final duration = MeltMotion.of(context, MeltMotion.stageIn);
+    if (duration == Duration.zero) {
+      _controller.jumpToPage(next);
+      return;
+    }
     _controller.animateToPage(
       next,
-      duration: const Duration(milliseconds: 220),
+      duration: duration,
       curve: Curves.easeOutCubic,
     );
   }

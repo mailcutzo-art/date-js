@@ -51,9 +51,14 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   Future<void> _go(int step) async {
     FocusScope.of(context).unfocus();
     setState(() => _step = step);
+    final duration = MeltMotion.of(context, MeltMotion.page);
+    if (duration == Duration.zero) {
+      _pages.jumpToPage(step); // reduced motion
+      return;
+    }
     await _pages.animateToPage(
       step,
-      duration: MeltMotion.of(context, MeltMotion.page),
+      duration: duration,
       curve: MeltMotion.smooth,
     );
   }

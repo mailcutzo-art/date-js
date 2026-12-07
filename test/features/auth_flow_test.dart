@@ -52,7 +52,7 @@ void main() {
 
     await tester.enterText(find.byType(TextField), '123456');
     await tester.pumpAndSettle();
-    expect(find.text('Let\'s start with you'), findsOneWidget);
+    expect(find.text('What\'s your first name?'), findsOneWidget);
   });
 
   testWidgets('Continue with Google skips straight to the setup', (
@@ -64,7 +64,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Continue with Google'));
     await tester.pumpAndSettle();
-    expect(find.text('Let\'s start with you'), findsOneWidget);
+    expect(find.text('What\'s your first name?'), findsOneWidget);
   });
 
   testWidgets('resend appears after the countdown', (tester) async {

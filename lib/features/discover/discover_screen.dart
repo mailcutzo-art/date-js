@@ -70,8 +70,9 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
       if (!state.liked.contains(id)) notifier.markSeen(id);
     }
     _passed = passed;
-    if (passed >= kHintCards)
+    if (passed >= kHintCards) {
       ref.read(feedHintSeenProvider.notifier).markSeen();
+    }
   }
 
   /// Moves the feed on to the card after [index], once the like has had its moment.

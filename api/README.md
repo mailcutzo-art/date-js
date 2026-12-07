@@ -47,11 +47,15 @@ Every frame is a JSON text message with a `type`. Server to client:
 | `match.created` | `conversation` (`Conversation`) | A new match made by the other side (someone liked back later). A match made by the user's own swipe comes in the `POST /swipes` response instead. |
 | `conversation.removed` | `conversationId` | Unmatched or blocked by the other person. |
 
-Client to server (optional; the app does not send it yet):
+Client to server:
 
 | `type` | Fields |
 |---|---|
 | `typing` | `conversationId`, `typing` (bool) |
+
+The app sends `typing: true` at most once every 3 s while the user keeps typing (a keep-alive),
+and `typing: false` when the draft is cleared, sent, or the chat is closed. The server relays it
+to the other member as the `typing` event above.
 
 Clients ignore types they do not know, so new events can ship without breaking old apps.
 
@@ -59,5 +63,12 @@ Clients ignore types they do not know, so new events can ship without breaking o
 
 Photo upload (`POST /me/photos` is specified; the app still uses generated artwork seeds),
 Google ID tokens (the app needs the Google Sign-In SDK), billing (Premium is a local demo
-toggle the server does not know about), push notifications, and person-to-person matching in
-the fake server (its people are all bots).
+toggle the server does not know about) and push notifications.
+
+## Desires
+
+Desires are sensitive: they live only behind `/me/desires` and `/conversations/{id}/desires`,
+never in `GET /discover` or a public profile. Visibility `only_me` shows nothing to anyone,
+`matches` shows every tag to every match, and `chosen` shows only the groups the user shared in
+that chat. "In common" is computed only when both people have shared. `DELETE /me/desires` wipes
+the tags and every grant. See `openapi.yaml` for the shapes.

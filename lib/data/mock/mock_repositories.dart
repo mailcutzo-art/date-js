@@ -280,9 +280,11 @@ class MockDesiresRepository implements DesiresRepository {
   MockDesiresRepository({
     this.latency = const Duration(milliseconds: 400),
     this.emit,
-  });
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now;
 
   final Duration latency;
+  final DateTime Function() _clock;
 
   /// Where a bot's own share is announced (the demo chat's event stream).
   final void Function(ChatEvent event)? emit;
@@ -338,7 +340,7 @@ class MockDesiresRepository implements DesiresRepository {
               id: 'd-${_nextId++}',
               fromMe: true,
               kind: MessageKind.desiresShared,
-              sentAt: DateTime.now(),
+              sentAt: _clock(),
             )
           : null,
     );
@@ -357,7 +359,7 @@ class MockDesiresRepository implements DesiresRepository {
           id: 'd-${_nextId++}',
           fromMe: false,
           kind: MessageKind.desiresShared,
-          sentAt: DateTime.now(),
+          sentAt: _clock(),
         ),
       ),
     );

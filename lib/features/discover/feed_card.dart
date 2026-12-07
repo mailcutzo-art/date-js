@@ -79,9 +79,14 @@ class _FeedCardState extends State<FeedCard>
   }
 
   Future<void> _showPage(int page) async {
+    final duration = MeltMotion.of(context, MeltMotion.pageTransition);
+    if (duration == Duration.zero) {
+      _pages.jumpToPage(page); // reduced motion
+      return;
+    }
     await _pages.animateToPage(
       page,
-      duration: MeltMotion.of(context, MeltMotion.pageTransition),
+      duration: duration,
       curve: MeltMotion.smooth,
     );
   }
@@ -169,30 +174,32 @@ class _FeedCardState extends State<FeedCard>
             child: MeltPressable(
               semanticLabel: 'More about ${p.name}',
               onTap: () => _showPage(1),
-              child: Container(
-                constraints: const BoxConstraints(
-                  minHeight: MeltSize.iconButton,
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: MeltSpace.md),
-                margin: const EdgeInsets.only(right: MeltSpace.sm),
-                decoration: ShapeDecoration(
-                  color: colors.cream,
-                  shape: const MeltShapeBorder(MeltShape.organicPill),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    MeltText(
-                      'More',
-                      variant: MeltTextVariant.caption,
-                      color: colors.onLightAccent,
-                    ),
-                    MeltIcon(
-                      MeltIcons.forward,
-                      size: MeltIconSize.md,
-                      color: colors.onLightAccent,
-                    ),
-                  ],
+              child: ExcludeSemantics(
+                child: Container(
+                  constraints: const BoxConstraints(
+                    minHeight: MeltSize.iconButton,
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: MeltSpace.md),
+                  margin: const EdgeInsets.only(right: MeltSpace.sm),
+                  decoration: ShapeDecoration(
+                    color: colors.cream,
+                    shape: const MeltShapeBorder(MeltShape.organicPill),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      MeltText(
+                        'More',
+                        variant: MeltTextVariant.caption,
+                        color: colors.onLightAccent,
+                      ),
+                      MeltIcon(
+                        MeltIcons.forward,
+                        size: MeltIconSize.md,
+                        color: colors.onLightAccent,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

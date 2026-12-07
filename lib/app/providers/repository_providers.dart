@@ -52,5 +52,6 @@ final desiresRepositoryProvider = Provider<DesiresRepository>((ref) {
   final chat = ref.watch(chatRepositoryProvider);
   return MockDesiresRepository(
     emit: chat is MockChatRepository ? chat.emit : null,
+    clock: ref.watch(clockProvider),
   );
 });

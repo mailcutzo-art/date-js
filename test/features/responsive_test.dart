@@ -2,6 +2,7 @@ import 'package:date_js/app/providers/onboarding_providers.dart';
 import 'package:date_js/app/providers/session_providers.dart';
 import 'package:date_js/design_system/design_system.dart';
 import 'package:date_js/domain/models/gender.dart';
+import 'package:date_js/domain/models/looking_for.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -60,6 +61,27 @@ void main() {
         await tester.tap(find.bySemanticsLabel('Close').first);
         await tester.pumpAndSettle();
 
+        await tester.tap(find.text('Privacy and safety').last);
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(
+          find.text('Desires'),
+          200,
+          scrollable: find
+              .ancestor(
+                of: find.text('WHAT OTHERS SEE'),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Desires'));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: 'desires settings');
+        await tester.tap(find.bySemanticsLabel('Back').first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.bySemanticsLabel('Back').first);
+        await tester.pumpAndSettle();
+
         for (final label in [
           'Edit profile',
           'Privacy and safety',
@@ -73,9 +95,28 @@ void main() {
         }
 
         await tab('Discover');
-        await tester.tap(find.bySemanticsLabel('View Aria\'s profile'));
+        await tester.drag(
+          find.bySemanticsLabel('Like Aria'),
+          const Offset(-300, 0),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: 'details panel');
+        await tester.tap(find.bySemanticsLabel('Back to Aria\'s photos'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.bySemanticsLabel('Filters'));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: 'filters');
+        await tester.tapAt(const Offset(10, 10));
+        await tester.pumpAndSettle();
+        await tester.tap(find.bySemanticsLabel('Open Aria\'s full profile'));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull, reason: 'profile detail');
+        await tester.tap(find.bySemanticsLabel('Back').first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.bySemanticsLabel('Like Aria'));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: 'match overlay');
+        expect(find.text('It\'s a match'), findsOneWidget);
 
         handle.dispose();
       });
@@ -113,31 +154,44 @@ void main() {
         tester.platformDispatcher.textScaleFactorTestValue = scale;
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-        // A draft that lets every step through.
+        // A draft that lets every step through, except the name.
         final now = DateTime.now();
         await tester.pumpWidget(
           testApp(
             session: const SessionState(stage: AuthStage.onboarding),
             draft: OnboardingDraft(
-              name: 'Sam',
               birthday: DateTime(now.year - 28, now.month, now.day),
               gender: Gender.man,
               interestedIn: {Gender.woman},
+              lookingFor: LookingFor.longTerm,
+              minAge: 23,
+              maxAge: 33,
               photoSeeds: [1, 2],
               interests: {'Coffee', 'Hiking', 'Books'},
+              bio: 'Coffee first.',
               city: 'Bengaluru',
             ),
           ),
         );
         await tester.pumpAndSettle();
-        for (var step = 0; step < 5; step++) {
+        await tester.enterText(find.byType(EditableText).first, 'Sam');
+        await tester.pumpAndSettle();
+        // Name → … → Done: every step, the desires picker and the verify step included.
+        for (var step = 0; step < 14; step++) {
           expect(tester.takeException(), isNull, reason: 'setup step $step');
-          await tester.tap(find.widgetWithText(MeltButton, 'Continue'));
+          final next = ['Continue', 'Add my desires', 'Skip']
+              .map((l) => find.widgetWithText(MeltButton, l))
+              .firstWhere(
+                (f) => f.evaluate().isNotEmpty,
+                orElse: () => find.byKey(const ValueKey('none')),
+              );
+          if (next.evaluate().isEmpty) break;
+          await tester.ensureVisible(next);
+          await tester.pumpAndSettle();
+          await tester.tap(next);
           await tester.pumpAndSettle();
         }
-        expect(tester.takeException(), isNull, reason: 'verification step');
-        await tester.tap(find.text('Skip for now'));
-        await tester.pumpAndSettle();
+        expect(find.text('You\'re all set, Sam!'), findsOneWidget);
         expect(tester.takeException(), isNull, reason: 'setup done');
       });
     }

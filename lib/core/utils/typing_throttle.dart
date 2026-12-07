@@ -21,10 +21,16 @@ class TypingThrottle {
   bool _want = false;
   bool _sent = false;
 
+  /// A keystroke arrived during the cooldown (a keep-alive is due when it ends).
+  bool _typedSince = false;
+
   /// The user typed ([typing] true) or the field is now empty / the message was sent.
   void update({required bool typing}) {
     _want = typing;
-    if (_cooldown?.isActive ?? false) return; // settled when the cooldown ends
+    if (_cooldown?.isActive ?? false) {
+      if (typing) _typedSince = true;
+      return; // settled when the cooldown ends
+    }
     _emit();
   }
 
@@ -32,13 +38,15 @@ class TypingThrottle {
     if (!_want && !_sent) return; // nothing to take back
     send(_want);
     _sent = _want;
+    _typedSince = false;
     _cooldown = Timer(interval, () {
-      if (_want != _sent) _emit();
+      if (_want != _sent || (_want && _typedSince)) _emit();
     });
   }
 
   void dispose() {
     _cooldown?.cancel();
+    _want = false;
     if (_sent) send(false);
     _sent = false;
   }

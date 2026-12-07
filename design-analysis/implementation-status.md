@@ -1,6 +1,6 @@
 # Implementation status
 
-Branch `claude/zealous-maxwell-kmmxfk`. Flutter 3.47.6, Riverpod 3 + go_router, Synk design system.
+Branch `claude/laughing-gates-xvlmzx` (app flow from `app-flow-prompt.md`). Flutter 3.47.6, Riverpod 3 + go_router, Synk design system.
 
 ## Provenance (read this first)
 
@@ -29,11 +29,12 @@ Branch `claude/zealous-maxwell-kmmxfk`. Flutter 3.47.6, Riverpod 3 + go_router, 
 | Area | State |
 |---|---|
 | Sign-in: splash (restores a saved session), welcome, phone, OTP (resend timer, wrong-code shake), Google shortcut | Working on demo data and on the API |
-| Setup: name + age gate, gender/preferences, photos, bio + interests, location, selfie verification, done (saved with `PUT /me`) | Working on demo data and on the API |
-| Discover: swipe deck (physics, stamps, haptics), action bar, filters sheet, profile detail, empty/error/loading | Working |
-| Match: overlay animation, "send a message" jump into chat | Working |
+| Setup: 13 one-question steps (name, birthday 18+, gender with pronouns, interested in, looking for, age + distance, optional consent-first Desires, interests, photos, about, location, optional verify, done); draft saved per step and resumed (saved with `PUT /me` and `PUT /me/desires`) | Working on demo data and on the API |
+| Discover: vertical feed (one card per screen, seen tracking, pull to reload), Like and super like, sideways swipe to an in-card details panel, more-options menu (Not for me / Report / Block), filters sheet (looking for, verified-only), full profile, end-of-feed, empty (widen filters), error and loading | Working |
+| Match: overlay with three openers from shared interests; the chat opens with the composer focused and the opener filled in; a later match shows a toast with View | Working |
 | Matches tab (matches grid, Likes you with Premium lock) | Working |
-| Chats tab + chat (text, photo, voice note UI, typing, read ticks, openers, unread counts; live over WebSocket in API mode) | Working |
+| Chats tab + chat (text, photo, voice note UI, typing sent and received, day separators, read ticks, openers, unread counts; live over WebSocket in API mode) | Working |
+| Desires: private by default, settings under Privacy (visibility, picker of up to 10, delete all), share chosen groups in a chat, see what a match shared and what you have in common | Working on demo data and on the API |
 | Safety: report (reasons), block, unmatch | Working |
 | Profile tab, edit profile, settings, privacy, notifications | Working |
 | Premium paywall (plans, benefits, locks across the app) | UI + demo unlock only |
@@ -53,6 +54,13 @@ Branch `claude/zealous-maxwell-kmmxfk`. Flutter 3.47.6, Riverpod 3 + go_router, 
 | Voice recording | Timer UI, sends a note of that length | `record` |
 | Billing | "Unlock for demo" (`premium_screen.dart`) | `in_app_purchase` |
 | Push, deep links | not started | `firebase_messaging`, `app_links` |
-| Typing sent to the other person | not sent (theirs is received and shown) | `typing` socket frame |
+
+## Tests
+
+`flutter test`: a widget test per setup step and the full 13-step walk (`setup_flow_test.dart`),
+feed gestures, menu, filters and match (`main_flow_test.dart`), chat typing, separators and
+desire sharing (`chat_desires_test.dart`), sign-in to first message (`journey_test.dart`), API
+round trips including `/me/desires` visibility between two users (`api_flow_test.dart`), every
+screen at four sizes and large text (`responsive_test.dart`) and light/dark goldens.
 
 All demo data is in `lib/data/mock/`. `kAppName` (`lib/core/config/app_info.dart`) is a working name.

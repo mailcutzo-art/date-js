@@ -73,6 +73,14 @@ Widget testApp({
       chatRepositoryProvider.overrideWithValue(
         MockChatRepository(latency: Duration.zero, clock: () => kTestNow),
       ),
+      desiresRepositoryProvider.overrideWith((ref) {
+        final chat = ref.watch(chatRepositoryProvider);
+        return MockDesiresRepository(
+          latency: Duration.zero,
+          emit: chat is MockChatRepository ? chat.emit : null,
+          clock: () => kTestNow,
+        );
+      }),
       if (session != null)
         sessionProvider.overrideWith(() => SeededSession(session)),
       if (draft != null)

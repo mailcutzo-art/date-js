@@ -43,10 +43,11 @@ final RegExp _namePattern = RegExp(r'^[\p{L}][\p{L} \-]*$', unicode: true);
 /// Null when [name] is a valid first name, else why not.
 String? nameError(String name) {
   final t = name.trim();
-  if (t.isEmpty)
-    return null; // nothing typed yet: no error, just a disabled button
-  if (t.length > kMaxNameLength)
+  // Nothing typed yet: no error, just a disabled button.
+  if (t.isEmpty) return null;
+  if (t.length > kMaxNameLength) {
     return 'Keep it to $kMaxNameLength characters.';
+  }
   if (!_namePattern.hasMatch(t)) {
     return 'Use letters, spaces and hyphens only.';
   }

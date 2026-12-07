@@ -1,7 +1,7 @@
 import 'package:date_js/app/providers/onboarding_providers.dart';
 import 'package:date_js/app/providers/session_providers.dart';
-import 'package:date_js/design_system/design_system.dart';
 import 'package:date_js/domain/models/gender.dart';
+import 'package:date_js/domain/models/looking_for.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -59,7 +59,7 @@ void main() {
         );
       });
 
-      testWidgets('setup: about you', (tester) async {
+      testWidgets('setup: gender', (tester) async {
         usePhone(tester);
         await shoot(
           tester,
@@ -74,12 +74,38 @@ void main() {
                   name: 'Sam',
                   birthday: DateTime(now.year - 28, now.month, now.day),
                   gender: Gender.man,
-                  interestedIn: {Gender.woman},
                 ),
               ),
             );
             await tester.pumpAndSettle();
-            await tester.tap(find.widgetWithText(MeltButton, 'Continue'));
+            await tester.tap(find.bySemanticsLabel('Back').first);
+            await tester.pumpAndSettle();
+          },
+        );
+      });
+
+      testWidgets('setup: desires consent', (tester) async {
+        usePhone(tester);
+        await shoot(
+          tester,
+          'setup_desires',
+          brightness: brightness,
+          setUp: () async {
+            final now = DateTime.now();
+            await tester.pumpWidget(
+              testApp(
+                session: const SessionState(stage: AuthStage.onboarding),
+                draft: OnboardingDraft(
+                  name: 'Sam',
+                  birthday: DateTime(now.year - 28, now.month, now.day),
+                  gender: Gender.man,
+                  interestedIn: {Gender.woman},
+                  lookingFor: LookingFor.longTerm,
+                  minAge: 23,
+                  maxAge: 33,
+                ),
+              ),
+            );
             await tester.pumpAndSettle();
           },
         );
@@ -108,11 +134,66 @@ void main() {
           setUp: () async {
             await tester.pumpWidget(testApp(session: signedIn()));
             await tester.pumpAndSettle();
-            await tester.tap(find.bySemanticsLabel('View Aria\'s profile'));
+            await tester.tap(
+              find.bySemanticsLabel('Open Aria\'s full profile'),
+            );
             await tester.pumpAndSettle();
           },
         );
         handle.dispose();
+      });
+
+      testWidgets('discover: details panel', (tester) async {
+        usePhone(tester);
+        await shoot(
+          tester,
+          'discover_details',
+          brightness: brightness,
+          setUp: () async {
+            await tester.pumpWidget(testApp(session: signedIn()));
+            await tester.pumpAndSettle();
+            await tester.drag(find.text('Aria, 27'), const Offset(-400, 0));
+            await tester.pumpAndSettle();
+          },
+        );
+      });
+
+      testWidgets('match overlay', (tester) async {
+        usePhone(tester);
+        final handle = tester.ensureSemantics();
+        await shoot(
+          tester,
+          'match',
+          brightness: brightness,
+          setUp: () async {
+            await tester.pumpWidget(testApp(session: signedIn()));
+            await tester.pumpAndSettle();
+            await tester.tap(find.bySemanticsLabel('Like Aria'));
+            await tester.pumpAndSettle();
+          },
+        );
+        handle.dispose();
+      });
+
+      testWidgets('desires settings', (tester) async {
+        usePhone(tester);
+        await shoot(
+          tester,
+          'desires_settings',
+          brightness: brightness,
+          setUp: () async {
+            await tester.pumpWidget(testApp(session: signedIn()));
+            await tester.pumpAndSettle();
+            await tester.tap(find.byKey(const ValueKey('nav-Profile')));
+            await tester.pumpAndSettle();
+            await tester.tap(find.text('Privacy and safety').last);
+            await tester.pumpAndSettle();
+            await tester.ensureVisible(find.text('Desires'));
+            await tester.pumpAndSettle();
+            await tester.tap(find.text('Desires'));
+            await tester.pumpAndSettle();
+          },
+        );
       });
 
       testWidgets('matches', (tester) async {

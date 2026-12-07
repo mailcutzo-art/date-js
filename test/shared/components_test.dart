@@ -176,32 +176,47 @@ void main() {
     expect(tapped, 2);
   });
 
-  testWidgets('PhotosGrid marks the main photo and reports add / remove', (
-    tester,
-  ) async {
-    useGoldenViewport(tester);
-    var added = 0;
-    int? removed;
-    await tester.pumpWidget(
-      meltApp(
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: PhotosGrid(
-            seeds: const [1, 2],
-            onAdd: () => added++,
-            onRemove: (i) => removed = i,
+  testWidgets(
+    'PhotosGrid marks the cover photo and reports add / remove / reorder',
+    (tester) async {
+      useGoldenViewport(tester);
+      var added = 0;
+      int? removed;
+      (int, int)? moved;
+      await tester.pumpWidget(
+        meltApp(
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: PhotosGrid(
+              seeds: const [1, 2],
+              onAdd: () => added++,
+              onRemove: (i) => removed = i,
+              onReorder: (from, to) => moved = (from, to),
+            ),
           ),
         ),
-      ),
-    );
-    expect(find.text('MAIN'), findsOneWidget);
-    final handle = tester.ensureSemantics();
-    await tester.tap(find.bySemanticsLabel('Add photo').first);
-    expect(added, 1);
-    await tester.tap(find.bySemanticsLabel('Remove photo').last);
-    expect(removed, 1);
-    handle.dispose();
-  });
+      );
+      expect(find.text('COVER'), findsOneWidget);
+      final handle = tester.ensureSemantics();
+      await tester.tap(find.bySemanticsLabel('Add photo').first);
+      expect(added, 1);
+      await tester.tap(find.bySemanticsLabel('Remove photo 2'));
+      expect(removed, 1);
+
+      // Drag the second photo onto the first: it becomes the cover.
+      final second = find.bySemanticsLabel(RegExp('Photo 2 of 2'));
+      final first = find.bySemanticsLabel('Cover photo');
+      final gesture = await tester.startGesture(tester.getCenter(second));
+      await tester.pump(const Duration(milliseconds: 600));
+      await gesture.moveTo(tester.getCenter(first));
+      await tester.pump();
+      await gesture.up();
+      await tester.pump();
+      expect(moved, (1, 0));
+      expect(reorderSeeds([1, 2], 1, 0), [2, 1]);
+      handle.dispose();
+    },
+  );
 
   testWidgets(
     'InterestChips toggles when selectable and is read-only otherwise',

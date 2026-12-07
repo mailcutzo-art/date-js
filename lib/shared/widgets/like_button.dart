@@ -27,6 +27,7 @@ class LikeButton extends StatelessWidget {
       child: liked
           ? Semantics(
               key: const ValueKey('liked'),
+              container: true,
               label: 'You liked $name',
               child: ExcludeSemantics(
                 child: Container(

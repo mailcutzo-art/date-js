@@ -107,6 +107,7 @@ class _Filled extends StatelessWidget {
     final reorder = onReorder;
     return Semantics(
       container: true,
+      explicitChildNodes: true,
       label: index == 0 ? 'Cover photo' : 'Photo ${index + 1} of $count',
       customSemanticsActions: reorder == null
           ? null

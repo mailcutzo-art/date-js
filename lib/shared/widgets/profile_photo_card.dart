@@ -206,7 +206,7 @@ class _ProfilePhotoCardState extends State<ProfilePhotoCard> {
           MeltPressable(
             semanticLabel: 'Open ${p.name}\'s full profile',
             onTap: widget.onNameTap,
-            child: name,
+            child: ExcludeSemantics(child: name),
           ),
         if (place.isNotEmpty) ...[
           const SizedBox(height: MeltSpace.xs),
